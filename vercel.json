@@ -3,6 +3,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/api/gemini/diagnose-leaf",
+      "destination": "/api/ai/diagnose-leaf"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

@@ -364,7 +364,7 @@ function extractFromDockerJson(data: any): {
 // 1. General / Auto-Detect (29 classes): bakhil-aissa/Plant_Disease_Detection_using_YOLOv8
 const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'bakhil-aissa/Plant_Disease_Detection_using_YOLOv8';
-  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.25], 8500);
+  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.25], 5800);
   if (!out) return null;
 
   const candidates: DiseaseModelCandidate[] = [];
@@ -404,9 +404,9 @@ const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
 
   if (candidates.length === 0) return null;
 
-  // Fetch annotated image with bounding boxes from out[0]
+  // Fetch annotated image with bounding boxes from out[0] (fall back to direct URL if fetch takes > 2s)
   const annotatedUrl = resolveSpaceFileUrl(spaceId, out[0]);
-  const annotatedImage = await fetchImageAsDataUrl(annotatedUrl, 3500);
+  const annotatedImage = (await fetchImageAsDataUrl(annotatedUrl, 2000)) || annotatedUrl;
 
   return {
     model: `${spaceId} (YOLOv8 29-Class)`,

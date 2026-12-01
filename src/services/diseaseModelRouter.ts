@@ -364,7 +364,7 @@ function extractFromDockerJson(data: any): {
 // 1. General / Auto-Detect (29 classes): bakhil-aissa/Plant_Disease_Detection_using_YOLOv8
 const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'bakhil-aissa/Plant_Disease_Detection_using_YOLOv8';
-  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.25], 6000);
+  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.25], 8500);
   if (!out) return null;
 
   const candidates: DiseaseModelCandidate[] = [];
@@ -406,7 +406,7 @@ const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
 
   // Fetch annotated image with bounding boxes from out[0]
   const annotatedUrl = resolveSpaceFileUrl(spaceId, out[0]);
-  const annotatedImage = await fetchImageAsDataUrl(annotatedUrl);
+  const annotatedImage = await fetchImageAsDataUrl(annotatedUrl, 3500);
 
   return {
     model: `${spaceId} (YOLOv8 29-Class)`,
@@ -1303,23 +1303,47 @@ export async function queryCropDiseaseModelRouter(
     }
   };
 
-  // Run the top 2 bounding-box / specialist models in parallel first for low latency & high box coverage
-  const firstBatch = chain.slice(0, 2);
-  if (firstBatch.length > 0 && deadline - Date.now() >= 1800) {
-    const settled = await Promise.all(firstBatch.map((step) => runWithDeadline(step)));
-    const valid = settled.filter(
+  // Launch Primary YOLOv8 (index 0) and Crop Specialist (index 1) concurrently,
+  // but NEVER stall waiting 8+ seconds on index 1 once Primary YOLOv8 has succeeded!
+  const primaryStep = chain[0];
+  const specialistStep = chain[1];
+  if (primaryStep && deadline - Date.now() >= 1800) {
+    const p0 = runWithDeadline(primaryStep);
+    const p1 = specialistStep ? runWithDeadline(specialistStep) : Promise.resolve(null);
+
+    const r0 = await p0;
+    let r1: Omit<DiseaseRouterResult, 'routerChain'> | null = null;
+
+    if (r0 && r0.label) {
+      // Primary YOLOv8 succeeded; allow a brief grace window for a crop-specific YOLO specialist if applicable
+      const graceMs = Math.min(1800, Math.max(0, deadline - Date.now() - 200));
+      if (specialistStep && graceMs >= 300) {
+        r1 = await Promise.race([
+          p1,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), graceMs)),
+        ]);
+      }
+    } else if (specialistStep && deadline - Date.now() >= 1000) {
+      r1 = await p1;
+    }
+
+    const valid = [r0, r1].filter(
       (r): r is Omit<DiseaseRouterResult, 'routerChain'> => Boolean(r && r.label)
     );
 
     if (valid.length > 0) {
-      // Prefer crop-specific or bounding-box-bearing results over generic labels
-      const withVisualBox = valid.filter((r) => Boolean(r.annotatedImage) || (r.detections && r.detections.length > 0));
-      const pool = withVisualBox.length > 0 ? withVisualBox : valid;
-      // If a crop-specific specialist (index 1) succeeded with visual boxes/detections, prefer it for accuracy; else take index 0
+      // Keep Primary YOLOv8 (r0) as primary unless crop-specific YOLO specialist (r1) succeeded with YOLO architecture for a specific crop
+      const r1IsCropYolo =
+        Boolean(r1?.label) &&
+        cropLower !== 'all' &&
+        (r1?.architecture || '').toLowerCase().includes('yolo');
+
       const chosen =
-        pool.length > 1 && firstBatch[1] && pool[1].modelId === firstBatch[1].name.split(' ')[0]
-          ? pool[1]
-          : pool[0];
+        r1IsCropYolo && r1 && (Boolean(r1.annotatedImage) || (r1.detections && r1.detections.length > 0))
+          ? r1
+          : r0 && r0.label
+          ? r0
+          : valid[0];
 
       // Borrow annotatedImage or detections from sibling winner if chosen lacked visual overlay
       if (!chosen.annotatedImage) {

@@ -357,21 +357,38 @@ export default async function handler(req: any, res: any) {
 
   const ai = engine !== 'huggingface' ? getGeminiClient() : null;
 
-  // Run HF bounding-box router & Gemini Vision IN PARALLEL so total Vercel serverless time stays < 8.5s
-  const hfPromise: Promise<DiseaseRouterResult | null> =
+  // STEP 1 (PRIMARY): Run YOLOv8 / Crop-Specific Disease Model Router FIRST
+  const hfResult: DiseaseRouterResult | null =
     engine === 'gemini'
-      ? Promise.resolve(null)
-      : queryCropDiseaseModelRouter(imageBuffer, cropType, plantPart, detectedMimeType, 7200).catch((err) => {
+      ? null
+      : await queryCropDiseaseModelRouter(imageBuffer, cropType, plantPart, detectedMimeType, 11000).catch((err) => {
           console.warn('[Vercel Disease Router Warning]:', err);
           return null;
         });
 
-  const geminiPromise: Promise<{ parsed: any; modelCandidate: string } | null> = ai
-    ? (async () => {
+  const hasYoloPrimary = Boolean(hfResult?.label);
+
+  // STEP 2 (SECONDARY): Run Gemini Vision as Secondary Agronomist & Prescription Engine
+  const geminiResult: { parsed: any; modelCandidate: string } | null = ai
+    ? await (async () => {
+        const primaryYoloContext = hasYoloPrimary && hfResult
+          ? `
+PRIMARY VISION MODEL (YOLOv8) DETECTION:
+- Model: ${hfResult.model} (${hfResult.architecture})
+- Primary Detected Label: "${hfResult.label}"
+- Confidence: ${hfResult.confidence}%
+ROLE: You are the SECONDARY AGRONOMIST & VERIFICATION ENGINE.
+- Treat YOLOv8's detection ("${hfResult.label}") as the PRIMARY diagnosis unless the photo is clearly NOT an agricultural plant/crop specimen (in which case set "isCropSpecimen": false).
+- Align your English and Bengali disease names, symptoms, and Bangladesh-localized prescriptions directly with this primary detection.`
+          : `
+PRIMARY VISION MODEL STATUS: YOLOv8 returned no bounding-box detection for this image.
+ROLE: You are acting as the SECONDARY FALLBACK VISION ENGINE. Diagnose the plant/crop health directly from the image.`;
+
         const promptText = `You are an expert plant pathologist and agronomist in Bangladesh.
 Meticulously analyze this agricultural photo to diagnose plant health, disease, pest, or deficiency.
 Crop Hint: "${cropType}"
 Plant Part Hint: "${plantPart}"
+${primaryYoloContext}
 
 Return a valid JSON object matching this schema:
 {
@@ -432,7 +449,7 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
             });
 
             const timeoutPromise = new Promise<never>((_, reject) =>
-              setTimeout(() => reject(new Error('Model generation timed out')), 6500)
+              setTimeout(() => reject(new Error('Model generation timed out')), 5500)
             );
 
             const response: any = await Promise.race([apiPromise, timeoutPromise]);
@@ -452,18 +469,16 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
         }
         return null;
       })()
-    : Promise.resolve(null);
-
-  const [hfSettled, geminiSettled] = await Promise.allSettled([hfPromise, geminiPromise]);
-  const hfResult = hfSettled.status === 'fulfilled' ? hfSettled.value : null;
-  const geminiResult = geminiSettled.status === 'fulfilled' ? geminiSettled.value : null;
+    : null;
 
   if (geminiResult?.parsed) {
     const { parsed, modelCandidate } = geminiResult;
-    const geminiConf = parsed.geminiConfidence || 95;
+    const geminiConf = parsed.geminiConfidence || 94;
     const hfConf = hfResult?.confidence || geminiConf;
-    const ensembleConfidence = hfResult?.label
-      ? Math.round((hfConf * 0.4 + geminiConf * 0.6) * 10) / 10
+
+    // YOLOv8 is Primary (70% weight) when present; Gemini is Secondary (30% weight)
+    const ensembleConfidence = hasYoloPrimary && hfResult
+      ? Math.round((hfConf * 0.7 + geminiConf * 0.3) * 10) / 10
       : geminiConf;
 
     const geminiBoxes = Array.isArray(parsed.boundingBoxes)
@@ -472,8 +487,8 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
           .map((b: any) => {
             const [ymin, xmin, ymax, xmax] = b.box_2d.map(Number);
             return {
-              label: String(b.label || parsed.diseaseName || 'Lesion').trim(),
-              score: geminiConf,
+              label: String(b.label || (hasYoloPrimary && hfResult?.label) || parsed.diseaseName || 'Lesion').trim(),
+              score: hasYoloPrimary && hfResult ? hfConf : geminiConf,
               box: {
                 xmin: Math.max(0, Math.min(1, xmin / 1000)),
                 ymin: Math.max(0, Math.min(1, ymin / 1000)),
@@ -489,26 +504,42 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
     const finalDetections =
       hfResult?.detections && hfResult.detections.length > 0
         ? hfResult.detections
-        : geminiBoxes.length > 0
+        : !hfResult?.annotatedImage && geminiBoxes.length > 0
         ? geminiBoxes
         : undefined;
+
+    // Preserve YOLOv8's primary detection label if Gemini drifted or omitted it
+    let finalDiseaseName = parsed.diseaseName;
+    if (hasYoloPrimary && hfResult?.label && parsed.isCropSpecimen !== false) {
+      const yoloWords = hfResult.label
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((w) => w.length > 3);
+      const geminiLower = String(parsed.diseaseName || '').toLowerCase();
+      const aligned = yoloWords.some((w) => geminiLower.includes(w));
+      if (!aligned) {
+        finalDiseaseName = hfResult.label;
+      }
+    }
 
     return res.status(200).json({
       success: true,
       data: {
         ...parsed,
+        diseaseName: finalDiseaseName,
         annotatedImage: hfResult?.annotatedImage,
         detections: finalDetections,
         aiEngines: {
-          mode: hfResult?.label ? 'dual' : 'gemini',
-          huggingFace: hfResult?.label
+          mode: hasYoloPrimary ? 'dual' : 'gemini',
+          primary: hasYoloPrimary ? 'yolov8' : 'gemini',
+          huggingFace: hasYoloPrimary && hfResult
             ? {
                 model: hfResult.model,
                 modelId: hfResult.modelId,
                 architecture: hfResult.architecture,
-                label: hfResult.label,
+                label: hfResult.label!,
                 confidence: hfResult.confidence,
-                status: hfResult.source === 'live_hf_space' ? 'HF Space Live' : 'HF API Live',
+                status: 'Primary (YOLOv8 Live)',
                 topCandidates: hfResult.topCandidates,
                 routerChain: hfResult.routerChain,
               }
@@ -516,7 +547,7 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
           gemini: {
             model: `Google Gemini (${modelCandidate})`,
             confidence: geminiConf,
-            status: 'Cross-validated Vision',
+            status: hasYoloPrimary ? 'Secondary (Agronomist Verification)' : 'Secondary Fallback (YOLOv8 Unavailable)',
           },
           ensembleConfidence,
         },
@@ -524,13 +555,23 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
     });
   }
 
-  // Fallback integrating live specialized model output if available
+  // Fallback integrating Primary YOLOv8 output if Gemini Secondary was unavailable or timed out
   const fallbackData = getCropFallbackDiagnosis(cropType);
-  if (hfResult?.label) {
-    fallbackData.diseaseName = hfResult.label;
-    if (hfResult.label.toLowerCase().includes('healthy')) {
+  if (hasYoloPrimary && hfResult?.label) {
+    const lbl = hfResult.label;
+    const lblLower = lbl.toLowerCase();
+    fallbackData.diseaseName = lbl;
+    if (lblLower.includes('healthy') || lblLower.includes('normal')) {
       fallbackData.severity = 'None';
-      fallbackData.diseaseNameBn = `${fallbackData.cropDetectedBn} সম্পূর্ণ সুস্থ ও রোগমুক্ত`;
+      fallbackData.diseaseNameBn = `${fallbackData.cropDetectedBn} সম্পূর্ণ সুস্থ ও রোগমুক্ত (${lbl})`;
+    } else {
+      fallbackData.diseaseNameBn = `${lbl} (YOLOv8 শনাক্তকৃত)`;
+    }
+    if (cropType === 'All') {
+      const firstWord = lbl.split(/[\s\-:]+/)[0];
+      if (firstWord && firstWord.length > 2) {
+        fallbackData.cropDetected = firstWord;
+      }
     }
   }
 
@@ -541,15 +582,16 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
       annotatedImage: hfResult?.annotatedImage,
       detections: hfResult?.detections,
       aiEngines: {
-        mode: hfResult?.label ? 'huggingface' : 'dual',
-        huggingFace: hfResult?.label
+        mode: hasYoloPrimary ? 'huggingface' : 'dual',
+        primary: hasYoloPrimary ? 'yolov8' : 'gemini',
+        huggingFace: hasYoloPrimary && hfResult
           ? {
               model: hfResult.model,
               modelId: hfResult.modelId,
               architecture: hfResult.architecture,
-              label: hfResult.label,
+              label: hfResult.label!,
               confidence: hfResult.confidence,
-              status: hfResult.source === 'live_hf_space' ? 'HF Space Live' : 'HF API Live',
+              status: 'Primary (YOLOv8 Live)',
               topCandidates: hfResult.topCandidates,
               routerChain: hfResult.routerChain,
             }
@@ -557,7 +599,7 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
         gemini: {
           model: 'AgriVision Pathology Engine',
           confidence: fallbackData.geminiConfidence || 94,
-          status: 'Active',
+          status: hasYoloPrimary ? 'Secondary (Local Agronomist)' : 'Active',
         },
         ensembleConfidence: hfResult?.confidence || fallbackData.geminiConfidence || 94,
       },

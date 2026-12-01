@@ -149,17 +149,17 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     setErrorMessage(null);
     setShowBoundingBox(true);
     setScanProgress(25);
-    setScanStage(isBn ? 'চিত্র বিশ্লেষণ ও প্যাথলজি অনুসন্ধান চলছে...' : 'Analyzing crop imagery & pathology...');
+    setScanStage(isBn ? 'YOLOv8 (Primary) দিয়ে রোগ শনাক্ত করা হচ্ছে...' : 'Running Primary YOLOv8 Disease Detection...');
 
     const timer1 = setTimeout(() => {
       setScanProgress(65);
-      setScanStage(isBn ? 'নাসার ক্লাইমেট ও লক্ষণ যাচাই করা হচ্ছে...' : 'Verifying climate telemetry & symptoms...');
-    }, 450);
+      setScanStage(isBn ? 'Gemini (Secondary) দিয়ে কৃষি পরামর্শ যাচাই চলছে...' : 'Verifying with Secondary Gemini Agronomist...');
+    }, 650);
 
     const timer2 = setTimeout(() => {
       setScanProgress(90);
       setScanStage(isBn ? 'সঠিক কৃষি পরামর্শ ও সমাধান প্রস্তুত হচ্ছে...' : 'Formulating treatment prescriptions...');
-    }, 900);
+    }, 1500);
 
     // 22-second timeout controller to allow crop-specific YOLO + backup failover
     const controller = new AbortController();
@@ -818,18 +818,24 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   {diagnostic.aiEngines?.huggingFace && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100/80 text-emerald-900 border border-emerald-200 font-semibold">
-                      <span>🤖</span>
-                      <span>{diagnostic.aiEngines.huggingFace.model}</span>
-                      <span className="text-emerald-700 font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100/90 text-emerald-950 border border-emerald-300 font-semibold">
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-wide">
+                        {isBn ? 'প্রাইমারি' : 'Primary'}
+                      </span>
+                      <span>🤖 {diagnostic.aiEngines.huggingFace.model}</span>
+                      <span className="text-emerald-800 font-bold">
                         ({diagnostic.aiEngines.huggingFace.label} • {diagnostic.aiEngines.huggingFace.confidence}%)
                       </span>
                     </span>
                   )}
                   {diagnostic.aiEngines?.gemini && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 font-semibold">
-                      <span>✨</span>
-                      <span>{diagnostic.aiEngines.gemini.model}</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 font-semibold">
+                      <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide">
+                        {diagnostic.aiEngines.huggingFace
+                          ? isBn ? 'সেকেন্ডারি' : 'Secondary'
+                          : isBn ? 'সেকেন্ডারি ফলব্যাক' : 'Secondary Fallback'}
+                      </span>
+                      <span>✨ {diagnostic.aiEngines.gemini.model}</span>
                     </span>
                   )}
                 </div>

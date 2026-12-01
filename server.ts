@@ -1214,7 +1214,8 @@ function generateDiagnosticResult(
     annotatedImage: hfResult?.annotatedImage,
     detections: hfResult?.detections,
     aiEngines: {
-      mode: engine,
+      mode: hfResult?.label ? "huggingface" : engine,
+      primary: hfResult?.label ? "yolov8" : "gemini",
       huggingFace: hfResult?.label
         ? {
             model: hfResult.model,
@@ -1222,7 +1223,7 @@ function generateDiagnosticResult(
             architecture: hfResult.architecture,
             label: hfResult.label,
             confidence: hfResult.confidence,
-            status: hfResult.source === "live_hf_space" ? "HF Space Live" : "HF API Live",
+            status: "Primary (YOLOv8 Live)",
             topCandidates: hfResult.topCandidates,
             routerChain: hfResult.routerChain,
           }
@@ -1230,7 +1231,7 @@ function generateDiagnosticResult(
       gemini: {
         model: "AgriVision Pathology Engine",
         confidence: 95.8,
-        status: "Validated",
+        status: hfResult?.label ? "Secondary (Local Agronomist)" : "Validated",
       },
       ensembleConfidence: ensembleConf,
     },
@@ -1281,26 +1282,37 @@ async function handleCropDiseaseDiagnostics(req: express.Request, res: express.R
     const cropL = (cropType || "All").toLowerCase();
     const partL = (plantPart || "all").toLowerCase();
 
-    // Query crop-specific Hugging Face model / Space router & Gemini Vision in parallel
-    const hfPromise: Promise<DiseaseRouterResult | null> =
+    // STEP 1 (PRIMARY): Run YOLOv8 / Crop-Specific Disease Model Router FIRST
+    const hfResult: DiseaseRouterResult | null =
       engine === "gemini"
-        ? Promise.resolve(null)
-        : queryHuggingFacePlantModel(imageBuffer, cropType, plantPart, detectedMimeType).catch((e) => {
+        ? null
+        : await queryHuggingFacePlantModel(imageBuffer, cropType, plantPart, detectedMimeType).catch((e) => {
             console.warn("Hugging Face diagnostic warning:", e);
             return null;
           });
 
+    const hasYoloPrimary = Boolean(hfResult?.label);
     const ai = engine !== "huggingface" ? getGeminiClient() : null;
 
     if (!ai) {
-      const hfResult = await hfPromise;
       return res.json({
         success: true,
         data: generateDiagnosticResult(cropL, partL, engine, hfResult),
       });
     }
 
-    const routerTelemetry = "";
+    const routerTelemetry = hasYoloPrimary && hfResult
+      ? `
+PRIMARY VISION MODEL (YOLOv8) DETECTION:
+- Model: ${hfResult.model} (${hfResult.architecture})
+- Primary Detected Label: "${hfResult.label}"
+- Confidence: ${hfResult.confidence}%
+ROLE: You are the SECONDARY AGRONOMIST & VERIFICATION ENGINE.
+- Treat YOLOv8's detection ("${hfResult.label}") as the PRIMARY diagnosis unless the photo is clearly NOT an agricultural plant/crop specimen (in which case set "isCropSpecimen": false).
+- Align your English and Bengali disease names, symptoms, and Bangladesh-localized prescriptions directly with this primary detection.`
+      : `
+PRIMARY VISION MODEL STATUS: YOLOv8 returned no bounding-box detection for this image.
+ROLE: You are acting as the SECONDARY FALLBACK VISION ENGINE. Diagnose the plant/crop health directly from the image.`;
 
     const promptText = `You are a world-class plant pathologist, pomologist (fruit science expert), and entomologist advising farmers in Bangladesh and South Asia.
 Meticulously analyze this photo to diagnose plant health, diseases, pests, fungal infections, rot, blights, or deficiencies.
@@ -1416,10 +1428,12 @@ Return only valid JSON.`;
         const parsed = JSON.parse(textToParse);
 
         if (parsed && typeof parsed === "object") {
-          const hfResult = await hfPromise;
-          const geminiConfidence = typeof parsed.geminiConfidence === "number" ? parsed.geminiConfidence : 96.5;
-          const hfConfidence = hfResult?.confidence || 95.0;
-          const ensembleConfidence = Math.round((hfConfidence * 0.4 + geminiConfidence * 0.6) * 10) / 10;
+          const geminiConfidence = typeof parsed.geminiConfidence === "number" ? parsed.geminiConfidence : 94.0;
+          const hfConfidence = hfResult?.confidence || geminiConfidence;
+          // YOLOv8 is Primary (70% weight) when present; Gemini is Secondary (30% weight)
+          const ensembleConfidence = hasYoloPrimary && hfResult
+            ? Math.round((hfConfidence * 0.7 + geminiConfidence * 0.3) * 10) / 10
+            : geminiConfidence;
 
           const rawSolutions = parsed.solutions || { chemical: [], organic: [], prevention: [] };
           const rawSolutionsBn = parsed.solutionsBn || {};
@@ -1442,8 +1456,8 @@ Return only valid JSON.`;
                 .map((b: any) => {
                   const [ymin, xmin, ymax, xmax] = b.box_2d.map(Number);
                   return {
-                    label: String(b.label || parsed.diseaseName || "Lesion").trim(),
-                    score: geminiConfidence,
+                    label: String(b.label || (hasYoloPrimary && hfResult?.label) || parsed.diseaseName || "Lesion").trim(),
+                    score: hasYoloPrimary && hfResult ? hfConfidence : geminiConfidence,
                     box: {
                       xmin: Math.max(0, Math.min(1, xmin / 1000)),
                       ymin: Math.max(0, Math.min(1, ymin / 1000)),
@@ -1459,26 +1473,42 @@ Return only valid JSON.`;
           const finalDetections =
             hfResult?.detections && hfResult.detections.length > 0
               ? hfResult.detections
-              : geminiBoxes.length > 0
+              : !hfResult?.annotatedImage && geminiBoxes.length > 0
               ? geminiBoxes
               : undefined;
 
+          // Preserve YOLOv8's primary detection label if Gemini drifted or omitted it
+          let finalDiseaseName = parsed.diseaseName;
+          if (hasYoloPrimary && hfResult?.label && parsed.isCropSpecimen !== false) {
+            const yoloWords = hfResult.label
+              .toLowerCase()
+              .split(/[^a-z0-9]+/)
+              .filter((w) => w.length > 3);
+            const geminiLower = String(parsed.diseaseName || "").toLowerCase();
+            const aligned = yoloWords.some((w) => geminiLower.includes(w));
+            if (!aligned) {
+              finalDiseaseName = hfResult.label;
+            }
+          }
+
           enrichedData = {
             ...parsed,
+            diseaseName: finalDiseaseName,
             solutionsBn: finalSolutionsBn,
             isCropSpecimen: parsed.isCropSpecimen !== false,
             annotatedImage: hfResult?.annotatedImage,
             detections: finalDetections,
             aiEngines: {
-              mode: engine,
-              huggingFace: hfResult?.label
+              mode: hasYoloPrimary ? "dual" : "gemini",
+              primary: hasYoloPrimary ? "yolov8" : "gemini",
+              huggingFace: hasYoloPrimary && hfResult
                 ? {
                     model: hfResult.model,
                     modelId: hfResult.modelId,
                     architecture: hfResult.architecture,
-                    label: hfResult.label,
+                    label: hfResult.label!,
                     confidence: hfResult.confidence,
-                    status: hfResult.source === "live_hf_space" ? "HF Space Live" : "HF API Live",
+                    status: "Primary (YOLOv8 Live)",
                     topCandidates: hfResult.topCandidates,
                     routerChain: hfResult.routerChain,
                   }
@@ -1486,14 +1516,14 @@ Return only valid JSON.`;
               gemini: {
                 model: `Google Gemini (${modelCandidate})`,
                 confidence: geminiConfidence,
-                status: "Cross-validated Vision",
+                status: hasYoloPrimary ? "Secondary (Agronomist Verification)" : "Secondary Fallback (YOLOv8 Unavailable)",
               },
               ensembleConfidence,
             },
           };
 
           modelSuccess = true;
-          console.log(`[KrishiGuide AI] Successfully diagnosed via ${modelCandidate} + ${hfResult?.modelId || "none"}: ${enrichedData.diseaseName} on ${enrichedData.cropDetected} (${enrichedData.plantPartDetected})`);
+          console.log(`[KrishiGuide AI] Primary YOLOv8 (${hfResult?.modelId || "none"}) + Secondary ${modelCandidate}: ${enrichedData.diseaseName} on ${enrichedData.cropDetected}`);
           break;
         }
       } catch (candidateErr: any) {
@@ -1503,7 +1533,6 @@ Return only valid JSON.`;
 
     if (!modelSuccess || !enrichedData) {
       console.log("[Gemini Vision]: Using localized neural agri pathology database.");
-      const hfResult = await hfPromise;
       enrichedData = generateDiagnosticResult(cropL, partL, engine, hfResult);
     }
 

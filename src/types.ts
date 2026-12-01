@@ -16,6 +16,7 @@ export interface PredictionResult {
 
 export interface AiEngineInfo {
   mode: 'dual' | 'gemini' | 'huggingface';
+  primary?: 'yolov8' | 'gemini';
   huggingFace?: {
     model: string;
     modelId?: string;

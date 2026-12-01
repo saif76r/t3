@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Cloud -->
+  <path d="M46 37H19C14.03 37 10 32.97 10 28C10 23.47 13.34 19.72 17.68 19.09C19.16 14.1 23.78 10.45 29.26 10.45C35.56 10.45 40.72 15.26 41.26 21.41C45.55 21.98 48.9 25.64 48.9 30.08C48.9 33.9 47.6 37 46 37Z" fill="#E0F2FE" stroke="#60A5FA" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Mist lines -->
+  <g stroke="#93C5FD" stroke-width="3" stroke-linecap="round">
+    <line x1="14" y1="44" x2="46" y2="44"/>
+    <line x1="19" y1="51" x2="50" y2="51"/>
+  </g>
+</svg>

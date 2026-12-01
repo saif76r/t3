@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Back cloud -->
+  <path d="M48 34H28C24.13 34 21 30.87 21 27C21 23.48 23.6 20.57 26.98 20.07C28.18 16.01 31.94 13 36.4 13C41.55 13 45.77 16.93 46.21 21.96C49.68 22.43 52.4 25.41 52.4 29.02C52.4 31.78 50.43 34 48 34Z" fill="#BAE6FD" stroke="#60A5FA" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Front cloud -->
+  <path d="M45.5 49H19.5C14.25 49 10 44.75 10 39.5C10 34.73 13.51 30.78 18.09 30.11C19.65 24.85 24.52 21 30.3 21C36.94 21 42.38 26.07 42.95 32.56C47.47 33.16 51 37.02 51 41.7C51 45.73 48.54 49 45.5 49Z" fill="#E0F2FE" stroke="#3B82F6" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>

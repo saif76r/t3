@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Small star on upper-left -->
+  <path d="M16.5 13L17.4 15.6L20 16.5L17.4 17.4L16.5 20L15.6 17.4L13 16.5L15.6 15.6Z" fill="#F59E0B"/>
+  <!-- Crescent moon peeking behind cloud -->
+  <path d="M27.8 11.5C21.6 11.7 16.6 16.8 16.6 23C16.6 29.4 21.8 34.6 28.2 34.6C31.4 34.6 34.3 33.3 36.4 31.1C35.3 31.5 34.1 31.6 32.8 31.6C26.9 31.6 22.1 26.8 22.1 20.9C22.1 17.1 24 13.8 26.9 11.8C27.2 11.6 27.5 11.5 27.8 11.5Z" fill="#FFD426" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Foreground cloud -->
+  <path d="M46.5 49H21.5C16.25 49 12 44.75 12 39.5C12 34.73 15.51 30.78 20.09 30.11C21.65 24.85 26.52 21 32.3 21C38.94 21 44.38 26.07 44.95 32.56C49.47 33.16 53 37.02 53 41.7C53 45.73 49.99 49 46.5 49Z" fill="#CFE8FA" stroke="#60A5FA" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Cloud -->
+  <path d="M46.5 40H19.5C14.25 40 10 35.75 10 30.5C10 25.73 13.51 21.78 18.09 21.11C19.65 15.85 24.52 12 30.3 12C36.94 12 42.38 17.07 42.95 23.56C47.47 24.16 51 28.02 51 32.7C51 36.73 48.99 40 46.5 40Z" fill="#CFE8FA" stroke="#3B82F6" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Raindrops -->
+  <g stroke="#2563EB" stroke-width="3" stroke-linecap="round">
+    <line x1="21" y1="46" x2="18.5" y2="53"/>
+    <line x1="32" y1="46" x2="29.5" y2="55"/>
+    <line x1="43" y1="46" x2="40.5" y2="53"/>
+  </g>
+</svg>

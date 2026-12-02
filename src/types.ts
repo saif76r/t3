@@ -1,13 +1,15 @@
 export type Language = 'en' | 'bn';
 
 export interface PredictionResult {
-  risk: 'High Risk' | 'Moderate' | 'Low Risk' | string;
+  risk: 'low' | 'medium' | 'high' | 'High Risk' | 'Moderate' | 'Low Risk' | string;
   best_crop: string;
-  precip_7d: number;
-  temp_7d_avg: number;
-  precipitation?: number;
-  temperature?: number;
-  risk_confidence?: number;
+  mode?: 'actual' | 'climatology' | 'fallback';
+  yearsAveraged?: string;
+  precip_7d: number | null;
+  temp_7d_avg: number | null;
+  precipitation?: number | null;
+  temperature?: number | null;
+  risk_confidence?: number | null;
   dataSource?: string;
   baselineMethod?: string;
   nasaObservationDate?: string;

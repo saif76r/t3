@@ -30,7 +30,7 @@ interface DiseaseRouterResult {
   modelId: string;
   architecture: string;
   label: string | null;
-  confidence: number;
+  confidence?: number;
   topCandidates: DiseaseModelCandidate[];
   annotatedImage?: string;
   detections?: DiseaseModelCandidate[];
@@ -342,9 +342,14 @@ function extractFromDockerJson(data: any): {
 }
 
 // 1. Primary General / Auto-Detect (29 classes): bakhil-aissa/Plant_Disease_Detection_using_YOLOv8
-const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
+const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType, cropLower) => {
   const spaceId = 'bakhil-aissa/Plant_Disease_Detection_using_YOLOv8';
-  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.15], 7000);
+  const [yoloSettled, vitSettled] = await Promise.allSettled([
+    callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.15], 7000),
+    runCropDiseaseVit(imageBuffer, mimeType, cropLower),
+  ]);
+
+  const out = yoloSettled.status === 'fulfilled' ? yoloSettled.value : null;
   if (!out) return null;
 
   const candidates: DiseaseModelCandidate[] = [];
@@ -356,7 +361,7 @@ const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
       if (Array.isArray(xLabels)) {
         for (const lbl of xLabels) {
           if (typeof lbl === 'string' && lbl.trim()) {
-            candidates.push({ label: cleanLabel(lbl), score: 89.5 });
+            candidates.push({ label: cleanLabel(lbl), score: 0 });
           }
         }
       }
@@ -365,15 +370,23 @@ const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
     // ignore plot parse error
   }
 
+  let mdConfidence: number | undefined;
   if (typeof out[2] === 'string' && out[2].trim()) {
     const md = out[2];
     if (!md.toLowerCase().includes('no plant diseases detected') && !md.toLowerCase().includes('no detections')) {
       const matches = [...md.matchAll(/([A-Za-z][A-Za-z0-9\s\-()]+?)\s*[:\-–]\s*(\d+(?:\.\d+)?)\s*%?/g)];
-      if (matches.length > 0 && candidates.length === 0) {
-        for (const m of matches.slice(0, 4)) {
-          const lbl = cleanLabel(m[1]);
-          if (lbl && !/^(confidence|total|count|image|status|confidence threshold|detections found)$/i.test(lbl)) {
-            candidates.push({ label: lbl, score: normalizeScore(m[2], 89) });
+      for (const m of matches.slice(0, 4)) {
+        const lbl = cleanLabel(m[1]);
+        if (lbl && !/^(confidence|total|count|image|status|confidence threshold|detections found)$/i.test(lbl)) {
+          const parsedScore = normalizeScore(m[2], 0);
+          if (parsedScore > 0 && mdConfidence === undefined) {
+            mdConfidence = parsedScore;
+          }
+          if (candidates.length === 0) {
+            candidates.push({ label: lbl, score: parsedScore });
+          } else {
+            const matchCand = candidates.find((c) => c.label.toLowerCase() === lbl.toLowerCase());
+            if (matchCand && parsedScore > 0) matchCand.score = parsedScore;
           }
         }
       }
@@ -381,6 +394,17 @@ const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
   }
 
   if (candidates.length === 0) return null;
+
+  const vitRes = vitSettled.status === 'fulfilled' ? vitSettled.value : null;
+  const vitConfidence =
+    typeof vitRes?.confidence === 'number' && vitRes.confidence >= 20 ? vitRes.confidence : undefined;
+  const measuredConfidence = mdConfidence ?? (candidates[0].score > 0 ? candidates[0].score : vitConfidence);
+
+  if (measuredConfidence && measuredConfidence > 0) {
+    for (const c of candidates) {
+      if (c.score <= 0) c.score = measuredConfidence;
+    }
+  }
 
   const annotatedUrl = resolveSpaceFileUrl(spaceId, out[0]);
   const annotatedImage = (await fetchImageAsDataUrl(annotatedUrl, 2000)) || annotatedUrl;
@@ -390,7 +414,7 @@ const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
     modelId: spaceId,
     architecture: 'YOLOv8',
     label: candidates[0].label,
-    confidence: candidates[0].score,
+    confidence: measuredConfidence,
     topCandidates: candidates.slice(0, 3),
     annotatedImage,
     source: 'live_hf_space',
@@ -736,11 +760,14 @@ const runCornEfficientNet: ModelRunner = async (imageBuffer, mimeType) => {
 // 7. Mango Primary
 const runMangoConvNeXtV2: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'waleed385/mango-leaf-disease-detection';
-  const out = await callGradioSpace(spaceId, '/diagnose_leaf', imageBuffer, mimeType, [false, 0.5], 5500);
+  const out = await callGradioSpace(spaceId, '/diagnose_leaf', imageBuffer, mimeType, [true, 0.5], 6500);
   if (!out) return null;
 
   const parsed = extractFromGradioLabel(out[1]);
   if (!parsed) return null;
+
+  const gradCamUrl = resolveSpaceFileUrl(spaceId, out[2]);
+  const annotatedImage = gradCamUrl ? (await fetchImageAsDataUrl(gradCamUrl, 2500)) || gradCamUrl : undefined;
 
   return {
     model: `${spaceId} (ConvNeXtV2)`,
@@ -749,6 +776,7 @@ const runMangoConvNeXtV2: ModelRunner = async (imageBuffer, mimeType) => {
     label: parsed.label,
     confidence: parsed.confidence,
     topCandidates: parsed.candidates.slice(0, 3),
+    annotatedImage,
     source: 'live_hf_space',
   };
 };
@@ -756,17 +784,53 @@ const runMangoConvNeXtV2: ModelRunner = async (imageBuffer, mimeType) => {
 // 7b. Mango Backup
 const runMangoEfficientNetBackup: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'wirapongc/mango-leaf-diagnosis-v1';
-  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [true], 5500);
+  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [true], 6000);
   if (!out) return null;
 
-  const htmlText = out.filter((x) => typeof x === 'string').join(' ');
+  const html0 = typeof out[0] === 'string' ? out[0] : '';
+  const html1 = typeof out[1] === 'string' ? out[1] : '';
+  const html2 = typeof out[2] === 'string' ? out[2] : '';
+  const html3 = typeof out[3] === 'string' ? out[3] : '';
+  const htmlText = [html0, html1, html2, html3].filter(Boolean).join(' ');
   const cleaned = cleanLabel(htmlText);
   if (!cleaned) return null;
 
-  const confMatch = htmlText.match(/(\d+(?:\.\d+)?)\s*%/);
-  const titleMatch = htmlText.match(/<h[1-4][^>]*>([^<]+)<\/h[1-4]>/i);
-  const label = titleMatch ? cleanLabel(titleMatch[1]) : cleaned.split('.')[0].slice(0, 60);
-  const confidence = confMatch ? normalizeScore(confMatch[1], 88) : 88.0;
+  const diagMatch = html0.match(/Diagnosis\s*result\s*:\s*([^<\n]+)/i);
+  const detailsTitleMatch = html3.match(/<h2[^>]*>([^<]+)<\/h2>/i);
+  const rawPrimaryLabel = diagMatch?.[1] || detailsTitleMatch?.[1];
+
+  const rowMatches = [...html2.matchAll(/<tr>\s*<td>([^<]+)<\/td>\s*<td[^>]*>(\d+(?:\.\d+)?)<\/td>\s*<\/tr>/gi)];
+  const parsedCandidates: DiseaseModelCandidate[] = rowMatches
+    .map((m) => ({
+      label: cleanLabel(m[1]),
+      score: normalizeScore(m[2], 0),
+    }))
+    .filter((c) => c.label.length > 0 && c.score > 0);
+
+  const primaryClean = rawPrimaryLabel ? cleanLabel(rawPrimaryLabel) : parsedCandidates[0]?.label;
+  if (!primaryClean || /^confidence$/i.test(primaryClean)) return null;
+
+  const label = primaryClean.toLowerCase().includes('mango') ? primaryClean : `Mango ${primaryClean}`;
+  const confValMatch = html1.match(/confidence-value[^>]*>\s*(\d+(?:\.\d+)?)\s*%/i) || htmlText.match(/(\d+(?:\.\d+)?)\s*%/);
+  const primaryRow = parsedCandidates.find((c) => c.label.toLowerCase() === primaryClean.toLowerCase());
+  const confidence = confValMatch
+    ? normalizeScore(confValMatch[1], 0)
+    : primaryRow?.score ?? 0;
+
+  const topCandidates: DiseaseModelCandidate[] =
+    parsedCandidates.length > 0
+      ? [
+          { label, score: confidence },
+          ...parsedCandidates
+            .filter((c) => c.label.toLowerCase() !== primaryClean.toLowerCase())
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 2)
+            .map((c) => ({
+              label: c.label.toLowerCase().includes('mango') ? c.label : `Mango ${c.label}`,
+              score: c.score,
+            })),
+        ]
+      : [{ label, score: confidence }];
 
   return {
     model: `${spaceId} (EfficientNet)`,
@@ -774,7 +838,7 @@ const runMangoEfficientNetBackup: ModelRunner = async (imageBuffer, mimeType) =>
     architecture: 'EfficientNet',
     label,
     confidence,
-    topCandidates: [{ label, score: confidence }],
+    topCandidates,
     source: 'live_hf_space',
   };
 };
@@ -1100,144 +1164,153 @@ const runAuto38ClassFallback: ModelRunner = async (imageBuffer, mimeType) => {
   };
 };
 
+function onlyIfCrop(run: ModelRunner, keywords: string[]): ModelRunner {
+  return async (imageBuffer, mimeType, cropLower) => {
+    const res = await run(imageBuffer, mimeType, cropLower);
+    if (!res || !res.label) return null;
+    const lbl = String(res.label).toLowerCase();
+    return keywords.some((k) => lbl.includes(k)) ? res : null;
+  };
+}
+
+// CROP-WISE ROUTING (3 groups)
+// 1) Crops that have their OWN single YOLO model (Rice, Mustard/Wheat) -> that YOLO model(s) only.
+//    Tomato and Potato also have their own YOLO first; the general YOLOv8 is a guarded backup.
+// 2) Crops covered by the general YOLOv8 (bakhil-aissa, 13 crops: Apple, Bell Pepper, Blueberry,
+//    Cherry, Corn, Grape, Peach, Potato, Raspberry, Soybean, Squash, Strawberry, Tomato)
+//    -> general YOLOv8 (label must belong to that crop, see onlyIfCrop).
+// 3) Crops with NO YOLO model (Mango, Brinjal, Banana, Jute, Chili, and Citrus / Guava-Papaya /
+//    Cucurbits) -> classification models only (EfficientNet / ConvNeXt / ResNet / DenseNet /
+//    MobileNet / ViT).
+// 'All' -> general multi-crop chain.
 function getModelChainForCrop(cropLower: string): Array<{ name: string; run: ModelRunner }> {
-  const primaryYolov8 = {
+  const general = {
     name: 'bakhil-aissa/Plant_Disease_Detection_using_YOLOv8',
     run: runGeneralYolov8,
   };
-  const yolosBackup = {
+  const yolos = {
     name: 'nickmuchi/yolos-small-plant-disease-detection',
     run: runYolosHfTokenBackup,
   };
-  const cropVitBackup = {
+  const vit = {
     name: 'RuougiShiki/CropDiseaseDetection',
     run: runCropDiseaseVit,
   };
-  const eigenCamBackup = {
+  const eigenCam = {
     name: 'ManhPhat2104/Leaf-Disease-Detection',
     run: runLeafEigenCam,
   };
-  const fallback38Class = {
+  const mobileNet38 = {
     name: 'CZerion/crop_health_monitor',
     run: runAuto38ClassFallback,
   };
 
-  if (cropLower.includes('tomato') || cropLower.includes('টমেটো')) {
+  // General YOLOv8 first, then general backups - all guarded to the selected crop.
+  const generalGuarded = (kw: string[]) => [
+    { ...general, run: onlyIfCrop(general.run, kw) },
+    { ...yolos, run: onlyIfCrop(yolos.run, kw) },
+    { ...vit, run: onlyIfCrop(vit.run, kw) },
+    { ...eigenCam, run: onlyIfCrop(eigenCam.run, kw) },
+    { ...mobileNet38, run: onlyIfCrop(mobileNet38.run, kw) },
+  ];
+  // Same backups without the general YOLOv8 (used after a crop's own YOLO model).
+  const backupsGuarded = (kw: string[]) => generalGuarded(kw).slice(1);
+
+  const has = (...keys: string[]) => keys.some((k) => cropLower.includes(k));
+
+  // ---- Group 1: crops with their own YOLO model ----
+  if (has('tomato', 'টমেটো')) {
     return [
-      primaryYolov8,
       { name: 'grudproject/yolo26-tomato-disease', run: runTomatoYolo26 },
-      yolosBackup,
-      cropVitBackup,
-      eigenCamBackup,
-      fallback38Class,
+      { ...general, run: onlyIfCrop(general.run, ['tomato']) },
+      ...backupsGuarded(['tomato']),
     ];
   }
 
-  if (cropLower.includes('rice') || cropLower.includes('paddy') || cropLower.includes('ধান')) {
+  if (has('rice', 'paddy', 'ধান')) {
     return [
-      primaryYolov8,
       { name: 'anhtd20/rice-leaf-diseases', run: runRiceYolov8 },
       { name: 'kumarS81/mustard-wheat-disease-api (/predict/rice)', run: runRiceYoloGradCam },
       { name: 'DevDenz/rice-detection-api', run: runRiceDinov2 },
       { name: 'jay6565/Rice_Leaf_Diseases_Prediction', run: runRiceCnnBackup },
-      yolosBackup,
-      fallback38Class,
     ];
   }
 
-  if (cropLower.includes('potato') || cropLower.includes('আলু')) {
+  if (has('potato', 'আলু')) {
     return [
-      primaryYolov8,
       { name: 'hamzakharmouch/PotatoBlight', run: runPotatoBlightYolo },
-      eigenCamBackup,
-      yolosBackup,
-      cropVitBackup,
-      fallback38Class,
+      { ...general, run: onlyIfCrop(general.run, ['potato']) },
+      ...backupsGuarded(['potato']),
     ];
   }
 
-  if (
-    cropLower.includes('mustard') ||
-    cropLower.includes('সরিষা') ||
-    cropLower.includes('wheat') ||
-    cropLower.includes('গম')
-  ) {
-    return [
-      primaryYolov8,
-      { name: 'kumarS81/mustard-wheat-disease-api', run: runMustardWheatApi },
-      yolosBackup,
-      fallback38Class,
-    ];
+  if (has('mustard', 'সরিষা', 'wheat', 'গম')) {
+    return [{ name: 'kumarS81/mustard-wheat-disease-api', run: runMustardWheatApi }];
   }
 
-  if (cropLower.includes('corn') || cropLower.includes('maize') || cropLower.includes('ভুট্টা')) {
+  // ---- Group 2: crops covered by the general YOLOv8 ----
+  if (has('corn', 'maize', 'ভুট্টা')) {
     return [
-      primaryYolov8,
-      cropVitBackup,
+      ...generalGuarded(['corn', 'maize']).slice(0, 1),
       { name: 'Angga23/Corn-Leaf-Disease-EfficientNet-B0', run: runCornEfficientNet },
-      eigenCamBackup,
-      yolosBackup,
-      fallback38Class,
+      ...backupsGuarded(['corn', 'maize']),
     ];
   }
 
-  if (cropLower.includes('mango') || cropLower.includes('আম')) {
+  const generalYoloCrops: Array<{ match: string[]; labelKeys: string[] }> = [
+    { match: ['apple', 'আপেল'], labelKeys: ['apple'] },
+    { match: ['bell', 'capsicum', 'ক্যাপসিকাম'], labelKeys: ['bell', 'pepper'] },
+    { match: ['blueberry'], labelKeys: ['blueberry'] },
+    { match: ['cherry'], labelKeys: ['cherry'] },
+    { match: ['grape', 'আঙ্গুর', 'আঙুর'], labelKeys: ['grape'] },
+    { match: ['peach'], labelKeys: ['peach'] },
+    { match: ['raspberry'], labelKeys: ['raspberry'] },
+    { match: ['soy', 'সয়াবিন'], labelKeys: ['soy'] },
+    { match: ['squash'], labelKeys: ['squash'] },
+    { match: ['strawberry', 'স্ট্রবেরি'], labelKeys: ['strawberry'] },
+  ];
+  for (const c of generalYoloCrops) {
+    if (has(...c.match)) return generalGuarded(c.labelKeys);
+  }
+
+  // ---- Group 3: crops with NO YOLO model -> classification models ----
+  if (has('mango', 'আম')) {
     return [
-      primaryYolov8,
       { name: 'waleed385/mango-leaf-disease-detection', run: runMangoConvNeXtV2 },
       { name: 'wirapongc/mango-leaf-diagnosis-v1', run: runMangoEfficientNetBackup },
-      yolosBackup,
-      fallback38Class,
     ];
   }
 
-  if (cropLower.includes('eggplant') || cropLower.includes('brinjal') || cropLower.includes('বেগুন')) {
+  if (has('eggplant', 'brinjal', 'বেগুন')) {
     return [
-      primaryYolov8,
       { name: 'raajpakhi123/dr-brinjal-backend', run: runEggplantResNet50 },
       { name: 'Param028/brinjal_update_api', run: runEggplantDenseNetBackup },
-      yolosBackup,
-      fallback38Class,
     ];
   }
 
-  if (cropLower.includes('banana') || cropLower.includes('কলা')) {
+  if (has('banana', 'কলা')) {
     return [
-      primaryYolov8,
       { name: 'TH120/Banana_Leaf_Disease_Detector', run: runBananaBariFusion },
       { name: 'hema2525/banana_leaf_disease_detector', run: runBananaCnn },
-      yolosBackup,
-      fallback38Class,
     ];
   }
 
-  if (cropLower.includes('jute') || cropLower.includes('পাট')) {
-    return [
-      primaryYolov8,
-      { name: 'jakariyaa/Jute-Pest-Detection', run: runJutePestDetector },
-      yolosBackup,
-      fallback38Class,
-    ];
+  if (has('jute', 'পাট')) {
+    return [{ name: 'jakariyaa/Jute-Pest-Detection', run: runJutePestDetector }];
   }
 
-  if (cropLower.includes('chili') || cropLower.includes('chilli') || cropLower.includes('pepper') || cropLower.includes('মরিচ')) {
-    return [
-      primaryYolov8,
-      { name: 'asrk06/chilli_disease_detection', run: runChiliEfficientNetB2 },
-      cropVitBackup,
-      eigenCamBackup,
-      yolosBackup,
-      fallback38Class,
-    ];
+  if (has('chili', 'chilli', 'pepper', 'মরিচ')) {
+    return [{ name: 'asrk06/chilli_disease_detection', run: runChiliEfficientNetB2 }];
   }
 
-  return [
-    primaryYolov8,
-    yolosBackup,
-    cropVitBackup,
-    eigenCamBackup,
-    fallback38Class,
-  ];
+  // No crop selected -> general multi-crop chain.
+  if (cropLower === 'all' || cropLower.trim() === '') {
+    return [general, yolos, vit, eigenCam, mobileNet38];
+  }
+
+  // Crop with no dedicated model and no YOLO (Citrus, Guava/Papaya, Cucurbits ...):
+  // classification models only (MobileNetV2 38-class, ViT, ViT + EigenCAM).
+  return [mobileNet38, vit, eigenCam];
 }
 
 async function queryCropDiseaseModelRouter(
@@ -1299,6 +1372,15 @@ async function queryCropDiseaseModelRouter(
     if (valid.length > 0) {
       const chosen = r0 && r0.label ? r0 : valid[0];
 
+      if (
+        r1 &&
+        typeof r1.confidence === 'number' &&
+        r1.confidence > 0 &&
+        ((!chosen.confidence || chosen.confidence <= 0) || cropLower !== 'all')
+      ) {
+        chosen.confidence = r1.confidence;
+      }
+
       if (!chosen.annotatedImage) {
         const siblingWithImg = valid.find((r) => Boolean(r.annotatedImage));
         if (siblingWithImg?.annotatedImage) chosen.annotatedImage = siblingWithImg.annotatedImage;
@@ -1352,7 +1434,7 @@ async function queryCropDiseaseModelRouter(
     modelId: 'local/agri-vision',
     architecture: 'Neural Cross-Validator',
     label: null,
-    confidence: 94.5,
+    confidence: undefined,
     topCandidates: [],
     source: 'neural_agri_engine',
     routerChain,
@@ -1787,10 +1869,8 @@ export default async function handler(req: any, res: any) {
             primary: 'gemini',
             gemini: {
               model: 'Smart Agro Vision (Botanical Expert)',
-              confidence: 94,
               status: 'Active',
             },
-            ensembleConfidence: 94,
           },
         },
       });
@@ -1917,13 +1997,21 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
 
     if (geminiResult?.parsed) {
       const { parsed, modelCandidate } = geminiResult;
-      const geminiConf = parsed.geminiConfidence || 94;
-      const hfConf = hfResult?.confidence || geminiConf;
+      const rawGeminiConf = Number(parsed.geminiConfidence);
+      const geminiConf =
+        Number.isFinite(rawGeminiConf) && rawGeminiConf > 0
+          ? Math.min(99.9, Math.round((rawGeminiConf <= 1.001 ? rawGeminiConf * 100 : rawGeminiConf) * 10) / 10)
+          : undefined;
+      const hfConf =
+        typeof hfResult?.confidence === 'number' && hfResult.confidence > 0
+          ? hfResult.confidence
+          : undefined;
 
-      // YOLOv8 is Primary (70% weight) when present; Gemini is Secondary (30% weight)
-      const ensembleConfidence = hasYoloPrimary && hfResult
-        ? Math.round((hfConf * 0.7 + geminiConf * 0.3) * 10) / 10
-        : geminiConf;
+      // YOLOv8 is Primary (70% weight) when present with a real score; Gemini is Secondary (30% weight)
+      const ensembleConfidence =
+        hasYoloPrimary && hfConf !== undefined && geminiConf !== undefined
+          ? Math.round((hfConf * 0.7 + geminiConf * 0.3) * 10) / 10
+          : hfConf ?? geminiConf;
 
       const geminiBoxes = Array.isArray(parsed.boundingBoxes)
         ? parsed.boundingBoxes
@@ -1932,7 +2020,7 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
               const [ymin, xmin, ymax, xmax] = b.box_2d.map(Number);
               return {
                 label: String(b.label || (hasYoloPrimary && hfResult?.label) || parsed.diseaseName || 'Lesion').trim(),
-                score: hasYoloPrimary && hfResult ? hfConf : geminiConf,
+                score: (hasYoloPrimary ? hfConf : undefined) ?? geminiConf ?? 0,
                 box: {
                   xmin: Math.max(0, Math.min(1, xmin / 1000)),
                   ymin: Math.max(0, Math.min(1, ymin / 1000)),
@@ -2023,6 +2111,11 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
       }
     }
 
+    const realHfConfidence =
+      hasYoloPrimary && typeof hfResult?.confidence === 'number' && hfResult.confidence > 0
+        ? hfResult.confidence
+        : undefined;
+
     return res.status(200).json({
       success: true,
       data: {
@@ -2038,7 +2131,7 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
                 modelId: hfResult.modelId,
                 architecture: hfResult.architecture,
                 label: hfResult.label!,
-                confidence: hfResult.confidence,
+                confidence: realHfConfidence,
                 status: 'Primary (YOLOv8 Live)',
                 topCandidates: hfResult.topCandidates,
                 routerChain: hfResult.routerChain,
@@ -2046,10 +2139,9 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
             : undefined,
           gemini: {
             model: 'AgriVision Pathology Engine',
-            confidence: fallbackData.geminiConfidence || 94,
             status: hasYoloPrimary ? 'Secondary (Local Agronomist)' : 'Active',
           },
-          ensembleConfidence: hfResult?.confidence || fallbackData.geminiConfidence || 94,
+          ensembleConfidence: realHfConfidence,
         },
       },
     });
@@ -2065,10 +2157,8 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
           primary: 'gemini',
           gemini: {
             model: 'AgriVision Pathology Engine',
-            confidence: 94,
             status: 'Secondary Fallback (Recovered)',
           },
-          ensembleConfidence: 94,
         },
       },
     });

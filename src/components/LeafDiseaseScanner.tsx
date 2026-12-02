@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Camera, 
   Upload, 
@@ -13,7 +13,9 @@ import {
   ArrowLeft,
   Image as ImageIcon,
   Trash2,
-  BoxSelect
+  BoxSelect,
+  X,
+  SwitchCamera
 } from 'lucide-react';
 import { Language, DiseaseDiagnostic, BoundingBoxDetection } from '../types';
 import { translateSolutionToBengali } from '../data/solutionTranslations';
@@ -34,6 +36,10 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
 }) => {
   const isBn = language === 'bn';
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const cameraPreviewRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   // States: No demo image or scan by default; strictly awaits user upload/capture
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -44,12 +50,41 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
   const [selectedCrop, setSelectedCrop] = useState<string>('All');
   const [selectedPlantPart, setSelectedPlantPart] = useState<string>('all');
   const [activeSolutionTab, setActiveSolutionTab] = useState<'chemical' | 'organic' | 'prevention'>('chemical');
+
+  // Live camera capture states
+  const [isCameraOpen, setIsCameraOpen] = useState<boolean>(false);
+  const [cameraFacing, setCameraFacing] = useState<'environment' | 'user'>('environment');
+  const [cameraError, setCameraError] = useState<string | null>(null);
   
   // Initially null - no default diagnostic results
   const [diagnostic, setDiagnostic] = useState<DiseaseDiagnostic | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showBoundingBox, setShowBoundingBox] = useState<boolean>(true);
   const [imageDims, setImageDims] = useState<{ width: number; height: number } | null>(null);
+
+  const stopCameraStream = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      stopCameraStream();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isCameraOpen && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      videoRef.current.play().catch(() => {});
+      cameraPreviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [isCameraOpen]);
 
   // Compress and resize photos to 640px JPEG (~40-80KB) for fast, reliable Vercel & YOLO bounding-box detection
   const compressDataUrl = (dataUrl: string): Promise<string> => {
@@ -95,11 +130,12 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     });
   };
 
-  // Handle local file upload
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // Handle local file upload or native camera input
+  const processSelectedFile = async (file: File) => {
     setErrorMessage(null);
+    setCameraError(null);
+    stopCameraStream();
+    setIsCameraOpen(false);
 
     try {
       const imageBase64 = await compressImage(file);
@@ -116,7 +152,98 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processSelectedFile(file);
     e.target.value = '';
+  };
+
+  const handleDropFile = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      await processSelectedFile(file);
+    }
+  };
+
+  const openCamera = async (facing: 'environment' | 'user' = cameraFacing) => {
+    setErrorMessage(null);
+    setCameraError(null);
+    stopCameraStream();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraInputRef.current?.click();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: facing },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraFacing(facing);
+      setIsCameraOpen(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play().catch(() => {});
+      }
+    } catch (err: any) {
+      const errName = String(err?.name || '');
+      if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        cameraInputRef.current?.click();
+        return;
+      }
+      setCameraError(
+        isBn
+          ? 'ব্রাউজারে সরাসরি ক্যামেরা অনুমতি পাওয়া যায়নি। নিচের বাটনে চাপ দিয়ে ফোনের ক্যামেরা বা গ্যালারি থেকে ছবি দিন।'
+          : 'Camera permission unavailable in browser. Use device camera or upload photo instead.'
+      );
+      cameraInputRef.current?.click();
+    }
+  };
+
+  const closeCamera = () => {
+    stopCameraStream();
+    setIsCameraOpen(false);
+  };
+
+  const captureCameraPhoto = () => {
+    const video = videoRef.current;
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) return;
+
+    const maxDim = 640;
+    let width = video.videoWidth;
+    let height = video.videoHeight;
+    if (width > maxDim || height > maxDim) {
+      if (width > height) {
+        height = Math.round((height * maxDim) / width);
+        width = maxDim;
+      } else {
+        width = Math.round((width * maxDim) / height);
+        height = maxDim;
+      }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+
+    closeCamera();
+    setDiagnostic(null);
+    setSelectedImage(dataUrl);
+    runDiagnostics(dataUrl, selectedCrop, selectedPlantPart, selectedEngine);
   };
 
   // Load sample image to verify disease diagnosis
@@ -195,10 +322,8 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
         primary: 'gemini',
         gemini: {
           model: 'Smart Agro Vision (Fast Edge)',
-          confidence: 95,
           status: 'Active',
         },
-        ensembleConfidence: 95,
       },
     };
   };
@@ -229,12 +354,43 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     const controller = new AbortController();
     const abortTimeout = setTimeout(() => controller.abort(), 16000);
 
-    // Launch direct browser YOLOv8 (bakhil-aissa) IN PARALLEL so it finishes in ~4s even if
-    // the serverless backend hits HF rate limits or cold-start delays.
+    const cropLower = String(cropToUse || 'all').toLowerCase().trim();
+    const isAutoCrop = cropLower === '' || cropLower === 'all';
+    const generalYoloCropRules: Array<{ match: string[]; labelKeys: string[] }> = [
+      { match: ['tomato', 'টমেটো'], labelKeys: ['tomato'] },
+      { match: ['potato', 'আলু'], labelKeys: ['potato'] },
+      { match: ['corn', 'maize', 'ভুট্টা'], labelKeys: ['corn', 'maize'] },
+      { match: ['apple', 'আপেল'], labelKeys: ['apple'] },
+      { match: ['bell', 'capsicum', 'ক্যাপসিকাম'], labelKeys: ['bell', 'pepper'] },
+      { match: ['blueberry'], labelKeys: ['blueberry'] },
+      { match: ['cherry'], labelKeys: ['cherry'] },
+      { match: ['grape', 'আঙ্গুর', 'আঙুর'], labelKeys: ['grape'] },
+      { match: ['peach'], labelKeys: ['peach'] },
+      { match: ['raspberry'], labelKeys: ['raspberry'] },
+      { match: ['soy', 'সয়াবিন'], labelKeys: ['soy'] },
+      { match: ['squash'], labelKeys: ['squash'] },
+      { match: ['strawberry', 'স্ট্রবেরি'], labelKeys: ['strawberry'] },
+    ];
+    const matchedGeneralRule = generalYoloCropRules.find((r) =>
+      r.match.some((k) => cropLower.includes(k))
+    );
+    const guardedCropKeywords = matchedGeneralRule ? matchedGeneralRule.labelKeys : null;
+
+    const shouldUseBrowserYolo = isAutoCrop || guardedCropKeywords !== null;
+
+    // Launch direct browser YOLOv8 (bakhil-aissa) IN PARALLEL only for Auto-Detect or guarded PlantVillage crops,
+    // so crop-specific specialists (Rice, Mango, Eggplant, etc.) are never overwritten with an unrelated crop label.
     const browserYoloPromise =
-      engineToUse !== 'gemini'
+      engineToUse !== 'gemini' && shouldUseBrowserYolo
         ? runBrowserYolov8(imageBase64Url, 12000).catch(() => null)
         : Promise.resolve(null);
+
+    const isCompatibleBrowserYolo = (label: string) => {
+      if (isAutoCrop) return true;
+      if (!guardedCropKeywords) return false;
+      const lbl = label.toLowerCase();
+      return guardedCropKeywords.some((k) => lbl.includes(k));
+    };
 
     try {
       const response = await fetch('/api/ai/diagnose-leaf', {
@@ -259,15 +415,21 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
       let finalResult: DiseaseDiagnostic =
         data?.success && data?.data ? data.data : buildFallbackDiagnostic(cropToUse);
 
+      const serverHasHfLabel = Boolean(finalResult.aiEngines?.huggingFace?.label);
       const serverHasBakhilYolo =
-        Boolean(finalResult.aiEngines?.huggingFace?.label) &&
+        serverHasHfLabel &&
         String(finalResult.aiEngines?.huggingFace?.modelId || finalResult.aiEngines?.huggingFace?.model || '')
           .toLowerCase()
           .includes('bakhil-aissa');
 
-      if (engineToUse !== 'gemini' && !serverHasBakhilYolo) {
+      const needsBrowserYolo =
+        engineToUse !== 'gemini' &&
+        shouldUseBrowserYolo &&
+        (isAutoCrop ? !serverHasBakhilYolo : !serverHasHfLabel);
+
+      if (needsBrowserYolo) {
         const browserYolo = await browserYoloPromise;
-        if (browserYolo) {
+        if (browserYolo && isCompatibleBrowserYolo(browserYolo.label)) {
           finalResult = mergeBrowserYoloIntoDiagnostic(finalResult, browserYolo);
         }
       }
@@ -288,10 +450,10 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
       clearTimeout(timer2);
 
       let finalResult = buildFallbackDiagnostic(cropToUse);
-      if (engineToUse !== 'gemini') {
+      if (engineToUse !== 'gemini' && shouldUseBrowserYolo) {
         setScanStage(isBn ? 'সরাসরি YOLOv8 মডেলে সংযোগ করা হচ্ছে...' : 'Connecting directly to Primary YOLOv8 Space...');
         const browserYolo = await browserYoloPromise;
-        if (browserYolo) {
+        if (browserYolo && isCompatibleBrowserYolo(browserYolo.label)) {
           finalResult = mergeBrowserYoloIntoDiagnostic(finalResult, browserYolo);
         }
       }
@@ -416,30 +578,68 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
           {/* Left: Upload / Camera UI area */}
           <div className="space-y-3">
             <div 
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-emerald-400 bg-emerald-50/40 hover:bg-emerald-50/80 rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 group flex flex-col items-center justify-center min-h-[200px]"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={handleDropFile}
+              className="border-2 border-dashed border-emerald-400 bg-emerald-50/40 rounded-2xl p-5 sm:p-6 text-center transition-all duration-200 flex flex-col items-center justify-center min-h-[210px]"
             >
+              {/* Hidden gallery/file upload input (no capture attribute so file manager/gallery opens cleanly) */}
               <input 
                 ref={fileInputRef}
                 type="file" 
                 accept="image/*" 
-                capture="environment"
                 onChange={handleFileChange}
                 className="hidden" 
               />
+              {/* Hidden native device camera fallback input */}
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleFileChange}
+                className="hidden"
+              />
               
-              <div className="w-14 h-14 rounded-2xl bg-white shadow-md text-[#1E5128] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform border border-emerald-100">
-                <Upload className="w-7 h-7 text-[#4E9F3D]" />
+              <div className="w-14 h-14 rounded-2xl bg-white shadow-md text-[#1E5128] flex items-center justify-center mb-3 border border-emerald-100">
+                <Camera className="w-7 h-7 text-[#4E9F3D]" />
               </div>
 
-              <span className="text-sm font-bold text-gray-900 group-hover:text-[#1E5128]">
-                {isBn ? 'আক্রান্ত পাতা বা ফলের ছবি আপলোড করুন' : 'Upload Infected Leaf or Fruit Photo'}
+              <span className="text-sm font-bold text-gray-900">
+                {isBn ? 'আক্রান্ত পাতা বা ফলের ছবি দিন' : 'Add Infected Leaf or Fruit Photo'}
               </span>
-              <span className="text-xs text-gray-600 mt-1 flex items-center gap-1 font-medium">
-                <Camera className="w-3.5 h-3.5 text-gray-400" />
-                {isBn ? 'অথবা ক্যামেরা দিয়ে পাতা বা ফলের সরাসরি ছবি তুলুন' : 'or take live camera photo of leaf or fruit'}
+              <span className="text-xs text-gray-600 mt-1 font-medium">
+                {isBn
+                  ? 'সরাসরি ক্যামেরা দিয়ে ছবি তুলুন অথবা গ্যালারি থেকে আপলোড করুন'
+                  : 'Capture with camera or upload a photo from your device'}
               </span>
-              <span className="text-[10px] text-gray-600 mt-2 bg-white px-2 py-0.5 rounded-full border border-gray-200">
+
+              {/* Dual Action Buttons: Camera + Upload Photo */}
+              <div className="grid grid-cols-2 gap-2.5 w-full max-w-sm mt-4">
+                <button
+                  type="button"
+                  onClick={() => openCamera()}
+                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#1E5128] hover:bg-[#163d1e] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
+                >
+                  <Camera className="w-4 h-4 flex-shrink-0" />
+                  <span>{isBn ? 'ছবি তুলুন' : 'Take Photo'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-[#1E5128] text-xs sm:text-sm font-bold border border-emerald-300 shadow-sm transition-colors cursor-pointer"
+                >
+                  <Upload className="w-4 h-4 flex-shrink-0" />
+                  <span>{isBn ? 'ছবি আপলোড' : 'Upload Photo'}</span>
+                </button>
+              </div>
+
+              {cameraError && (
+                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-3 max-w-sm">
+                  {cameraError}
+                </p>
+              )}
+
+              <span className="text-[10px] text-gray-600 mt-3 bg-white px-2.5 py-0.5 rounded-full border border-gray-200">
                 {isBn ? 'সব ধরণের ফসল ও ফল উপযোগী • JPG, PNG — সর্বোচ্চ ১০ মেগাবাইট' : 'Supports all crops & fruits • JPG, PNG — Max 10MB'}
               </span>
             </div>
@@ -501,9 +701,57 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
             )}
           </div>
 
-          {/* Right: Leaf Photo with Bounding Box / Laser Scanner Overlay or Clean Awaiting State */}
-          <div className="relative rounded-2xl overflow-hidden bg-gray-900 min-h-[240px] sm:min-h-[320px] max-h-[380px] flex items-center justify-center border-2 border-gray-200 shadow-inner">
-            {selectedImage ? (
+          {/* Right: Live Camera Viewfinder, Leaf Photo Preview, or Clean Awaiting State */}
+          <div ref={cameraPreviewRef} className="relative rounded-2xl overflow-hidden bg-gray-900 min-h-[240px] sm:min-h-[320px] max-h-[380px] flex items-center justify-center border-2 border-gray-200 shadow-inner">
+            {isCameraOpen ? (
+              <div className="relative w-full h-full min-h-[260px] sm:min-h-[320px] flex items-center justify-center bg-black">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full max-h-[340px] sm:max-h-[376px] object-cover"
+                />
+
+                {/* Top Camera Controls */}
+                <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/70 text-emerald-300 text-[11px] font-bold border border-emerald-400/30 backdrop-blur-sm">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    {isBn ? 'লাইভ ক্যামেরা চালু' : 'Live Camera'}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openCamera(cameraFacing === 'environment' ? 'user' : 'environment')}
+                      className="p-1.5 rounded-lg bg-black/70 hover:bg-black/90 text-white border border-white/20 backdrop-blur-sm cursor-pointer"
+                      title={isBn ? 'ক্যামেরা পরিবর্তন করুন' : 'Switch Camera'}
+                    >
+                      <SwitchCamera className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={closeCamera}
+                      className="p-1.5 rounded-lg bg-black/70 hover:bg-red-600 text-white border border-white/20 backdrop-blur-sm cursor-pointer"
+                      title={isBn ? 'বন্ধ করুন' : 'Close Camera'}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Bottom Shutter Button */}
+                <div className="absolute bottom-3 left-0 right-0 flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={captureCameraPhoto}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#4E9F3D] hover:bg-[#3f8530] text-white text-xs sm:text-sm font-bold shadow-lg border-2 border-white cursor-pointer transition-transform active:scale-95"
+                  >
+                    <Camera className="w-4 h-4" />
+                    <span>{isBn ? 'ছবি তুলুন ও পরীক্ষা করুন' : 'Capture & Scan'}</span>
+                  </button>
+                </div>
+              </div>
+            ) : selectedImage ? (
               (() => {
                 const hasAnnotatedImage = Boolean(diagnostic?.annotatedImage);
                 const boxDetections = (diagnostic?.detections || []).filter((d) => Boolean(d.box));
@@ -684,7 +932,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                               : diagnostic?.diseaseName || diagnostic?.diseaseNameBn}
                           </span>
                         </div>
-                        {diagnostic?.aiEngines?.ensembleConfidence && (
+                        {typeof diagnostic?.aiEngines?.ensembleConfidence === 'number' && diagnostic.aiEngines.ensembleConfidence > 0 && (
                           <span className="text-[10px] font-bold text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/40 whitespace-nowrap flex-shrink-0">
                             {diagnostic.aiEngines.ensembleConfidence}% Confidence
                           </span>
@@ -787,7 +1035,8 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
             </div>
 
             {/* Confidence Readout */}
-            {(diagnostic.aiEngines?.ensembleConfidence || diagnostic.aiEngines?.huggingFace?.confidence) && (
+            {((typeof diagnostic.aiEngines?.ensembleConfidence === 'number' && diagnostic.aiEngines.ensembleConfidence > 0) ||
+              (typeof diagnostic.aiEngines?.huggingFace?.confidence === 'number' && diagnostic.aiEngines.huggingFace.confidence > 0)) && (
               <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs flex items-center">
                 <span className="font-bold text-slate-700">
                   {isBn

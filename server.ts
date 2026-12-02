@@ -1196,8 +1196,10 @@ function generateDiagnosticResult(
     }
   }
 
-  const hfConf = hfResult?.confidence || 95.2;
-  const ensembleConf = Math.round(hfConf * 10) / 10;
+  const hfConf =
+    typeof hfResult?.confidence === "number" && hfResult.confidence > 0
+      ? Math.round(hfResult.confidence * 10) / 10
+      : undefined;
 
   return {
     isCropSpecimen: true,
@@ -1219,7 +1221,7 @@ function generateDiagnosticResult(
             modelId: hfResult.modelId,
             architecture: hfResult.architecture,
             label: hfResult.label,
-            confidence: hfResult.confidence,
+            confidence: hfConf,
             status: "Primary (YOLOv8 Live)",
             topCandidates: hfResult.topCandidates,
             routerChain: hfResult.routerChain,
@@ -1227,10 +1229,9 @@ function generateDiagnosticResult(
         : undefined,
       gemini: {
         model: "AgriVision Pathology Engine",
-        confidence: 95.8,
         status: hfResult?.label ? "Secondary (Local Agronomist)" : "Validated",
       },
-      ensembleConfidence: ensembleConf,
+      ensembleConfidence: hfConf,
     },
     description: desc,
     descriptionBn: descBn,
@@ -1302,8 +1303,7 @@ async function handleCropDiseaseDiagnostics(req: express.Request, res: express.R
       ? `
 PRIMARY VISION MODEL (YOLOv8) DETECTION:
 - Model: ${hfResult.model} (${hfResult.architecture})
-- Primary Detected Label: "${hfResult.label}"
-- Confidence: ${hfResult.confidence}%
+- Primary Detected Label: "${hfResult.label}"${hfResult.confidence ? `\n- Confidence: ${hfResult.confidence}%` : ""}
 ROLE: You are the SECONDARY AGRONOMIST & VERIFICATION ENGINE.
 - Treat YOLOv8's detection ("${hfResult.label}") as the PRIMARY diagnosis unless the photo is clearly NOT an agricultural plant/crop specimen (in which case set "isCropSpecimen": false).
 - Align your English and Bengali disease names, symptoms, and Bangladesh-localized prescriptions directly with this primary detection.`
@@ -1425,12 +1425,20 @@ Return only valid JSON.`;
         const parsed = JSON.parse(textToParse);
 
         if (parsed && typeof parsed === "object") {
-          const geminiConfidence = typeof parsed.geminiConfidence === "number" ? parsed.geminiConfidence : 94.0;
-          const hfConfidence = hfResult?.confidence || geminiConfidence;
-          // YOLOv8 is Primary (70% weight) when present; Gemini is Secondary (30% weight)
-          const ensembleConfidence = hasYoloPrimary && hfResult
-            ? Math.round((hfConfidence * 0.7 + geminiConfidence * 0.3) * 10) / 10
-            : geminiConfidence;
+          const rawGeminiConf = Number(parsed.geminiConfidence);
+          const geminiConfidence =
+            Number.isFinite(rawGeminiConf) && rawGeminiConf > 0
+              ? Math.min(99.9, Math.round((rawGeminiConf <= 1.001 ? rawGeminiConf * 100 : rawGeminiConf) * 10) / 10)
+              : undefined;
+          const hfConfidence =
+            typeof hfResult?.confidence === "number" && hfResult.confidence > 0
+              ? hfResult.confidence
+              : undefined;
+          // YOLOv8 is Primary (70% weight) when present with a real score; Gemini is Secondary (30% weight)
+          const ensembleConfidence =
+            hasYoloPrimary && hfConfidence !== undefined && geminiConfidence !== undefined
+              ? Math.round((hfConfidence * 0.7 + geminiConfidence * 0.3) * 10) / 10
+              : hfConfidence ?? geminiConfidence;
 
           const rawSolutions = parsed.solutions || { chemical: [], organic: [], prevention: [] };
           const rawSolutionsBn = parsed.solutionsBn || {};
@@ -1454,7 +1462,7 @@ Return only valid JSON.`;
                   const [ymin, xmin, ymax, xmax] = b.box_2d.map(Number);
                   return {
                     label: String(b.label || (hasYoloPrimary && hfResult?.label) || parsed.diseaseName || "Lesion").trim(),
-                    score: hasYoloPrimary && hfResult ? hfConfidence : geminiConfidence,
+                    score: (hasYoloPrimary ? hfConfidence : undefined) ?? geminiConfidence ?? 0,
                     box: {
                       xmin: Math.max(0, Math.min(1, xmin / 1000)),
                       ymin: Math.max(0, Math.min(1, ymin / 1000)),

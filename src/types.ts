@@ -24,14 +24,14 @@ export interface AiEngineInfo {
     modelId?: string;
     architecture?: string;
     label: string;
-    confidence: number;
+    confidence?: number;
     status: string;
     topCandidates?: Array<{ label: string; score: number }>;
     routerChain?: string[];
   };
   gemini?: {
     model: string;
-    confidence: number;
+    confidence?: number;
     status: string;
   };
   ensembleConfidence?: number;

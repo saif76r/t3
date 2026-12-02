@@ -2,13 +2,14 @@ import { DiseaseDiagnostic } from '../types';
 
 const YOLO_SPACE_ID = 'bakhil-aissa/Plant_Disease_Detection_using_YOLOv8';
 const YOLO_SPACE_BASE = 'https://bakhil-aissa-plant-disease-detection-using-yolov8.hf.space';
+const CROP_VIT_SPACE_BASE = 'https://ruougishiki-cropdiseasedetection.hf.space';
 
 export interface BrowserYoloResult {
   model: string;
   modelId: string;
   architecture: string;
   label: string;
-  confidence: number;
+  confidence?: number;
   annotatedImage?: string;
 }
 
@@ -34,6 +35,74 @@ function dataUrlToBlob(dataUrl: string): { blob: Blob; ext: string } {
   return { blob: new Blob([bytes], { type: mime }), ext };
 }
 
+async function runBrowserCropVitConfidence(
+  blob: Blob,
+  ext: string,
+  signal: AbortSignal
+): Promise<number | undefined> {
+  try {
+    const fd = new FormData();
+    fd.append('files', blob, `leaf.${ext}`);
+    const uploadRes = await fetch(`${CROP_VIT_SPACE_BASE}/gradio_api/upload`, {
+      method: 'POST',
+      body: fd,
+      signal,
+    });
+    if (!uploadRes.ok) return undefined;
+    const paths = (await uploadRes.json()) as string[];
+    if (!Array.isArray(paths) || !paths[0]) return undefined;
+
+    const callRes = await fetch(`${CROP_VIT_SPACE_BASE}/gradio_api/call/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        data: [
+          {
+            path: paths[0],
+            orig_name: `leaf.${ext}`,
+            mime_type: blob.type || 'image/jpeg',
+            meta: { _type: 'gradio.FileData' },
+          },
+        ],
+      }),
+      signal,
+    });
+    if (!callRes.ok) return undefined;
+    const callJson = (await callRes.json()) as { event_id?: string };
+    if (!callJson?.event_id) return undefined;
+
+    const sseRes = await fetch(
+      `${CROP_VIT_SPACE_BASE}/gradio_api/call/predict/${callJson.event_id}`,
+      { signal }
+    );
+    if (!sseRes.ok) return undefined;
+    const sseText = await sseRes.text();
+    let out: any[] | null = null;
+    let lastEvent = '';
+    for (const line of sseText.split('\n')) {
+      if (line.startsWith('event:')) {
+        lastEvent = line.slice(6).trim();
+      } else if (line.startsWith('data:')) {
+        try {
+          const parsed = JSON.parse(line.slice(5).trim());
+          if (Array.isArray(parsed) && lastEvent === 'complete') {
+            out = parsed;
+            break;
+          }
+        } catch {
+          // continue
+        }
+      }
+    }
+    const rawConf = Number(out?.[1]?.confidences?.[0]?.confidence ?? out?.[1]?.confidence);
+    if (!Number.isFinite(rawConf) || rawConf <= 0) return undefined;
+    const pct = Math.min(99.9, Math.round((rawConf <= 1.001 ? rawConf * 100 : rawConf) * 10) / 10);
+    return pct >= 20 ? pct : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Direct browser-side YOLOv8 inference against Hugging Face Space (CORS-enabled).
  * Used as automatic resilience if the serverless endpoint hits a cold-start timeout
@@ -48,6 +117,8 @@ export async function runBrowserYolov8(
 
   try {
     const { blob, ext } = dataUrlToBlob(imageDataUrl);
+    const vitConfidencePromise = runBrowserCropVitConfidence(blob, ext, controller.signal);
+
     const fd = new FormData();
     fd.append('files', blob, `leaf.${ext}`);
 
@@ -109,6 +180,7 @@ export async function runBrowserYolov8(
     if (!out) return null;
 
     const labels: string[] = [];
+    let parsedMdConfidence: number | undefined;
     if (out[1]?.plot) {
       try {
         const plotObj = typeof out[1].plot === 'string' ? JSON.parse(out[1].plot) : out[1].plot;
@@ -125,20 +197,29 @@ export async function runBrowserYolov8(
       }
     }
 
-    if (labels.length === 0 && typeof out[2] === 'string') {
+    if (typeof out[2] === 'string') {
       const md = out[2];
       if (!md.toLowerCase().includes('no plant diseases detected') && !md.toLowerCase().includes('no detections')) {
         const matches = [...md.matchAll(/([A-Za-z][A-Za-z0-9\s\-()]+?)\s*[:\-–]\s*(\d+(?:\.\d+)?)\s*%?/g)];
         for (const m of matches.slice(0, 3)) {
           const lbl = cleanLabel(m[1]);
           if (lbl && !/^(confidence|total|count|image|status|confidence threshold|detections found)$/i.test(lbl)) {
-            labels.push(lbl);
+            if (labels.length === 0) labels.push(lbl);
+            if (parsedMdConfidence === undefined) {
+              const raw = parseFloat(m[2]);
+              if (Number.isFinite(raw) && raw > 0) {
+                parsedMdConfidence = Math.min(99.9, Math.round((raw <= 1.001 ? raw * 100 : raw) * 10) / 10);
+              }
+            }
           }
         }
       }
     }
 
     if (labels.length === 0) return null;
+
+    const vitConfidence = await vitConfidencePromise;
+    const confidence = parsedMdConfidence ?? vitConfidence;
 
     const annotatedUrl =
       typeof out[0]?.url === 'string' && out[0].url.startsWith('http')
@@ -152,7 +233,7 @@ export async function runBrowserYolov8(
       modelId: YOLO_SPACE_ID,
       architecture: 'YOLOv8',
       label: labels[0],
-      confidence: 89.5,
+      confidence,
       annotatedImage: annotatedUrl,
     };
   } catch {
@@ -234,8 +315,18 @@ export function mergeBrowserYoloIntoDiagnostic(
 ): DiseaseDiagnostic {
   const mapped = mapYoloLabelToBn(yolo.label);
   const existingGemini = base.aiEngines?.gemini;
-  const geminiConf = existingGemini?.confidence || 94;
-  const ensembleConfidence = Math.round((yolo.confidence * 0.7 + geminiConf * 0.3) * 10) / 10;
+  const hasRealGeminiConf =
+    Boolean(existingGemini?.model?.startsWith('Google Gemini')) &&
+    typeof existingGemini?.confidence === 'number' &&
+    existingGemini.confidence > 0;
+  const geminiConf = hasRealGeminiConf ? existingGemini!.confidence! : undefined;
+  const yoloConf =
+    typeof yolo.confidence === 'number' && yolo.confidence > 0 ? yolo.confidence : undefined;
+
+  const ensembleConfidence =
+    yoloConf !== undefined && geminiConf !== undefined
+      ? Math.round((yoloConf * 0.7 + geminiConf * 0.3) * 10) / 10
+      : yoloConf ?? geminiConf;
 
   return {
     ...base,
@@ -253,7 +344,7 @@ export function mergeBrowserYoloIntoDiagnostic(
         modelId: yolo.modelId,
         architecture: yolo.architecture,
         label: yolo.label,
-        confidence: yolo.confidence,
+        confidence: yoloConf,
         status: 'Primary (YOLOv8 Live)',
       },
       gemini: existingGemini

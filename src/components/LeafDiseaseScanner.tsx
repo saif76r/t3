@@ -229,6 +229,13 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     const controller = new AbortController();
     const abortTimeout = setTimeout(() => controller.abort(), 16000);
 
+    // Launch direct browser YOLOv8 (bakhil-aissa) IN PARALLEL so it finishes in ~4s even if
+    // the serverless backend hits HF rate limits or cold-start delays.
+    const browserYoloPromise =
+      engineToUse !== 'gemini'
+        ? runBrowserYolov8(imageBase64Url, 12000).catch(() => null)
+        : Promise.resolve(null);
+
     try {
       const response = await fetch('/api/ai/diagnose-leaf', {
         method: 'POST',
@@ -252,11 +259,14 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
       let finalResult: DiseaseDiagnostic =
         data?.success && data?.data ? data.data : buildFallbackDiagnostic(cropToUse);
 
-      // If server didn't return a live YOLOv8 result (e.g., HF rate-limited Vercel IP or serverless 504),
-      // run YOLOv8 directly from the browser via CORS and promote it as Primary!
-      if (engineToUse !== 'gemini' && !finalResult.aiEngines?.huggingFace?.label) {
-        setScanStage(isBn ? 'সরাসরি YOLOv8 মডেলে সংযোগ করা হচ্ছে...' : 'Connecting directly to Primary YOLOv8 Space...');
-        const browserYolo = await runBrowserYolov8(imageBase64Url, 9000);
+      const serverHasBakhilYolo =
+        Boolean(finalResult.aiEngines?.huggingFace?.label) &&
+        String(finalResult.aiEngines?.huggingFace?.modelId || finalResult.aiEngines?.huggingFace?.model || '')
+          .toLowerCase()
+          .includes('bakhil-aissa');
+
+      if (engineToUse !== 'gemini' && !serverHasBakhilYolo) {
+        const browserYolo = await browserYoloPromise;
         if (browserYolo) {
           finalResult = mergeBrowserYoloIntoDiagnostic(finalResult, browserYolo);
         }
@@ -280,7 +290,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
       let finalResult = buildFallbackDiagnostic(cropToUse);
       if (engineToUse !== 'gemini') {
         setScanStage(isBn ? 'সরাসরি YOLOv8 মডেলে সংযোগ করা হচ্ছে...' : 'Connecting directly to Primary YOLOv8 Space...');
-        const browserYolo = await runBrowserYolov8(imageBase64Url, 9000);
+        const browserYolo = await browserYoloPromise;
         if (browserYolo) {
           finalResult = mergeBrowserYoloIntoDiagnostic(finalResult, browserYolo);
         }
@@ -336,17 +346,16 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
             <span>{isBn ? 'আক্রান্ত অংশ:' : 'Part:'}</span>
           </span>
           {[
-            { id: 'all', nameBn: 'সব অংশ (স্বয়ংক্রিয়)', nameEn: 'All Parts (Auto)' },
             { id: 'leaf', nameBn: '🍃 পাতা (Leaf)', nameEn: '🍃 Leaf' },
             { id: 'fruit', nameBn: '🍎 ফল (Fruit)', nameEn: '🍎 Fruit' },
-            { id: 'stem', nameBn: '🌱 কাণ্ড ও কুঁড়ি', nameEn: '🌱 Stem/Bud' },
           ].map((p) => (
             <button
               key={p.id}
               type="button"
               onClick={() => {
-                setSelectedPlantPart(p.id);
-                if (selectedImage) runDiagnostics(selectedImage, selectedCrop, p.id, selectedEngine);
+                const nextPart = selectedPlantPart === p.id ? 'all' : p.id;
+                setSelectedPlantPart(nextPart);
+                if (selectedImage) runDiagnostics(selectedImage, selectedCrop, nextPart, selectedEngine);
               }}
               className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
                 selectedPlantPart === p.id
@@ -365,7 +374,6 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
             {isBn ? 'ফসল নির্বাচন:' : 'Target Crop:'}
           </span>
           {[
-            { id: 'All', nameBn: '🌾 সব ফসল (Auto)', nameEn: '🌾 All Crops (Auto)' },
             { id: 'Rice', nameBn: '🌾 ধান', nameEn: 'Rice' },
             { id: 'Tomato', nameBn: '🍅 টমেটো', nameEn: 'Tomato' },
             { id: 'Potato', nameBn: '🥔 আলু', nameEn: 'Potato' },
@@ -385,8 +393,9 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               key={c.id}
               type="button"
               onClick={() => {
-                setSelectedCrop(c.id);
-                if (selectedImage) runDiagnostics(selectedImage, c.id, selectedPlantPart, selectedEngine);
+                const nextCrop = selectedCrop === c.id ? 'All' : c.id;
+                setSelectedCrop(nextCrop);
+                if (selectedImage) runDiagnostics(selectedImage, nextCrop, selectedPlantPart, selectedEngine);
               }}
               className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
                 selectedCrop === c.id
@@ -777,39 +786,14 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               </div>
             </div>
 
-            {/* Active Vision Model Attribution */}
-            {(diagnostic.aiEngines?.huggingFace || diagnostic.aiEngines?.gemini) && (
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {diagnostic.aiEngines?.huggingFace && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100/90 text-emerald-950 border border-emerald-300 font-semibold">
-                      <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-wide">
-                        {isBn ? 'প্রাইমারি' : 'Primary'}
-                      </span>
-                      <span>🤖 {diagnostic.aiEngines.huggingFace.model}</span>
-                      <span className="text-emerald-800 font-bold">
-                        ({diagnostic.aiEngines.huggingFace.label} • {diagnostic.aiEngines.huggingFace.confidence}%)
-                      </span>
-                    </span>
-                  )}
-                  {diagnostic.aiEngines?.gemini && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 font-semibold">
-                      <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide">
-                        {diagnostic.aiEngines.huggingFace
-                          ? isBn ? 'সেকেন্ডারি' : 'Secondary'
-                          : isBn ? 'সেকেন্ডারি ফলব্যাক' : 'Secondary Fallback'}
-                      </span>
-                      <span>✨ {diagnostic.aiEngines.gemini.model}</span>
-                    </span>
-                  )}
-                </div>
-                {diagnostic.aiEngines?.ensembleConfidence && (
-                  <span className="font-bold text-slate-700">
-                    {isBn
-                      ? `সম্মিলিত নিশ্চয়তা: ${diagnostic.aiEngines.ensembleConfidence}%`
-                      : `Ensemble Confidence: ${diagnostic.aiEngines.ensembleConfidence}%`}
-                  </span>
-                )}
+            {/* Confidence Readout */}
+            {(diagnostic.aiEngines?.ensembleConfidence || diagnostic.aiEngines?.huggingFace?.confidence) && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs flex items-center">
+                <span className="font-bold text-slate-700">
+                  {isBn
+                    ? `নিশ্চয়তা: ${diagnostic.aiEngines?.ensembleConfidence ?? diagnostic.aiEngines?.huggingFace?.confidence}%`
+                    : `Confidence: ${diagnostic.aiEngines?.ensembleConfidence ?? diagnostic.aiEngines?.huggingFace?.confidence}%`}
+                </span>
               </div>
             )}
 

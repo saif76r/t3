@@ -41,7 +41,7 @@ function dataUrlToBlob(dataUrl: string): { blob: Blob; ext: string } {
  */
 export async function runBrowserYolov8(
   imageDataUrl: string,
-  timeoutMs = 9500
+  timeoutMs = 12000
 ): Promise<BrowserYoloResult | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -72,7 +72,7 @@ export async function runBrowserYolov8(
             mime_type: blob.type || 'image/jpeg',
             meta: { _type: 'gradio.FileData' },
           },
-          0.25,
+          0.15,
         ],
       }),
       signal: controller.signal,

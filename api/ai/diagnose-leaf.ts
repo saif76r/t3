@@ -344,7 +344,7 @@ function extractFromDockerJson(data: any): {
 // 1. Primary General / Auto-Detect (29 classes): bakhil-aissa/Plant_Disease_Detection_using_YOLOv8
 const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'bakhil-aissa/Plant_Disease_Detection_using_YOLOv8';
-  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.25], 5800);
+  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.15], 7000);
   if (!out) return null;
 
   const candidates: DiseaseModelCandidate[] = [];
@@ -1297,17 +1297,7 @@ async function queryCropDiseaseModelRouter(
     );
 
     if (valid.length > 0) {
-      const r1IsCropYolo =
-        Boolean(r1?.label) &&
-        cropLower !== 'all' &&
-        (r1?.architecture || '').toLowerCase().includes('yolo');
-
-      const chosen =
-        r1IsCropYolo && r1 && (Boolean(r1.annotatedImage) || (r1.detections && r1.detections.length > 0))
-          ? r1
-          : r0 && r0.label
-          ? r0
-          : valid[0];
+      const chosen = r0 && r0.label ? r0 : valid[0];
 
       if (!chosen.annotatedImage) {
         const siblingWithImg = valid.find((r) => Boolean(r.annotatedImage));
@@ -1824,7 +1814,7 @@ export default async function handler(req: any, res: any) {
     const hfPromise: Promise<DiseaseRouterResult | null> =
       engine === 'gemini'
         ? Promise.resolve(null)
-        : queryCropDiseaseModelRouter(imageBuffer, cropType, plantPart, detectedMimeType, 7500).catch((err) => {
+        : queryCropDiseaseModelRouter(imageBuffer, cropType, plantPart, detectedMimeType, 8500).catch((err) => {
             console.warn('[Vercel Disease Router Warning]:', err);
             return null;
           });

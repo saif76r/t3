@@ -364,7 +364,7 @@ function extractFromDockerJson(data: any): {
 // 1. General / Auto-Detect (29 classes): bakhil-aissa/Plant_Disease_Detection_using_YOLOv8
 const runGeneralYolov8: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'bakhil-aissa/Plant_Disease_Detection_using_YOLOv8';
-  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.25], 5800);
+  const out = await callGradioSpace(spaceId, '/analyze_image', imageBuffer, mimeType, [0.15], 7000);
   if (!out) return null;
 
   const candidates: DiseaseModelCandidate[] = [];
@@ -1332,18 +1332,9 @@ export async function queryCropDiseaseModelRouter(
     );
 
     if (valid.length > 0) {
-      // Keep Primary YOLOv8 (r0) as primary unless crop-specific YOLO specialist (r1) succeeded with YOLO architecture for a specific crop
-      const r1IsCropYolo =
-        Boolean(r1?.label) &&
-        cropLower !== 'all' &&
-        (r1?.architecture || '').toLowerCase().includes('yolo');
-
-      const chosen =
-        r1IsCropYolo && r1 && (Boolean(r1.annotatedImage) || (r1.detections && r1.detections.length > 0))
-          ? r1
-          : r0 && r0.label
-          ? r0
-          : valid[0];
+      // Strictly keep Primary YOLOv8 (bakhil-aissa, r0) as Primary whenever it returns a detection;
+      // only use specialist r1 as fallback if r0 returned no detection.
+      const chosen = r0 && r0.label ? r0 : valid[0];
 
       // Borrow annotatedImage or detections from sibling winner if chosen lacked visual overlay
       if (!chosen.annotatedImage) {

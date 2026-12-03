@@ -1176,12 +1176,17 @@ function generateDiagnosticResult(
   if (hfResult?.label) {
     const lbl = hfResult.label;
     const lblLower = lbl.toLowerCase();
+    const hasMeasuredConf = typeof hfResult.confidence === "number" && hfResult.confidence > 0;
     if (lblLower.includes("healthy") || lblLower.includes("normal") || lblLower.includes("no disease")) {
       diseaseName = `Healthy ${detectedCrop} - No Disease Detected (${lbl})`;
-      diseaseNameBn = `${detectedCropBn} সম্পূর্ণ সুস্থ ও রোগমুক্ত`;
+      diseaseNameBn = hfResult.labelBn || `${detectedCropBn} সম্পূর্ণ সুস্থ ও রোগমুক্ত`;
       finalSeverity = "None";
-      desc = `Live vision model (${hfResult.model}) verified healthy foliage with ${hfResult.confidence}% confidence. No active fungal or pest lesions detected.`;
-      descBn = `এআই ভিশন মডেল (${hfResult.architecture}) ${hfResult.confidence}% নিশ্চিতভাবে সুস্থ ও রোগমুক্ত ফসল শনাক্ত করেছে।`;
+      desc = hasMeasuredConf
+        ? `Live vision model (${hfResult.model}) verified healthy foliage with ${hfResult.confidence}% confidence. No active fungal or pest lesions detected.`
+        : `Live vision model (${hfResult.model}) verified healthy foliage. No active fungal or pest lesions detected.`;
+      descBn = hasMeasuredConf
+        ? `এআই ভিশন মডেল (${hfResult.architecture}) ${hfResult.confidence}% নিশ্চিতভাবে সুস্থ ও রোগমুক্ত ফসল শনাক্ত করেছে।`
+        : `এআই ভিশন মডেল (${hfResult.architecture}) সুস্থ ও রোগমুক্ত ফসল শনাক্ত করেছে।`;
     } else {
       diseaseName = `${lbl}`;
       if (cropL === "all") {
@@ -1189,6 +1194,43 @@ function generateDiagnosticResult(
         if (firstWord && firstWord.length > 2) {
           detectedCrop = firstWord;
         }
+      }
+      if (hfResult.labelBn) {
+        diseaseNameBn = hfResult.labelBn;
+      } else if (lblLower.includes("phytophthora")) {
+        diseaseNameBn = `${detectedCropBn}-এর ফাইটোপথোরা পচন ও ধসা (Phytophthora Blight)`;
+      } else if (lblLower.includes("phomopsis")) {
+        diseaseNameBn = `${detectedCropBn}-এর ফোমোপসিস ধসা রোগ (Phomopsis Blight)`;
+      } else if (lblLower.includes("alternaria")) {
+        diseaseNameBn = `${detectedCropBn}-এর অল্টারনারিয়া পাতার দাগ (${lbl})`;
+      } else if (lblLower.includes("downy mildew")) {
+        diseaseNameBn = `${detectedCropBn}-এর ডাউনি মিলডিউ রোগ (${lbl})`;
+      } else if (lblLower.includes("cercospora") || lblLower.includes("leaf spot")) {
+        diseaseNameBn = `${detectedCropBn}-এর পাতার দাগ রোগ (${lbl})`;
+      } else if (lblLower.includes("early blight")) {
+        diseaseNameBn = `${detectedCropBn}-এর আগাম ধসা রোগ (${lbl})`;
+      } else if (lblLower.includes("late blight")) {
+        diseaseNameBn = `${detectedCropBn}-এর নাবি ধসা রোগ (${lbl})`;
+      } else if (lblLower.includes("blast")) {
+        diseaseNameBn = `${detectedCropBn}-এর ব্লাস্ট রোগ (${lbl})`;
+      } else if (lblLower.includes("brown spot")) {
+        diseaseNameBn = `${detectedCropBn}-এর বাদামি দাগ রোগ (${lbl})`;
+      } else if (lblLower.includes("mosaic") || lblLower.includes("virus")) {
+        diseaseNameBn = `${detectedCropBn}-এর মোজাইক ভাইরাস রোগ (${lbl})`;
+      } else if (lblLower.includes("little leaf")) {
+        diseaseNameBn = `${detectedCropBn}-এর ক্ষুদ্র পাতা রোগ (Little Leaf)`;
+      } else if (lblLower.includes("wilt")) {
+        diseaseNameBn = `${detectedCropBn}-এর ঢলে পড়া রোগ (${lbl})`;
+      } else if (lblLower.includes("insect") || lblLower.includes("pest") || lblLower.includes("borer") || lblLower.includes("aphid")) {
+        diseaseNameBn = `${detectedCropBn}-এর পোকামাকড়ের আক্রমণ (${lbl})`;
+      } else if (lblLower.includes("powdery mildew")) {
+        diseaseNameBn = `${detectedCropBn}-এর পাউডারি মিলডিউ / সাদা গুঁড়া রোগ (${lbl})`;
+      } else if (lblLower.includes("rust")) {
+        diseaseNameBn = `${detectedCropBn}-এর মরিচা রোগ (${lbl})`;
+      } else if (lblLower.includes("anthracnose")) {
+        diseaseNameBn = `${detectedCropBn}-এর অ্যানথ্রাকনোজ দাগ ও পচন (${lbl})`;
+      } else {
+        diseaseNameBn = `${lbl} (${detectedCropBn} — এআই শনাক্তকৃত)`;
       }
       if (hfResult.careAdvice) {
         prevention = [hfResult.careAdvice, ...prevention.slice(0, 2)];
@@ -1482,8 +1524,9 @@ Return only valid JSON.`;
               ? geminiBoxes
               : undefined;
 
-          // Preserve YOLOv8's primary detection label if Gemini drifted or omitted it
+          // Preserve primary detection label if Gemini drifted or omitted it
           let finalDiseaseName = parsed.diseaseName;
+          let finalDiseaseNameBn = parsed.diseaseNameBn;
           if (hasYoloPrimary && hfResult?.label && parsed.isCropSpecimen !== false) {
             const yoloWords = hfResult.label
               .toLowerCase()
@@ -1493,12 +1536,16 @@ Return only valid JSON.`;
             const aligned = yoloWords.some((w) => geminiLower.includes(w));
             if (!aligned) {
               finalDiseaseName = hfResult.label;
+              if (hfResult.labelBn) {
+                finalDiseaseNameBn = hfResult.labelBn;
+              }
             }
           }
 
           enrichedData = {
             ...parsed,
             diseaseName: finalDiseaseName,
+            diseaseNameBn: finalDiseaseNameBn,
             solutionsBn: finalSolutionsBn,
             isCropSpecimen: parsed.isCropSpecimen !== false,
             annotatedImage: hfResult?.annotatedImage,

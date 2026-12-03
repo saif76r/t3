@@ -30,6 +30,7 @@ interface DiseaseRouterResult {
   modelId: string;
   architecture: string;
   label: string | null;
+  labelBn?: string;
   confidence?: number;
   topCandidates: DiseaseModelCandidate[];
   annotatedImage?: string;
@@ -296,15 +297,24 @@ function extractFromDockerJson(data: any): {
     null;
 
   if (detArray && detArray.length > 0) {
-    const candidates: DiseaseModelCandidate[] = detArray
+    const rawCandidates: DiseaseModelCandidate[] = detArray
       .map((d: any) => ({
         label: cleanLabel(d.label || d.class_name || d.class || d.name || d.disease || ''),
         score: normalizeScore(d.confidence ?? d.score ?? d.probability ?? d.prob, 88),
         box: parseBoxObject(d.box ?? d.bbox ?? d.xyxy ?? d.coordinates),
       }))
       .filter((c) => c.label.length > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6);
+      .sort((a, b) => b.score - a.score);
+
+    const seenLabels = new Set<string>();
+    const candidates: DiseaseModelCandidate[] = [];
+    for (const c of rawCandidates) {
+      const key = c.label.toLowerCase();
+      if (!c.box && seenLabels.has(key)) continue;
+      seenLabels.add(key);
+      candidates.push(c);
+      if (candidates.length >= 6) break;
+    }
 
     if (candidates.length > 0) {
       return { label: candidates[0].label, confidence: candidates[0].score, candidates, annotatedImage };
@@ -843,7 +853,69 @@ const runMangoEfficientNetBackup: ModelRunner = async (imageBuffer, mimeType) =>
   };
 };
 
-// 8. Eggplant / Brinjal
+// 8. Eggplant / Brinjal Primary (Custom Trained Model): https://brinjal-leaf-disease-trained-model.onrender.com/
+const runBrinjalTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
+  const endpoint = 'https://brinjal-leaf-disease-trained-model.onrender.com/predict';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8200);
+
+  try {
+    const ext = mimeType.includes('png') ? 'png' : 'jpg';
+    const fd = new FormData();
+    fd.append('file', new Blob([new Uint8Array(imageBuffer)], { type: mimeType }), `brinjal.${ext}`);
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body: fd,
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    if (!data || typeof data.label !== 'string' || !data.label.trim()) return null;
+
+    const rawLabel = cleanLabel(data.label);
+    const isHealthy = rawLabel.toLowerCase() === 'healthy' || rawLabel.toLowerCase().includes('healthy');
+    const label = isHealthy ? 'Eggplant Healthy' : rawLabel;
+    const rawBn = typeof data.label_bn === 'string' && data.label_bn.trim() ? data.label_bn.trim() : undefined;
+    const labelBn = rawBn
+      ? isHealthy
+        ? `বেগুনের ${rawBn}`
+        : `বেগুনের ${rawBn} (${rawLabel})`
+      : undefined;
+
+    const confidence = normalizeScore(data.confidence, 0);
+    const topCandidates: DiseaseModelCandidate[] =
+      Array.isArray(data.top3) && data.top3.length > 0
+        ? data.top3
+            .filter((t: any) => t && typeof t.label === 'string' && t.label.trim())
+            .map((t: any) => {
+              const tLabel = cleanLabel(t.label);
+              return {
+                label: tLabel.toLowerCase() === 'healthy' ? 'Eggplant Healthy' : tLabel,
+                score: normalizeScore(t.confidence, 0),
+              };
+            })
+        : [{ label, score: confidence }];
+
+    return {
+      model: 'brinjal-leaf-disease-trained-model.onrender.com (Trained Brinjal Model)',
+      modelId: 'custom/brinjal-leaf-disease-trained-model',
+      architecture: 'Custom Trained Brinjal CNN',
+      label,
+      labelBn,
+      confidence,
+      topCandidates,
+      source: 'live_hf_space',
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+// 8b. Eggplant / Brinjal Backup
 const runEggplantResNet50: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'raajpakhi123/dr-brinjal-backend';
   const json = await callDockerMultipartSpace(
@@ -852,7 +924,7 @@ const runEggplantResNet50: ModelRunner = async (imageBuffer, mimeType) => {
     imageBuffer,
     mimeType,
     { model_type: 'ResNet50', language: 'English' },
-    5500
+    8000
   );
   const extracted = extractFromDockerJson(json);
   if (!extracted) return null;
@@ -1283,6 +1355,7 @@ function getModelChainForCrop(cropLower: string): Array<{ name: string; run: Mod
 
   if (has('eggplant', 'brinjal', 'বেগুন')) {
     return [
+      { name: 'brinjal-leaf-disease-trained-model.onrender.com', run: runBrinjalTrainedApi },
       { name: 'raajpakhi123/dr-brinjal-backend', run: runEggplantResNet50 },
       { name: 'Param028/brinjal_update_api', run: runEggplantDenseNetBackup },
     ];
@@ -1376,7 +1449,7 @@ async function queryCropDiseaseModelRouter(
         r1 &&
         typeof r1.confidence === 'number' &&
         r1.confidence > 0 &&
-        ((!chosen.confidence || chosen.confidence <= 0) || cropLower !== 'all')
+        (typeof chosen.confidence !== 'number' || chosen.confidence <= 0)
       ) {
         chosen.confidence = r1.confidence;
       }
@@ -1467,7 +1540,7 @@ function getGeminiClient(): GoogleGenAI | null {
 
 function formatYoloLabelBn(label: string, fallbackCropBn: string): { diseaseNameBn: string; cropBn?: string; isHealthy: boolean } {
   const lower = label.toLowerCase();
-  const isHealthy = lower.includes('healthy') || lower.includes('normal');
+  const isHealthy = lower.includes('healthy') || lower.includes('normal') || lower.includes('no disease');
   if (lower.includes('corn') && lower.includes('blight')) {
     return { diseaseNameBn: 'ভুট্টার পাতা ঝলসা রোগ (Corn Leaf Blight)', cropBn: 'ভুট্টা', isHealthy: false };
   }
@@ -1489,6 +1562,33 @@ function formatYoloLabelBn(label: string, fallbackCropBn: string): { diseaseName
   if (lower.includes('rice') && lower.includes('blast')) {
     return { diseaseNameBn: 'ধানের পাতা ব্লাস্ট রোগ (Rice Blast)', cropBn: 'ধান', isHealthy: false };
   }
+  if (lower.includes('phytophthora')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর ফাইটোপথোরা পচন ও ধসা (Phytophthora Blight)`, isHealthy: false };
+  }
+  if (lower.includes('phomopsis')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর ফোমোপসিস ধসা রোগ (Phomopsis Blight)`, isHealthy: false };
+  }
+  if (lower.includes('cercospora') || lower.includes('leaf spot')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর পাতার দাগ রোগ (${label})`, isHealthy: false };
+  }
+  if (lower.includes('mosaic') || lower.includes('virus')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর মোজাইক ভাইরাস রোগ (${label})`, isHealthy: false };
+  }
+  if (lower.includes('little leaf')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর ক্ষুদ্র পাতা রোগ (Little Leaf)`, isHealthy: false };
+  }
+  if (lower.includes('wilt')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর ঢলে পড়া রোগ (${label})`, isHealthy: false };
+  }
+  if (lower.includes('insect') || lower.includes('pest') || lower.includes('borer') || lower.includes('aphid')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর পোকামাকড়ের আক্রমণ (${label})`, isHealthy: false };
+  }
+  if (lower.includes('powdery mildew')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর পাউডারি মিলডিউ / সাদা গুঁড়া রোগ (${label})`, isHealthy: false };
+  }
+  if (lower.includes('anthracnose')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর অ্যানথ্রাকনোজ দাগ ও পচন রোগ (${label})`, isHealthy: false };
+  }
   if (isHealthy) {
     return {
       diseaseNameBn: `${fallbackCropBn} সম্পূর্ণ সুস্থ ও রোগমুক্ত (${label})`,
@@ -1496,7 +1596,7 @@ function formatYoloLabelBn(label: string, fallbackCropBn: string): { diseaseName
     };
   }
   return {
-    diseaseNameBn: `${label} (YOLOv8 শনাক্তকৃত)`,
+    diseaseNameBn: `${label} (${fallbackCropBn} — এআই শনাক্তকৃত)`,
     isHealthy: false,
   };
 }
@@ -2052,7 +2152,7 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
         const aligned = yoloWords.some((w) => geminiLower.includes(w));
         if (!aligned) {
           finalDiseaseName = hfResult.label;
-          finalDiseaseNameBn = `${hfResult.label} (${parsed.diseaseNameBn || 'YOLOv8 শনাক্তকৃত'})`;
+          finalDiseaseNameBn = hfResult.labelBn || `${hfResult.label} (${parsed.diseaseNameBn || 'এআই শনাক্তকৃত'})`;
         }
       }
 
@@ -2096,7 +2196,7 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
       const lbl = hfResult.label;
       const bnInfo = formatYoloLabelBn(lbl, fallbackData.cropDetectedBn);
       fallbackData.diseaseName = lbl;
-      fallbackData.diseaseNameBn = bnInfo.diseaseNameBn;
+      fallbackData.diseaseNameBn = hfResult.labelBn || bnInfo.diseaseNameBn;
       if (bnInfo.isHealthy) {
         fallbackData.severity = 'None';
       }

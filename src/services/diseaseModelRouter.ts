@@ -32,6 +32,7 @@ export interface DiseaseRouterResult {
   modelId: string;
   architecture: string;
   label: string | null;
+  labelBn?: string;
   confidence?: number;
   topCandidates: DiseaseModelCandidate[];
   annotatedImage?: string;
@@ -311,15 +312,24 @@ function extractFromDockerJson(data: any): {
     null;
 
   if (detArray && detArray.length > 0) {
-    const candidates: DiseaseModelCandidate[] = detArray
+    const rawCandidates: DiseaseModelCandidate[] = detArray
       .map((d: any) => ({
         label: cleanLabel(d.label || d.class_name || d.class || d.name || d.disease || ''),
         score: normalizeScore(d.confidence ?? d.score ?? d.probability ?? d.prob, 88),
         box: parseBoxObject(d.box ?? d.bbox ?? d.xyxy ?? d.coordinates),
       }))
       .filter((c) => c.label.length > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6);
+      .sort((a, b) => b.score - a.score);
+
+    const seenLabels = new Set<string>();
+    const candidates: DiseaseModelCandidate[] = [];
+    for (const c of rawCandidates) {
+      const key = c.label.toLowerCase();
+      if (!c.box && seenLabels.has(key)) continue;
+      seenLabels.add(key);
+      candidates.push(c);
+      if (candidates.length >= 6) break;
+    }
 
     if (candidates.length > 0) {
       return { label: candidates[0].label, confidence: candidates[0].score, candidates, annotatedImage };
@@ -871,7 +881,69 @@ const runMangoEfficientNetBackup: ModelRunner = async (imageBuffer, mimeType) =>
   };
 };
 
-// 8. Eggplant / Brinjal Primary: raajpakhi123/dr-brinjal-backend (ResNet-50)
+// 8. Eggplant / Brinjal Primary (Custom Trained Model): https://brinjal-leaf-disease-trained-model.onrender.com/
+const runBrinjalTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
+  const endpoint = 'https://brinjal-leaf-disease-trained-model.onrender.com/predict';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 11000);
+
+  try {
+    const ext = mimeType.includes('png') ? 'png' : 'jpg';
+    const fd = new FormData();
+    fd.append('file', new Blob([new Uint8Array(imageBuffer)], { type: mimeType }), `brinjal.${ext}`);
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body: fd,
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    if (!data || typeof data.label !== 'string' || !data.label.trim()) return null;
+
+    const rawLabel = cleanLabel(data.label);
+    const isHealthy = rawLabel.toLowerCase() === 'healthy' || rawLabel.toLowerCase().includes('healthy');
+    const label = isHealthy ? 'Eggplant Healthy' : rawLabel;
+    const rawBn = typeof data.label_bn === 'string' && data.label_bn.trim() ? data.label_bn.trim() : undefined;
+    const labelBn = rawBn
+      ? isHealthy
+        ? `বেগুনের ${rawBn}`
+        : `বেগুনের ${rawBn} (${rawLabel})`
+      : undefined;
+
+    const confidence = normalizeScore(data.confidence, 0);
+    const topCandidates: DiseaseModelCandidate[] =
+      Array.isArray(data.top3) && data.top3.length > 0
+        ? data.top3
+            .filter((t: any) => t && typeof t.label === 'string' && t.label.trim())
+            .map((t: any) => {
+              const tLabel = cleanLabel(t.label);
+              return {
+                label: tLabel.toLowerCase() === 'healthy' ? 'Eggplant Healthy' : tLabel,
+                score: normalizeScore(t.confidence, 0),
+              };
+            })
+        : [{ label, score: confidence }];
+
+    return {
+      model: 'brinjal-leaf-disease-trained-model.onrender.com (Trained Brinjal Model)',
+      modelId: 'custom/brinjal-leaf-disease-trained-model',
+      architecture: 'Custom Trained Brinjal CNN',
+      label,
+      labelBn,
+      confidence,
+      topCandidates,
+      source: 'live_hf_space',
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+// 8b. Eggplant / Brinjal Backup: raajpakhi123/dr-brinjal-backend (ResNet-50)
 const runEggplantResNet50: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'raajpakhi123/dr-brinjal-backend';
   const json = await callDockerMultipartSpace(
@@ -880,7 +952,7 @@ const runEggplantResNet50: ModelRunner = async (imageBuffer, mimeType) => {
     imageBuffer,
     mimeType,
     { model_type: 'ResNet50', language: 'English' },
-    5500
+    8000
   );
   const extracted = extractFromDockerJson(json);
   if (!extracted) return null;
@@ -1319,6 +1391,7 @@ function getModelChainForCrop(cropLower: string): Array<{ name: string; run: Mod
 
   if (has('eggplant', 'brinjal', 'বেগুন')) {
     return [
+      { name: 'brinjal-leaf-disease-trained-model.onrender.com', run: runBrinjalTrainedApi },
       { name: 'raajpakhi123/dr-brinjal-backend', run: runEggplantResNet50 },
       { name: 'Param028/brinjal_update_api', run: runEggplantDenseNetBackup },
     ];
@@ -1411,12 +1484,12 @@ export async function queryCropDiseaseModelRouter(
       // only use specialist r1 as fallback if r0 returned no detection.
       const chosen = r0 && r0.label ? r0 : valid[0];
 
-      // Borrow real measured confidence from sibling specialist if chosen lacks one or if crop-specific specialist succeeded
+      // Only borrow sibling confidence when chosen lacks a real measured confidence score
       if (
         r1 &&
         typeof r1.confidence === 'number' &&
         r1.confidence > 0 &&
-        ((!chosen.confidence || chosen.confidence <= 0) || cropLower !== 'all')
+        (typeof chosen.confidence !== 'number' || chosen.confidence <= 0)
       ) {
         chosen.confidence = r1.confidence;
       }

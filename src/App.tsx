@@ -16,9 +16,11 @@ import {
   RefreshCw,
   Sparkles,
   MapPin,
-  Loader2
+  Loader2,
+  PlayCircle
 } from 'lucide-react';
 import { Language, NotificationItem, FarmerUser } from './types';
+import { MONTHLY_AWARENESS_VIDEOS } from './data/awarenessVideos';
 import { INITIAL_NOTIFICATIONS, getDistrictNameBn } from './data/bangladeshAgriData';
 import { getLiveDateDisplay } from './data/weatherData';
 import { useLiveWeather, useLiveGpsLocation } from './utils/weatherClient';
@@ -719,6 +721,55 @@ export function App() {
               </div>
               <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#0B5334] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
             </div>
+
+            {/* Monthly Awareness Video Card ("এই মাসের সচেতনতামূলক ভিডিও") */}
+            {MONTHLY_AWARENESS_VIDEOS[0] && (() => {
+              const video = MONTHLY_AWARENESS_VIDEOS[0];
+              return (
+                <div className="bg-white rounded-2xl border border-emerald-200/90 shadow-xs overflow-hidden">
+                  <div className="px-4 py-3 bg-[#F1F6F3] border-b border-emerald-100 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#0B5334] text-[#D8E9A8] flex items-center justify-center flex-shrink-0">
+                        <PlayCircle className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-black text-xs sm:text-sm text-gray-900 truncate">
+                          {isBn ? 'এই মাসের সচেতনতামূলক ভিডিও' : 'Monthly Awareness Video'}
+                        </h3>
+                        <p className="text-[11px] text-emerald-800 font-semibold truncate">
+                          {isBn ? 'কৃষি সতর্কতা ও রোগ প্রতিরোধ' : 'Agricultural Disease Awareness'}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-[#0B5334] border border-emerald-200 whitespace-nowrap flex-shrink-0">
+                      {isBn ? video.monthBn : video.monthEn}
+                    </span>
+                  </div>
+
+                  <div className="bg-black w-full aspect-video">
+                    <video
+                      src={video.videoUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+
+                  <div className="p-4 space-y-2.5">
+                    <h4 className="font-black text-sm sm:text-base text-gray-900 leading-snug">
+                      {isBn ? video.titleBn : video.titleEn}
+                    </h4>
+                    <p className="text-xs text-gray-600 leading-relaxed">
+                      {isBn ? video.summaryBn : video.summaryEn}
+                    </p>
+                    <p className="text-[11px] font-bold text-[#0B5334] bg-emerald-50 border border-emerald-200/70 rounded-xl px-3 py-2">
+                      {isBn ? video.sloganBn : video.sloganEn}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Recent Updates ("সাম্প্রতিক আপডেট") matching Reference Screenshot */}
             <div className="space-y-3">

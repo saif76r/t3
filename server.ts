@@ -1517,28 +1517,43 @@ Return only valid JSON.`;
                 .filter((d: any) => d.box.xmax > d.box.xmin && d.box.ymax > d.box.ymin)
             : [];
 
-          const finalDetections =
-            hfResult?.detections && hfResult.detections.length > 0
-              ? hfResult.detections
-              : !hfResult?.annotatedImage && geminiBoxes.length > 0
-              ? geminiBoxes
-              : undefined;
+          const isCucurbitCrop =
+            cropL.includes("cucurbit") ||
+            cropL.includes("cucumber") ||
+            cropL.includes("gourd") ||
+            cropL.includes("শসা") ||
+            cropL.includes("লাউ") ||
+            hfResult?.modelId === "custom/cucumber-disease-trained-model";
 
-          // Preserve primary detection label if Gemini drifted or omitted it
+          const finalDetections = isCucurbitCrop
+            ? undefined
+            : hfResult?.detections && hfResult.detections.length > 0
+            ? hfResult.detections
+            : !hfResult?.annotatedImage && geminiBoxes.length > 0
+            ? geminiBoxes
+            : undefined;
+
+          // Preserve custom trained model or YOLOv8 primary detection label if Gemini drifted or omitted it
           let finalDiseaseName = parsed.diseaseName;
           let finalDiseaseNameBn = parsed.diseaseNameBn;
+          let finalSeverity = parsed.severity;
           if (hasYoloPrimary && hfResult?.label && parsed.isCropSpecimen !== false) {
+            const isCustomTrained = Boolean(hfResult.modelId?.startsWith("custom/"));
             const yoloWords = hfResult.label
               .toLowerCase()
               .split(/[^a-z0-9]+/)
               .filter((w) => w.length > 3);
             const geminiLower = String(parsed.diseaseName || "").toLowerCase();
-            const aligned = yoloWords.some((w) => geminiLower.includes(w));
+            const aligned = !isCustomTrained && yoloWords.some((w) => geminiLower.includes(w));
             if (!aligned) {
               finalDiseaseName = hfResult.label;
               if (hfResult.labelBn) {
                 finalDiseaseNameBn = hfResult.labelBn;
               }
+            }
+            if (isCustomTrained) {
+              const isHealthyCustom = /healthy|fresh|normal/i.test(hfResult.label);
+              finalSeverity = isHealthyCustom ? "None" : finalSeverity === "None" ? "Moderate" : finalSeverity;
             }
           }
 
@@ -1546,9 +1561,10 @@ Return only valid JSON.`;
             ...parsed,
             diseaseName: finalDiseaseName,
             diseaseNameBn: finalDiseaseNameBn,
+            severity: finalSeverity,
             solutionsBn: finalSolutionsBn,
             isCropSpecimen: parsed.isCropSpecimen !== false,
-            annotatedImage: hfResult?.annotatedImage,
+            annotatedImage: isCucurbitCrop ? undefined : hfResult?.annotatedImage,
             detections: finalDetections,
             aiEngines: {
               mode: hasYoloPrimary ? "dual" : "gemini",

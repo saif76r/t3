@@ -335,11 +335,28 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     partToUse: string = selectedPlantPart,
     engineToUse: AIEngineMode = selectedEngine
   ) => {
+    const cropLower = String(cropToUse || 'all').toLowerCase().trim();
+    const isCucumberCrop = ['cucurbit', 'cucumber', 'gourd', 'শসা', 'লাউ'].some((k) => cropLower.includes(k));
+    const isBrinjalCrop = ['eggplant', 'brinjal', 'বেগুন'].some((k) => cropLower.includes(k));
+
+    setDiagnostic(null);
     setIsScanning(true);
     setErrorMessage(null);
-    setShowBoundingBox(true);
+    setShowBoundingBox(!isCucumberCrop);
     setScanProgress(25);
-    setScanStage(isBn ? 'YOLOv8 (Primary) দিয়ে রোগ শনাক্ত করা হচ্ছে...' : 'Running Primary YOLOv8 Disease Detection...');
+    setScanStage(
+      isCucumberCrop
+        ? isBn
+          ? 'শসার কাস্টম এআই মডেল দিয়ে রোগ শনাক্ত করা হচ্ছে...'
+          : 'Analyzing cucumber leaf with dedicated AI model...'
+        : isBrinjalCrop
+        ? isBn
+          ? 'বেগুনের কাস্টম এআই মডেল দিয়ে রোগ শনাক্ত করা হচ্ছে...'
+          : 'Analyzing brinjal leaf with dedicated AI model...'
+        : isBn
+        ? 'YOLOv8 (Primary) দিয়ে রোগ শনাক্ত করা হচ্ছে...'
+        : 'Running Primary YOLOv8 Disease Detection...'
+    );
 
     const timer1 = setTimeout(() => {
       setScanProgress(65);
@@ -352,9 +369,8 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     }, 1500);
 
     const controller = new AbortController();
-    const abortTimeout = setTimeout(() => controller.abort(), 16000);
+    const abortTimeout = setTimeout(() => controller.abort(), 26000);
 
-    const cropLower = String(cropToUse || 'all').toLowerCase().trim();
     const isAutoCrop = cropLower === '' || cropLower === 'all';
     const generalYoloCropRules: Array<{ match: string[]; labelKeys: string[] }> = [
       { match: ['tomato', 'টমেটো'], labelKeys: ['tomato'] },
@@ -536,6 +552,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
             {isBn ? 'ফসল নির্বাচন:' : 'Target Crop:'}
           </span>
           {[
+            { id: 'All', nameBn: '🌐 সব ফসল (অটো)', nameEn: '🌐 All (Auto)' },
             { id: 'Rice', nameBn: '🌾 ধান', nameEn: 'Rice' },
             { id: 'Tomato', nameBn: '🍅 টমেটো', nameEn: 'Tomato' },
             { id: 'Potato', nameBn: '🥔 আলু', nameEn: 'Potato' },
@@ -555,7 +572,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               key={c.id}
               type="button"
               onClick={() => {
-                const nextCrop = selectedCrop === c.id ? 'All' : c.id;
+                const nextCrop = c.id === 'All' ? 'All' : selectedCrop === c.id ? 'All' : c.id;
                 setSelectedCrop(nextCrop);
                 if (selectedImage) runDiagnostics(selectedImage, nextCrop, selectedPlantPart, selectedEngine);
               }}

@@ -988,6 +988,81 @@ const runEggplantDenseNetBackup: ModelRunner = async (imageBuffer, mimeType) => 
   };
 };
 
+// 8c. Cucumber / Cucurbit Primary (Custom Trained Model): https://cucumber-disease-trained-model.onrender.com/
+const toPct = (val: unknown): number => {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(99.9, Math.round(n * 10) / 10);
+};
+
+const runCucumberTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
+  const endpoint = 'https://cucumber-disease-trained-model.onrender.com/predict';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const ext = mimeType.includes('png') ? 'png' : 'jpg';
+    const fd = new FormData();
+    fd.append('image', new Blob([new Uint8Array(imageBuffer)], { type: mimeType }), `cucumber.${ext}`);
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body: fd,
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const pred = data?.prediction;
+    if (!pred || typeof pred.class_name !== 'string' || !pred.class_name.trim()) return null;
+
+    const rawClass = cleanLabel(pred.class_name);
+    const isHealthy = /fresh|healthy|normal/i.test(rawClass);
+    const label = isHealthy ? 'Cucumber Healthy' : rawClass;
+    const displayName =
+      typeof pred.display_name === 'string' && pred.display_name.trim()
+        ? pred.display_name.trim()
+        : undefined;
+    const labelBn = displayName
+      ? isHealthy
+        ? `শসার ${displayName}`
+        : `শসার ${displayName} (${rawClass})`
+      : isHealthy
+      ? 'শসার সুস্থ পাতা'
+      : undefined;
+
+    const confidence = toPct(pred.confidence);
+    const topCandidates: DiseaseModelCandidate[] =
+      Array.isArray(data?.top3) && data.top3.length > 0
+        ? data.top3
+            .filter((t: any) => t && typeof t.class_name === 'string' && t.class_name.trim())
+            .map((t: any) => {
+              const tClass = cleanLabel(t.class_name);
+              const tHealthy = /fresh|healthy|normal/i.test(tClass);
+              return {
+                label: tHealthy ? 'Cucumber Healthy' : tClass,
+                score: toPct(t.confidence),
+              };
+            })
+        : [{ label, score: confidence }];
+
+    return {
+      model: 'cucumber-disease-trained-model.onrender.com (Trained Cucumber Model)',
+      modelId: 'custom/cucumber-disease-trained-model',
+      architecture: 'Custom Trained Cucumber CNN',
+      label,
+      labelBn,
+      confidence,
+      topCandidates,
+      source: 'live_hf_space',
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 // 9. Banana: hema2525/banana_leaf_disease_detector (CNN)
 const runBananaCnn: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'hema2525/banana_leaf_disease_detector';
@@ -1412,12 +1487,18 @@ function getModelChainForCrop(cropLower: string): Array<{ name: string; run: Mod
     return [{ name: 'asrk06/chilli_disease_detection', run: runChiliEfficientNetB2 }];
   }
 
+  if (has('cucurbit', 'cucumber', 'gourd', 'শসা', 'লাউ')) {
+    return [
+      { name: 'cucumber-disease-trained-model.onrender.com', run: runCucumberTrainedApi },
+    ];
+  }
+
   // No crop selected -> general multi-crop chain.
   if (cropLower === 'all' || cropLower.trim() === '') {
     return [general, yolos, vit, eigenCam, mobileNet38];
   }
 
-  // Crop with no dedicated model and no YOLO (Citrus, Guava/Papaya, Cucurbits ...):
+  // Crop with no dedicated model and no YOLO (Citrus, Guava/Papaya ...):
   // classification models only (MobileNetV2 38-class, ViT, ViT + EigenCAM).
   return [mobileNet38, vit, eigenCam];
 }
@@ -1430,9 +1511,19 @@ export async function queryCropDiseaseModelRouter(
   totalBudgetMs: number = 12000
 ): Promise<DiseaseRouterResult> {
   const cropLower = String(cropType || 'all').toLowerCase();
+  const isCustomRenderCrop =
+    cropLower.includes('cucurbit') ||
+    cropLower.includes('cucumber') ||
+    cropLower.includes('gourd') ||
+    cropLower.includes('শসা') ||
+    cropLower.includes('লাউ') ||
+    cropLower.includes('eggplant') ||
+    cropLower.includes('brinjal') ||
+    cropLower.includes('বেগুন');
+  const effectiveBudgetMs = isCustomRenderCrop ? Math.max(totalBudgetMs, 21000) : totalBudgetMs;
   const chain = getModelChainForCrop(cropLower);
   const routerChain: string[] = [];
-  const deadline = Date.now() + Math.max(3000, totalBudgetMs);
+  const deadline = Date.now() + Math.max(3000, effectiveBudgetMs);
 
   const runWithDeadline = async (step: { name: string; run: ModelRunner }) => {
     const remaining = deadline - Date.now();

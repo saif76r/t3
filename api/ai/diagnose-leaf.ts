@@ -959,6 +959,81 @@ const runEggplantDenseNetBackup: ModelRunner = async (imageBuffer, mimeType) => 
   };
 };
 
+// 8c. Cucumber / Cucurbit Primary (Custom Trained Model): https://cucumber-disease-trained-model.onrender.com/
+const toPct = (val: unknown): number => {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(99.9, Math.round(n * 10) / 10);
+};
+
+const runCucumberTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
+  const endpoint = 'https://cucumber-disease-trained-model.onrender.com/predict';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8200);
+
+  try {
+    const ext = mimeType.includes('png') ? 'png' : 'jpg';
+    const fd = new FormData();
+    fd.append('image', new Blob([new Uint8Array(imageBuffer)], { type: mimeType }), `cucumber.${ext}`);
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body: fd,
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const pred = data?.prediction;
+    if (!pred || typeof pred.class_name !== 'string' || !pred.class_name.trim()) return null;
+
+    const rawClass = cleanLabel(pred.class_name);
+    const isHealthy = /fresh|healthy|normal/i.test(rawClass);
+    const label = isHealthy ? 'Cucumber Healthy' : rawClass;
+    const displayName =
+      typeof pred.display_name === 'string' && pred.display_name.trim()
+        ? pred.display_name.trim()
+        : undefined;
+    const labelBn = displayName
+      ? isHealthy
+        ? `শসার ${displayName}`
+        : `শসার ${displayName} (${rawClass})`
+      : isHealthy
+      ? 'শসার সুস্থ পাতা'
+      : undefined;
+
+    const confidence = toPct(pred.confidence);
+    const topCandidates: DiseaseModelCandidate[] =
+      Array.isArray(data?.top3) && data.top3.length > 0
+        ? data.top3
+            .filter((t: any) => t && typeof t.class_name === 'string' && t.class_name.trim())
+            .map((t: any) => {
+              const tClass = cleanLabel(t.class_name);
+              const tHealthy = /fresh|healthy|normal/i.test(tClass);
+              return {
+                label: tHealthy ? 'Cucumber Healthy' : tClass,
+                score: toPct(t.confidence),
+              };
+            })
+        : [{ label, score: confidence }];
+
+    return {
+      model: 'cucumber-disease-trained-model.onrender.com (Trained Cucumber Model)',
+      modelId: 'custom/cucumber-disease-trained-model',
+      architecture: 'Custom Trained Cucumber CNN',
+      label,
+      labelBn,
+      confidence,
+      topCandidates,
+      source: 'live_hf_space',
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 // 9. Banana
 const runBananaCnn: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'hema2525/banana_leaf_disease_detector';
@@ -1376,12 +1451,18 @@ function getModelChainForCrop(cropLower: string): Array<{ name: string; run: Mod
     return [{ name: 'asrk06/chilli_disease_detection', run: runChiliEfficientNetB2 }];
   }
 
+  if (has('cucurbit', 'cucumber', 'gourd', 'শসা', 'লাউ')) {
+    return [
+      { name: 'cucumber-disease-trained-model.onrender.com', run: runCucumberTrainedApi },
+    ];
+  }
+
   // No crop selected -> general multi-crop chain.
   if (cropLower === 'all' || cropLower.trim() === '') {
     return [general, yolos, vit, eigenCam, mobileNet38];
   }
 
-  // Crop with no dedicated model and no YOLO (Citrus, Guava/Papaya, Cucurbits ...):
+  // Crop with no dedicated model and no YOLO (Citrus, Guava/Papaya ...):
   // classification models only (MobileNetV2 38-class, ViT, ViT + EigenCAM).
   return [mobileNet38, vit, eigenCam];
 }
@@ -1582,6 +1663,9 @@ function formatYoloLabelBn(label: string, fallbackCropBn: string): { diseaseName
   }
   if (lower.includes('insect') || lower.includes('pest') || lower.includes('borer') || lower.includes('aphid')) {
     return { diseaseNameBn: `${fallbackCropBn}-এর পোকামাকড়ের আক্রমণ (${label})`, isHealthy: false };
+  }
+  if (lower.includes('downy mildew')) {
+    return { diseaseNameBn: `${fallbackCropBn}-এর ডাউনি মিলডিউ রোগ (${label})`, isHealthy: false };
   }
   if (lower.includes('powdery mildew')) {
     return { diseaseNameBn: `${fallbackCropBn}-এর পাউডারি মিলডিউ / সাদা গুঁড়া রোগ (${label})`, isHealthy: false };
@@ -2133,26 +2217,38 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
             .filter((d: any) => d.box.xmax > d.box.xmin && d.box.ymax > d.box.ymin)
         : [];
 
-      const finalDetections =
-        hfResult?.detections && hfResult.detections.length > 0
-          ? hfResult.detections
-          : !hfResult?.annotatedImage && geminiBoxes.length > 0
-          ? geminiBoxes
-          : undefined;
+      const cropLowerStr = String(cropType || '').toLowerCase();
+      const isCucurbitCrop =
+        ['cucurbit', 'cucumber', 'gourd', 'শসা', 'লাউ'].some((k) => cropLowerStr.includes(k)) ||
+        hfResult?.modelId === 'custom/cucumber-disease-trained-model';
 
-      // Preserve YOLOv8's primary detection label if Gemini drifted or omitted it
+      const finalDetections = isCucurbitCrop
+        ? undefined
+        : hfResult?.detections && hfResult.detections.length > 0
+        ? hfResult.detections
+        : !hfResult?.annotatedImage && geminiBoxes.length > 0
+        ? geminiBoxes
+        : undefined;
+
+      // Preserve custom trained model or YOLOv8 primary detection label if Gemini drifted or omitted it
       let finalDiseaseName = parsed.diseaseName;
       let finalDiseaseNameBn = parsed.diseaseNameBn;
+      let finalSeverity = parsed.severity;
       if (hasYoloPrimary && hfResult?.label && parsed.isCropSpecimen !== false) {
+        const isCustomTrained = Boolean(hfResult.modelId?.startsWith('custom/'));
         const yoloWords = hfResult.label
           .toLowerCase()
           .split(/[^a-z0-9]+/)
           .filter((w) => w.length > 3);
         const geminiLower = String(parsed.diseaseName || '').toLowerCase();
-        const aligned = yoloWords.some((w) => geminiLower.includes(w));
+        const aligned = !isCustomTrained && yoloWords.some((w) => geminiLower.includes(w));
         if (!aligned) {
           finalDiseaseName = hfResult.label;
           finalDiseaseNameBn = hfResult.labelBn || `${hfResult.label} (${parsed.diseaseNameBn || 'এআই শনাক্তকৃত'})`;
+        }
+        if (isCustomTrained) {
+          const isHealthyCustom = /healthy|fresh|normal/i.test(hfResult.label);
+          finalSeverity = isHealthyCustom ? 'None' : finalSeverity === 'None' ? 'Moderate' : finalSeverity;
         }
       }
 
@@ -2162,7 +2258,8 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
           ...parsed,
           diseaseName: finalDiseaseName,
           diseaseNameBn: finalDiseaseNameBn,
-          annotatedImage: hfResult?.annotatedImage,
+          severity: finalSeverity,
+          annotatedImage: isCucurbitCrop ? undefined : hfResult?.annotatedImage,
           detections: finalDetections,
           aiEngines: {
             mode: hasYoloPrimary ? 'dual' : 'gemini',

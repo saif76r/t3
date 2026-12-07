@@ -178,11 +178,11 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
       </div>
 
       {/* Select District & Crop Controls (Phone-Optimized) */}
-      <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs space-y-3">
+      <div className="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* District Selector */}
           <div>
-            <label htmlFor="advisory-district-select" className="block text-xs font-bold text-gray-700 mb-1">
+            <label htmlFor="advisory-district-select" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
               📍 {isBn ? 'জেলা নির্বাচন করুন' : 'Select District'}
             </label>
             <div className="relative">
@@ -190,7 +190,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
                 id="advisory-district-select"
                 value={selectedDistrict}
                 onChange={(e) => setSelectedDistrict(e.target.value)}
-                className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-900 focus:ring-2 focus:ring-[#1E5128] focus:border-transparent outline-none cursor-pointer"
+                className="w-full glass-input rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer"
               >
                 {BANGLADESH_DISTRICTS.map((dist) => (
                   <option key={dist} value={dist}>
@@ -203,7 +203,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
 
           {/* Rice Crop Selector */}
           <div>
-            <label htmlFor="advisory-crop-select" className="block text-xs font-bold text-gray-700 mb-1">
+            <label htmlFor="advisory-crop-select" className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
               🌾 {isBn ? 'ধানের জাত/মৌসুম' : 'Select Rice Crop'}
             </label>
             <div className="relative">
@@ -211,7 +211,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
                 id="advisory-crop-select"
                 value={selectedCrop}
                 onChange={(e) => setSelectedCrop(e.target.value as PlantingCropType)}
-                className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-900 focus:ring-2 focus:ring-[#1E5128] focus:border-transparent outline-none cursor-pointer"
+                className="w-full glass-input rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer"
               >
                 {SUPPORTED_RICE_CROPS.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -224,11 +224,11 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
         </div>
 
         {/* Selected Crop info note */}
-        <div className="flex items-center justify-between text-xs text-gray-600 bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-100">
-          <span className="font-semibold text-emerald-950">
+        <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-200 bg-emerald-500/10 backdrop-blur-md p-2.5 rounded-xl border border-emerald-300/50 dark:border-emerald-400/30 gap-2">
+          <span className="font-semibold text-emerald-950 dark:text-emerald-200">
             {isBn ? `উদাহরণ জাত: ${advisory.varietyExamplesBn}` : `Example varieties: ${advisory.varietyExamplesEn}`}
           </span>
-          <span className="text-[10px] bg-white px-2 py-0.5 rounded-md font-bold text-emerald-800 border border-emerald-200">
+          <span className="text-[10px] bg-white/80 dark:bg-white/10 px-2 py-0.5 rounded-md font-bold text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-400/30 whitespace-nowrap">
             {isBn ? 'বিআরআরআই (BRRI)' : 'BRRI Standard'}
           </span>
         </div>
@@ -237,18 +237,18 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
       {/* CORE SHIFT HIGHLIGHT CARDS (Phone-first Metrics) */}
       <div className="grid grid-cols-2 gap-3">
         {/* Metric 1: Rain Onset Shift */}
-        <div className="bg-gradient-to-br from-amber-50 to-orange-50/70 p-3.5 sm:p-4 rounded-2xl border-2 border-amber-300 shadow-2xs relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1">
-              <CloudRain className="w-3.5 h-3.5 text-amber-700" />
+        <div className="glass-panel bg-amber-500/10 p-3.5 sm:p-4 rounded-3xl border border-amber-300/65 dark:border-amber-400/30 relative overflow-hidden">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-950 dark:text-amber-200 flex items-center gap-1">
+              <CloudRain className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 flex-shrink-0" />
               <span>{isBn ? 'কার্যকর বৃষ্টিপাত শিফট' : 'Usable Rain Shift'}</span>
             </span>
-            <span className="text-[9px] bg-amber-200/80 text-amber-950 font-bold px-1.5 py-0.5 rounded">
+            <span className="font-mono-tabular text-[9px] bg-amber-500/20 text-amber-950 dark:text-amber-200 font-bold px-1.5 py-0.5 rounded whitespace-nowrap">
               2001 → 2026
             </span>
           </div>
           <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-black text-amber-900 leading-tight">
+            <div className="text-2xl sm:text-3xl font-black text-amber-950 dark:text-amber-200 leading-tight font-mono-tabular">
               {isBn
                 ? advisory.onsetShiftDays > 0
                   ? `+${toBnDigits(advisory.onsetShiftDays)} দিন পরে`
@@ -257,7 +257,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
                   ? `+${advisory.onsetShiftDays} Days Later`
                   : `${Math.abs(advisory.onsetShiftDays)} Days Earlier`}
             </div>
-            <p className="text-[11px] text-amber-800/90 mt-1 font-semibold leading-snug">
+            <p className="text-[11px] text-amber-900 dark:text-amber-300 mt-1 font-semibold leading-snug font-mono-tabular">
               {isBn
                 ? `গড় শুরু: ${advisory.baselineOnsetDateBn} (২০০১) ➔ ${advisory.recentOnsetDateBn} (২০২৬)`
                 : `Mean Onset: ${advisory.baselineOnsetDateEn} (2001) ➔ ${advisory.recentOnsetDateEn} (2026)`}
@@ -266,21 +266,21 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
         </div>
 
         {/* Metric 2: GDD Accumulation Shift */}
-        <div className="bg-gradient-to-br from-emerald-50 to-teal-50/70 p-3.5 sm:p-4 rounded-2xl border-2 border-emerald-300 shadow-2xs relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-emerald-900 flex items-center gap-1">
-              <Thermometer className="w-3.5 h-3.5 text-emerald-700" />
+        <div className="glass-panel bg-emerald-500/10 p-3.5 sm:p-4 rounded-3xl border border-emerald-300/65 dark:border-emerald-400/30 relative overflow-hidden">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-emerald-950 dark:text-emerald-200 flex items-center gap-1">
+              <Thermometer className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
               <span>{isBn ? 'তাপ সূচক (GDD) শিফট' : 'GDD Accumulation'}</span>
             </span>
-            <span className="text-[9px] bg-emerald-200/80 text-emerald-950 font-bold px-1.5 py-0.5 rounded">
+            <span className="font-mono-tabular text-[9px] bg-emerald-500/20 text-emerald-950 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded whitespace-nowrap">
               Base 10°C
             </span>
           </div>
           <div className="mt-2">
-            <div className="text-2xl sm:text-3xl font-black text-emerald-950 leading-tight">
+            <div className="text-2xl sm:text-3xl font-black text-emerald-950 dark:text-emerald-200 leading-tight font-mono-tabular">
               {isBn ? `+${toBnDigits(advisory.gddShiftPct)}% তাপ বৃদ্ধি` : `+${advisory.gddShiftPct}% Heat Units`}
             </div>
-            <p className="text-[11px] text-emerald-800/90 mt-1 font-semibold leading-snug">
+            <p className="text-[11px] text-emerald-900 dark:text-emerald-300 mt-1 font-semibold leading-snug font-mono-tabular">
               {isBn
                 ? `${toBnDigits(advisory.gddBaseline)}° ➔ ${toBnDigits(advisory.gddRecent)}° সে. তাপ সঞ্চয়`
                 : `${advisory.gddBaseline}° ➔ ${advisory.gddRecent}° C-days`}
@@ -290,50 +290,50 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
       </div>
 
       {/* REVISED TRANSPLANTING WINDOW COMPARISON */}
-      <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs sm:text-sm font-black text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-[#1E5128]" />
+      <div className="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-[#1E5128] dark:text-emerald-400" />
             <span>{isBn ? 'গতানুগতিক বনাম সংশোধিত রোপণ সময়সীমা' : 'Traditional vs Revised Window'}</span>
           </h2>
-          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-500/12 px-2.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30 whitespace-nowrap">
             {isBn ? 'জলবায়ু সমন্বিত' : 'Climate Adjusted'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           {/* Traditional Window (Deprecated) */}
-          <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 relative">
-            <div className="flex items-center justify-between text-gray-500 mb-1">
+          <div className="p-3.5 rounded-2xl glass-panel-subtle relative">
+            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
               <span className="text-[11px] font-bold uppercase">{isBn ? 'গতানুগতিক সময় (পুরনো)' : 'Traditional Window'}</span>
-              <span className="text-[10px] bg-gray-200 text-gray-700 font-semibold px-1.5 py-0.2 rounded line-through">
+              <span className="text-[10px] bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-semibold px-1.5 py-0.5 rounded line-through">
                 {isBn ? 'অপ্রাসঙ্গিক' : 'Outdated'}
               </span>
             </div>
-            <div className="text-base sm:text-lg font-bold text-gray-600 line-through">
+            <div className="text-base sm:text-lg font-bold text-slate-600 dark:text-slate-300 line-through font-mono-tabular">
               {isBn ? advisory.traditionalWindowBn : advisory.traditionalWindowEn}
             </div>
-            <p className="text-[10px] text-red-600 mt-1 font-medium flex items-center gap-1">
+            <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1 font-medium flex items-center gap-1">
               <AlertTriangle className="w-3 h-3 flex-shrink-0" />
               <span>{isBn ? 'প্রাথমিক খরা ও বাষ্পীভবনে চারার ক্ষতি' : 'High risk of seedling water stress & heat shock'}</span>
             </p>
           </div>
 
           {/* Revised Window (Recommended) */}
-          <div className="p-3 rounded-xl bg-emerald-50/90 border-2 border-emerald-500 relative shadow-2xs">
-            <div className="flex items-center justify-between text-emerald-900 mb-1">
+          <div className="p-3.5 rounded-2xl bg-emerald-500/12 backdrop-blur-md border-2 border-emerald-500/75 dark:border-emerald-400/60 relative shadow-xs">
+            <div className="flex items-center justify-between text-emerald-900 dark:text-emerald-200 mb-1">
               <span className="text-[11px] font-black uppercase flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{isBn ? 'সংশোধিত আদর্শ সময়সূচি' : 'Revised Optimal Window'}</span>
               </span>
               <span className="text-[10px] bg-emerald-600 text-white font-black px-2 py-0.5 rounded-full shadow-2xs">
                 {isBn ? 'সুপারিশকৃত' : 'Recommended'}
               </span>
             </div>
-            <div className="text-lg sm:text-xl font-black text-emerald-950">
+            <div className="text-lg sm:text-xl font-black text-emerald-950 dark:text-emerald-200 font-mono-tabular">
               {isBn ? advisory.revisedWindowBn : advisory.revisedWindowEn}
             </div>
-            <p className="text-[10px] text-emerald-800 mt-1 font-bold flex items-center gap-1">
+            <p className="text-[10px] text-emerald-800 dark:text-emerald-300 mt-1 font-bold flex items-center gap-1">
               <span>
                 {advisory.onsetShiftDays >= 0
                   ? isBn
@@ -349,63 +349,63 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
       </div>
 
       {/* BRRI AGRONOMIC CULTIVATION PROTOCOL CARD */}
-      <div className="bg-white rounded-2xl p-4 border border-emerald-200 shadow-xs space-y-3">
+      <div className="glass-panel rounded-3xl p-4 sm:p-5 border border-emerald-300/60 dark:border-emerald-400/25 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="text-xs sm:text-sm font-black text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+            <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
               <span className="truncate">
                 {isBn ? 'ব্রি (BRRI) আদর্শ ধান চাষ নির্দেশিকা' : 'BRRI Rice Cultivation Standard'}
               </span>
             </h2>
-            <p className="text-[11px] text-emerald-800 font-semibold mt-0.5 truncate">
+            <p className="text-[11px] text-emerald-800 dark:text-emerald-300 font-semibold mt-0.5 truncate">
               {isBn ? brriProtocol.zoneTraitBn : brriProtocol.zoneTraitEn}
             </p>
           </div>
-          <span className="text-[10px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full border border-emerald-300 flex-shrink-0">
+          <span className="text-[10px] font-bold bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30 flex-shrink-0 whitespace-nowrap">
             BRRI Adhunik Dhaner Chash
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 text-xs">
-          <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-            <span className="text-[10px] font-bold text-gray-500 uppercase block">
+          <div className="p-3 rounded-2xl bg-emerald-500/10 backdrop-blur-md border border-emerald-300/45 dark:border-emerald-400/25">
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase block">
               {isBn ? 'চারার আদর্শ বয়স' : 'Seedling Age'}
             </span>
-            <span className="font-bold text-gray-900 text-xs leading-snug block mt-0.5">
+            <span className="font-bold text-slate-900 dark:text-slate-100 text-xs leading-snug block mt-0.5">
               {isBn ? brriProtocol.seedlingAgeBn : brriProtocol.seedlingAgeEn}
             </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-            <span className="text-[10px] font-bold text-gray-500 uppercase block">
+          <div className="p-3 rounded-2xl bg-emerald-500/10 backdrop-blur-md border border-emerald-300/45 dark:border-emerald-400/25">
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase block">
               {isBn ? 'রোপণ দূরত্ব ও গোছা' : 'Hill Spacing'}
             </span>
-            <span className="font-bold text-gray-900 text-xs leading-snug block mt-0.5">
+            <span className="font-bold text-slate-900 dark:text-slate-100 text-xs leading-snug block mt-0.5">
               {isBn ? brriProtocol.spacingBn : brriProtocol.spacingEn}
             </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-            <span className="text-[10px] font-bold text-gray-500 uppercase block">
+          <div className="p-3 rounded-2xl glass-panel-subtle">
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase block">
               {isBn ? 'বীজের হার ও জীবনকাল' : 'Seed Rate & Duration'}
             </span>
-            <span className="font-bold text-gray-900 text-xs leading-snug block mt-0.5">
+            <span className="font-bold text-slate-900 dark:text-slate-100 text-xs leading-snug block mt-0.5 font-mono-tabular">
               {isBn
                 ? `${brriProtocol.seedRateBn} • ${toBnDigits(brriProtocol.durationDays)} দিন`
                 : `${brriProtocol.seedRateEn} • ${brriProtocol.durationDays} days`}
             </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-            <span className="text-[10px] font-bold text-gray-500 uppercase block">
+          <div className="p-3 rounded-2xl glass-panel-subtle">
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase block">
               {isBn ? 'ইউরিয়া উপরিপ্রয়োগ' : 'Urea Split Schedule'}
             </span>
-            <span className="font-bold text-gray-900 text-xs leading-snug block mt-0.5">
+            <span className="font-bold text-slate-900 dark:text-slate-100 text-xs leading-snug block mt-0.5">
               {isBn ? brriProtocol.ureaSplitsBn : brriProtocol.ureaSplitsEn}
             </span>
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 text-[11px] text-blue-950 font-medium flex items-start gap-2">
-          <Compass className="w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5" />
+        <div className="p-3 rounded-2xl bg-sky-500/10 backdrop-blur-md border border-sky-300/60 dark:border-sky-400/30 text-[11px] text-sky-950 dark:text-sky-200 font-medium flex items-start gap-2">
+          <Compass className="w-4 h-4 text-sky-700 dark:text-sky-400 flex-shrink-0 mt-0.5" />
           <span>
             <strong className="font-bold">{isBn ? 'ব্রি সেচ ব্যবস্থাপনা (AWD): ' : 'BRRI Water Rule (AWD): '}</strong>
             {isBn ? brriProtocol.awdIrrigationBn : brriProtocol.awdIrrigationEn}
@@ -414,14 +414,14 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
       </div>
 
       {/* THE TWO DISTRIBUTIONS (Evidence Behind It) */}
-      <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-xs space-y-3">
+      <div className="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h2 className="text-xs sm:text-sm font-black text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-blue-600" />
+            <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+              <TrendingUp className="w-4 h-4 text-sky-600 dark:text-sky-400" />
               <span>{isBn ? 'প্রমাণ: বৃষ্টিপাত সূচনার দুটি ডিস্ট্রিবিউশন' : 'The Two Distributions (The Proof)'}</span>
             </h2>
-            <p className="text-[11px] text-gray-500 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               {isBn
                 ? '২০০১-২০০৫ বনাম ২০২১-২০২৫ নাসা স্যাটেলাইট বৃষ্টিপাত শুরুর সম্ভাবনা বক্ররেখা'
                 : '2001-2005 vs 2021-2025 satellite usable rainfall onset probability density'}
@@ -429,12 +429,12 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
           </div>
 
           {/* Interactive filter toggle */}
-          <div className="flex items-center bg-gray-100 p-0.5 rounded-lg text-[10px] font-bold">
+          <div className="flex items-center bg-white/70 dark:bg-white/10 backdrop-blur-md border border-white/80 dark:border-white/15 p-0.5 rounded-xl text-[10px] font-bold">
             <button
               type="button"
               onClick={() => setActiveDistributionTab('both')}
-              className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
-                activeDistributionTab === 'both' ? 'bg-white text-gray-900 shadow-2xs' : 'text-gray-500'
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                activeDistributionTab === 'both' ? 'bg-white dark:bg-emerald-500/25 text-slate-900 dark:text-emerald-200 shadow-xs' : 'text-slate-500 dark:text-slate-300'
               }`}
             >
               {isBn ? 'উভয় বক্ররেখা' : 'Both Curves'}
@@ -442,8 +442,8 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
             <button
               type="button"
               onClick={() => setActiveDistributionTab('baseline')}
-              className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
-                activeDistributionTab === 'baseline' ? 'bg-blue-600 text-white shadow-2xs' : 'text-gray-500'
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer font-mono-tabular ${
+                activeDistributionTab === 'baseline' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-500 dark:text-slate-300'
               }`}
             >
               2001
@@ -451,8 +451,8 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
             <button
               type="button"
               onClick={() => setActiveDistributionTab('recent')}
-              className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
-                activeDistributionTab === 'recent' ? 'bg-emerald-600 text-white shadow-2xs' : 'text-gray-500'
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer font-mono-tabular ${
+                activeDistributionTab === 'recent' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-500 dark:text-slate-300'
               }`}
             >
               2026
@@ -461,12 +461,12 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-4 text-xs font-semibold pt-1">
-          <div className="flex items-center gap-1.5 text-blue-700">
-            <span className="w-3 h-3 rounded-full bg-blue-500" />
+        <div className="flex items-center gap-4 text-xs font-semibold pt-1 flex-wrap">
+          <div className="flex items-center gap-1.5 text-sky-700 dark:text-sky-300 font-mono-tabular">
+            <span className="w-3 h-3 rounded-full bg-sky-500" />
             <span>২০০১-২০০৫ বেসলাইন ({advisory.baselineOnsetDateBn})</span>
           </div>
-          <div className="flex items-center gap-1.5 text-emerald-700">
+          <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-mono-tabular">
             <span className="w-3 h-3 rounded-full bg-emerald-500" />
             <span>২০২১-২০২৫ সাম্প্রতিক ({advisory.recentOnsetDateBn})</span>
           </div>
@@ -583,10 +583,10 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
 
         {/* 3 Evidence Bullet Points */}
         <div className="space-y-2 pt-1">
-          <h3 className="text-xs font-bold text-gray-700 uppercase">{isBn ? 'বৈজ্ঞানিক প্রমাণসমূহ:' : 'Scientific Evidence:'}</h3>
+          <h3 className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase">{isBn ? 'বৈজ্ঞানিক প্রমাণসমূহ:' : 'Scientific Evidence:'}</h3>
           {(isBn ? advisory.evidencePointsBn : advisory.evidencePointsEn).map((ev, i) => (
-            <div key={i} className="flex items-start gap-2 text-xs text-gray-700 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
-              <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5">
+            <div key={i} className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-200 glass-panel-subtle p-3 rounded-2xl">
+              <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border border-emerald-300/60 dark:border-emerald-400/35 flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5 font-mono-tabular">
                 {toBnDigits(i + 1)}
               </span>
               <p className="leading-snug">{ev}</p>

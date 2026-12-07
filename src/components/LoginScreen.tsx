@@ -23,6 +23,7 @@ import {
   registerFarmerAccount, 
   normalizePhone 
 } from '../lib/firestoreService';
+import sunnyCropImg from '../assets/images/weather_sunny_crop_field_1796649729242.jpg';
 
 interface LoginScreenProps {
   language: Language;
@@ -251,22 +252,33 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#1E5128] via-[#245D31] to-[#163E1E] flex flex-col justify-center items-center px-3 sm:px-4 py-3 sm:py-6 pt-safe pb-safe overflow-y-auto">
-      
+    <div className="min-h-screen w-full relative overflow-hidden bg-[#0A2E1C] flex flex-col justify-center items-center px-3 sm:px-4 py-3 sm:py-6 pt-safe pb-safe overflow-y-auto">
+      {/* Live Scenic Paddy Field & Luminous Aurora Backdrop */}
+      <img
+        src={sunnyCropImg}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-65 pointer-events-none"
+      />
+      <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/55 via-teal-900/35 to-emerald-900/60 pointer-events-none" />
+      <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-400/35 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-lime-300/25 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-sky-300/30 blur-3xl pointer-events-none" />
+
       {/* Main Mobile Card Container */}
-      <div className="w-full max-w-sm bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-gray-100 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative z-10 w-full max-w-sm glass-modal rounded-2xl sm:rounded-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* Brand Header Banner */}
-        <div className="bg-[#1E5128] text-white pt-7 pb-6 px-6 text-center relative overflow-hidden">
-          <div className="absolute -right-8 -top-8 w-28 h-28 bg-[#4E9F3D]/20 rounded-full blur-xl pointer-events-none" />
-          <div className="absolute -left-8 -bottom-8 w-28 h-28 bg-[#D8E9A8]/20 rounded-full blur-xl pointer-events-none" />
+        <div className="glass-hero-emerald text-white pt-7 pb-6 px-6 text-center relative overflow-hidden rounded-t-2xl sm:rounded-t-3xl border-x-0 border-t-0">
+          <div className="absolute -right-8 -top-8 w-28 h-28 bg-[#4E9F3D]/25 rounded-full blur-xl pointer-events-none" />
+          <div className="absolute -left-8 -bottom-8 w-28 h-28 bg-[#D8E9A8]/25 rounded-full blur-xl pointer-events-none" />
 
           {/* Back to Language Selection Button */}
           {onBackToLanguageSelect && (
             <button
               type="button"
               onClick={onBackToLanguageSelect}
-              className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-[11px] font-semibold flex items-center space-x-1.5 backdrop-blur-sm transition-all cursor-pointer z-10 border border-white/20"
+              className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-[11px] font-semibold flex items-center space-x-1.5 backdrop-blur-md transition-all cursor-pointer z-10 border border-white/25 whitespace-nowrap"
               title={isBn ? 'ভাষা পরিবর্তন' : 'Language'}
             >
               <Languages className="w-3.5 h-3.5 text-[#D8E9A8]" />
@@ -279,7 +291,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold flex items-center space-x-1 backdrop-blur-sm transition-all cursor-pointer z-10 border border-white/20"
+              className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold flex items-center space-x-1 backdrop-blur-md transition-all cursor-pointer z-10 border border-white/25 whitespace-nowrap"
             >
               <Languages className="w-3.5 h-3.5 text-[#D8E9A8]" />
               <span>{isBn ? 'EN' : 'বাং'}</span>
@@ -287,7 +299,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           )}
 
           {/* Large, Prominent Circular Krishi Guide Logo */}
-          <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-white shadow-2xl flex items-center justify-center mb-3 border-3 border-white/95 overflow-hidden transition-transform hover:scale-105">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-white/95 backdrop-blur-md shadow-2xl flex items-center justify-center mb-3 border-3 border-white/85 overflow-hidden transition-transform hover:scale-105">
             <img 
               src="/logo.png" 
               alt="Krishi Guide" 
@@ -301,14 +313,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <h1 className="text-2xl font-black tracking-tight text-white leading-tight">
             Krishi <span className="text-[#D8E9A8]">Guide</span>
           </h1>
-          <p className="text-xs text-emerald-100 font-medium mt-1">
+          <p className="text-xs text-emerald-100/90 font-medium mt-1">
             {isBn ? 'স্মার্ট কৃষি ও ক্লাইমেট প্ল্যাটফর্ম' : 'Smart Agriculture & Climate Platform'}
           </p>
         </div>
 
         {/* Clean Segmented Tab Switcher: Login vs Register */}
-        <div className="p-3 bg-gray-50 border-b border-gray-100">
-          <div className="bg-gray-200/70 p-1 rounded-2xl flex">
+        <div className="p-3 bg-white/35 dark:bg-white/5 backdrop-blur-md border-b border-white/60 dark:border-white/15">
+          <div className="bg-slate-900/8 dark:bg-black/30 backdrop-blur-sm p-1 rounded-2xl flex border border-white/50 dark:border-white/15">
             <button
               type="button"
               onClick={() => {
@@ -316,10 +328,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 setLoginError(null);
                 setNotRegisteredAttempt(null);
               }}
-              className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center ${
+              className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center whitespace-nowrap ${
                 mode === 'login'
-                  ? 'bg-white text-[#1E5128] shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white/90 dark:bg-emerald-500/25 text-[#1E5128] dark:text-emerald-200 shadow-sm border border-white dark:border-emerald-400/40'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {isBn ? 'লগইন করুন' : 'Sign In'}
@@ -331,10 +343,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 setLoginError(null);
                 setNotRegisteredAttempt(null);
               }}
-              className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center ${
+              className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center whitespace-nowrap ${
                 mode === 'register'
-                  ? 'bg-white text-[#1E5128] shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white/90 dark:bg-emerald-500/25 text-[#1E5128] dark:text-emerald-200 shadow-sm border border-white dark:border-emerald-400/40'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {isBn ? 'নতুন নিবন্ধন' : 'Register Account'}
@@ -346,17 +358,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         <div className="p-5 sm:p-6">
           {/* Success Notice */}
           {successNotice && (
-            <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs rounded-xl font-bold flex items-center space-x-2 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+            <div className="mb-4 p-3.5 bg-emerald-500/12 dark:bg-emerald-500/18 backdrop-blur-md border border-emerald-400/40 text-emerald-900 dark:text-emerald-200 text-xs rounded-xl font-bold flex items-center space-x-2 animate-in fade-in">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-300 flex-shrink-0" />
               <span>{successNotice}</span>
             </div>
           )}
 
           {/* Unregistered Alert Banner with Quick Switch Button */}
           {loginError && (
-            <div className="mb-4 p-3.5 bg-red-50 border border-red-200 text-red-800 text-xs rounded-xl font-medium space-y-2">
+            <div className="mb-4 p-3.5 bg-rose-500/12 dark:bg-rose-500/18 backdrop-blur-md border border-rose-400/40 text-rose-900 dark:text-rose-200 text-xs rounded-xl font-medium space-y-2">
               <div className="flex items-start space-x-2">
-                <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-300 flex-shrink-0 mt-0.5" />
                 <div className="flex-1 leading-relaxed">{loginError}</div>
               </div>
 
@@ -364,7 +376,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <button
                   type="button"
                   onClick={handleSwitchToRegister}
-                  className="w-full mt-1.5 py-2 px-3 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold rounded-lg text-xs transition-all flex items-center justify-center space-x-1.5 shadow-sm cursor-pointer"
+                  className="w-full mt-1.5 py-2 px-3 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-bold rounded-xl text-xs transition-all flex items-center justify-center space-x-1.5 shadow-sm cursor-pointer whitespace-nowrap"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>{isBn ? '👉 এখনই নিবন্ধন করুন (বিনামূল্যে)' : '👉 Register Now (Free)'}</span>
@@ -377,8 +389,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {mode === 'login' ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5 flex items-center">
-                  <Phone className="w-3.5 h-3.5 mr-1.5 text-[#1E5128]" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center">
+                  <Phone className="w-3.5 h-3.5 mr-1.5 text-[#1E5128] dark:text-emerald-400" />
                   <span>{isBn ? 'নিবন্ধিত মোবাইল নম্বর' : 'Registered Mobile Number'}</span>
                 </label>
                 <input
@@ -390,16 +402,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   }}
                   placeholder={isBn ? 'যেমন: 017XXXXXXXX' : 'e.g. 017XXXXXXXX'}
                   required
-                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#1E5128] focus:bg-white transition-all placeholder:text-gray-400 placeholder:font-normal"
+                  className="w-full glass-input text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold font-mono-tabular transition-all placeholder:text-slate-400 placeholder:font-normal placeholder:font-sans"
                 />
-                <p className="text-[10px] text-gray-500 mt-1">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
                   {isBn ? '* পূর্বে নিবন্ধন করা মোবাইল নম্বরটি লিখুন' : '* Enter your previously registered phone number'}
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5 flex items-center">
-                  <Lock className="w-3.5 h-3.5 mr-1.5 text-[#1E5128]" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center">
+                  <Lock className="w-3.5 h-3.5 mr-1.5 text-[#1E5128] dark:text-emerald-400" />
                   <span>{isBn ? 'পিন বা পাসওয়ার্ড' : 'PIN / Password'}</span>
                 </label>
                 <div className="relative">
@@ -412,12 +424,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     }}
                     placeholder={isBn ? 'আপনার গোপন পিন (কমপক্ষে ৪ সংখ্যা)' : '••••••'}
                     required
-                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#1E5128] focus:bg-white transition-all pr-10 placeholder:text-gray-400 placeholder:font-normal"
+                    className="w-full glass-input text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all pr-10 placeholder:text-slate-400 placeholder:font-normal"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-gray-400 hover:text-gray-700 cursor-pointer"
+                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -426,12 +438,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               {/* Remember Me & Switch to Register Prompt */}
               <div className="flex items-center justify-between pt-0.5">
-                <label className="flex items-center space-x-2 text-xs text-gray-600 cursor-pointer select-none">
+                <label className="flex items-center space-x-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-gray-300 text-[#1E5128] focus:ring-[#1E5128] w-4 h-4 cursor-pointer"
+                    className="rounded border-slate-300 text-[#1E5128] focus:ring-[#1E5128] w-4 h-4 cursor-pointer"
                   />
                   <span className="font-medium">{isBn ? 'মনে রাখুন' : 'Remember me'}</span>
                 </label>
@@ -439,7 +451,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <button
                   type="button"
                   onClick={handleSwitchToRegister}
-                  className="text-xs text-[#1E5128] font-bold hover:underline cursor-pointer"
+                  className="text-xs text-[#1E5128] dark:text-emerald-300 font-bold hover:underline cursor-pointer"
                 >
                   {isBn ? 'অ্যাকাউন্ট নেই? নিবন্ধন' : 'No account? Register'}
                 </button>
@@ -450,7 +462,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 bg-[#1E5128] hover:bg-[#163E1E] active:scale-[0.99] text-white font-bold rounded-2xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm cursor-pointer disabled:opacity-60"
+                  className="w-full py-3 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center space-x-2 text-sm cursor-pointer disabled:opacity-60 whitespace-nowrap"
                 >
                   {isLoading ? (
                     <>
@@ -467,13 +479,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               </div>
 
               {/* Quick Login Option for Judges & Demo Reviewers */}
-              <div className="pt-2 border-t border-gray-100">
+              <div className="pt-2.5 border-t border-white/60 dark:border-white/15">
                 <button
                   id="quick-judge-login-btn"
                   type="button"
                   onClick={handleQuickLogin}
                   disabled={isLoading}
-                  className="w-full py-2.5 px-3.5 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] text-[#1E5128] border border-emerald-200 font-bold rounded-2xl transition-all flex items-center justify-center text-xs sm:text-sm cursor-pointer disabled:opacity-60 shadow-2xs"
+                  className="w-full py-2.5 px-3.5 bg-emerald-500/12 dark:bg-emerald-500/18 hover:bg-emerald-500/20 dark:hover:bg-emerald-500/28 active:scale-[0.99] text-[#1E5128] dark:text-emerald-200 border border-emerald-400/50 dark:border-emerald-400/35 backdrop-blur-md font-bold rounded-2xl transition-all flex items-center justify-center text-xs sm:text-sm cursor-pointer disabled:opacity-60 shadow-xs whitespace-nowrap"
                 >
                   <span>
                     {isBn
@@ -487,8 +499,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             /* MODE: REGISTER */
             <form onSubmit={handleRegister} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5 flex items-center">
-                  <UserCheck className="w-3.5 h-3.5 mr-1.5 text-[#1E5128]" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center">
+                  <UserCheck className="w-3.5 h-3.5 mr-1.5 text-[#1E5128] dark:text-emerald-400" />
                   <span>{isBn ? 'কৃষকের পুরো নাম *' : 'Farmer Full Name *'}</span>
                 </label>
                 <input
@@ -497,13 +509,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   onChange={(e) => setRegName(e.target.value)}
                   placeholder={isBn ? 'যেমন: মো: রফিকুল ইসলাম' : 'e.g. Md. Rafiqul Islam'}
                   required
-                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#1E5128] outline-none focus:bg-white placeholder:text-gray-400 placeholder:font-normal"
+                  className="w-full glass-input text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5 flex items-center">
-                  <Phone className="w-3.5 h-3.5 mr-1.5 text-[#1E5128]" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center">
+                  <Phone className="w-3.5 h-3.5 mr-1.5 text-[#1E5128] dark:text-emerald-400" />
                   <span>{isBn ? 'মোবাইল নম্বর *' : 'Mobile Number *'}</span>
                 </label>
                 <input
@@ -512,13 +524,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   onChange={(e) => setRegPhone(e.target.value)}
                   placeholder={isBn ? 'যেমন: 017XXXXXXXX' : '01XXXXXXXXX'}
                   required
-                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#1E5128] outline-none focus:bg-white placeholder:text-gray-400 placeholder:font-normal"
+                  className="w-full glass-input text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold font-mono-tabular placeholder:text-slate-400 placeholder:font-normal placeholder:font-sans"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5 flex items-center">
-                  <Lock className="w-3.5 h-3.5 mr-1.5 text-[#1E5128]" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center">
+                  <Lock className="w-3.5 h-3.5 mr-1.5 text-[#1E5128] dark:text-emerald-400" />
                   <span>{isBn ? 'গোপন পিন বা পাসওয়ার্ড (৪-৬ সংখ্যা) *' : 'PIN / Password (4-6 digits) *'}</span>
                 </label>
                 <div className="relative">
@@ -529,12 +541,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     placeholder="যেমন: 1234"
                     maxLength={10}
                     required
-                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#1E5128] outline-none focus:bg-white pr-10 placeholder:text-gray-400 placeholder:font-normal"
+                    className="w-full glass-input text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold pr-10 placeholder:text-slate-400 placeholder:font-normal"
                   />
                   <button
                     type="button"
                     onClick={() => setShowRegPin(!showRegPin)}
-                    className="absolute right-3.5 top-3 text-gray-400 hover:text-gray-700 cursor-pointer"
+                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                   >
                     {showRegPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -543,14 +555,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1.5 flex items-center">
-                    <MapPin className="w-3.5 h-3.5 mr-1 text-[#1E5128]" />
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center">
+                    <MapPin className="w-3.5 h-3.5 mr-1 text-[#1E5128] dark:text-emerald-400" />
                     <span>{isBn ? 'জেলা' : 'District'}</span>
                   </label>
                   <select
                     value={regDistrict}
                     onChange={(e) => setRegDistrict(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl p-2.5 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-[#1E5128] outline-none cursor-pointer focus:bg-white"
+                    className="w-full glass-input text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-xs sm:text-sm font-semibold cursor-pointer"
                   >
                     {BANGLADESH_DISTRICTS.map((d) => (
                       <option key={d} value={d}>
@@ -561,7 +573,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                     {isBn ? 'আবাদি জমি (একর)' : 'Land (Acres)'}
                   </label>
                   <input
@@ -571,20 +583,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     value={regLandSize}
                     onChange={(e) => setRegLandSize(e.target.value)}
                     placeholder="১.০"
-                    className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#1E5128] outline-none focus:bg-white placeholder:text-gray-400"
+                    className="w-full glass-input text-slate-900 dark:text-slate-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold font-mono-tabular placeholder:text-slate-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5 flex items-center">
-                  <Sprout className="w-3.5 h-3.5 mr-1.5 text-[#1E5128]" />
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center">
+                  <Sprout className="w-3.5 h-3.5 mr-1.5 text-[#1E5128] dark:text-emerald-400" />
                   <span>{isBn ? 'প্রধান ফসল' : 'Primary Crop'}</span>
                 </label>
                 <select
                   value={regCrop}
                   onChange={(e) => setRegCrop(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl p-2.5 text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-[#1E5128] outline-none cursor-pointer focus:bg-white"
+                  className="w-full glass-input text-slate-900 dark:text-slate-100 rounded-xl p-2.5 text-xs sm:text-sm font-semibold cursor-pointer"
                 >
                   <option value="Rice (Aman)">{isBn ? 'আমন ধান' : 'Rice (Aman)'}</option>
                   <option value="Rice (Boro)">{isBn ? 'বোরো ধান' : 'Rice (Boro)'}</option>
@@ -600,7 +612,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 bg-[#1E5128] hover:bg-[#163E1E] active:scale-[0.99] text-white font-bold rounded-2xl shadow-md transition-all flex items-center justify-center space-x-2 text-sm cursor-pointer disabled:opacity-60"
+                  className="w-full py-3 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center space-x-2 text-sm cursor-pointer disabled:opacity-60 whitespace-nowrap"
                 >
                   {isLoading ? (
                     <>
@@ -623,7 +635,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     setMode('login');
                     setLoginError(null);
                   }}
-                  className="text-xs text-gray-500 hover:text-[#1E5128] font-semibold cursor-pointer"
+                  className="text-xs text-slate-600 dark:text-slate-300 hover:text-[#1E5128] dark:hover:text-emerald-300 font-semibold cursor-pointer"
                 >
                   {isBn ? 'ইতিমধ্যে নিবন্ধিত? লগইন করুন' : 'Already registered? Sign In'}
                 </button>
@@ -632,14 +644,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           )}
 
           {/* Footer Security Badge */}
-          <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-center space-x-1.5 text-xs text-gray-500 font-medium">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+          <div className="mt-5 pt-3 border-t border-white/60 dark:border-white/15 flex items-center justify-center space-x-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
+            <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
             <span className="text-center">{isBn ? 'ডিএই ও নাসা স্যাটেলাইট সংহত' : 'DAE & NASA Satellite Feeds'}</span>
           </div>
         </div>
       </div>
 
-      <p className="text-[10px] sm:text-xs text-white/75 mt-2.5 sm:mt-3 text-center font-medium">
+      <p className="relative z-10 text-[10px] sm:text-xs text-emerald-100/80 mt-2.5 sm:mt-3 text-center font-medium">
         © 2026 Krishi Guide • All Rights Reserved
       </p>
     </div>

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Language } from '../types';
 import { DynamicIconPic } from './DynamicIconPic';
-import { SettingsModal } from './SettingsModal';
+import { SettingsModal, AppTheme } from './SettingsModal';
 
 interface HubViewProps {
   language: Language;
@@ -23,6 +23,8 @@ interface HubViewProps {
   onOpenChat: () => void;
   currentDistrict?: string;
   onChangeDistrict?: (district: string) => void;
+  theme?: AppTheme;
+  onChangeTheme?: (theme: AppTheme) => void;
 }
 
 export const HubView: React.FC<HubViewProps> = ({
@@ -32,6 +34,8 @@ export const HubView: React.FC<HubViewProps> = ({
   onOpenChat,
   currentDistrict = 'Rajshahi',
   onChangeDistrict,
+  theme,
+  onChangeTheme,
 }) => {
   const isBn = language === 'bn';
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -143,21 +147,22 @@ export const HubView: React.FC<HubViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Banner */}
-      <div className="bg-[#1E5128] text-white p-5 rounded-2xl shadow-sm relative overflow-hidden">
-        <div className="absolute -right-8 -top-8 w-28 h-28 bg-[#4E9F3D]/25 rounded-full blur-xl pointer-events-none" />
-        <h2 className="text-xl font-black relative z-10">
+      {/* Top Glass Hero Banner */}
+      <div className="glass-hero-emerald text-white p-5 sm:p-6 rounded-3xl relative overflow-hidden">
+        <div className="absolute -right-10 -top-10 w-36 h-36 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -left-10 -bottom-12 w-32 h-32 bg-lime-300/15 rounded-full blur-2xl pointer-events-none" />
+        <h2 className="text-xl sm:text-2xl font-black relative z-10 tracking-tight">
           {isBn ? 'সার্ভিস ও ফিচারসমূহ' : 'Farmer Tools & Services Hub'}
         </h2>
-        <p className="text-xs text-green-100 mt-1 relative z-10">
+        <p className="text-xs sm:text-sm text-emerald-100/90 mt-1 relative z-10 max-w-2xl">
           {isBn
             ? 'ক্ষুদ্র কৃষকদের জন্য আধুনিক স্যাটেলাইট ও এআই প্রযুক্তি সেবা'
             : 'Access modern agro-intelligence, diagnostic tools, and advisory services.'}
         </p>
       </div>
 
-      {/* Grid of 8 Core Agricultural Services */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      {/* Grid of Core Agricultural Services */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {services.map((item) => (
           <div
             key={item.id}
@@ -168,50 +173,50 @@ export const HubView: React.FC<HubViewProps> = ({
                 onSelectService(item.id);
               }
             }}
-            className={`p-4 rounded-2xl border ${item.color} shadow-xs hover:shadow-md transition-all cursor-pointer flex items-center justify-between group bg-white`}
+            className="glass-panel p-4 rounded-2xl hover:bg-white/65 dark:hover:bg-white/12 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-between group"
           >
             <div className="flex items-center space-x-3.5 min-w-0">
-              <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center flex-shrink-0 shadow-xs group-hover:scale-105 transition-transform border border-gray-200 overflow-hidden">
+              <div className="w-12 h-12 rounded-2xl bg-white/45 dark:bg-white/10 backdrop-blur-md flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 transition-transform border border-white/75 dark:border-white/20 overflow-hidden">
                 {item.icon}
               </div>
               <div className="min-w-0">
-                <h3 className="font-bold text-sm text-gray-900 group-hover:text-[#1E5128] transition-colors truncate">
+                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors truncate">
                   {isBn ? item.nameBn : item.nameEn}
                 </h3>
-                <p className="text-xs text-gray-500 mt-0.5 leading-snug truncate">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-snug line-clamp-2">
                   {isBn ? item.descBn : item.descEn}
                 </p>
               </div>
             </div>
 
-            <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-[#1E5128] group-hover:translate-x-1 transition-all flex-shrink-0 ml-2" />
+            <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 group-hover:translate-x-1 transition-all flex-shrink-0 ml-2" />
           </div>
         ))}
       </div>
 
-      {/* Settings & Language Option Placed at the Very Bottom (Sober Niche) */}
+      {/* Settings & Language Option */}
       <div
         id="bottom-settings-language-card"
         onClick={() => setIsSettingsOpen(true)}
-        className="p-4 rounded-2xl border-2 border-emerald-300/80 bg-white hover:bg-emerald-50/40 shadow-xs hover:shadow-md transition-all cursor-pointer flex items-center justify-between group"
+        className="glass-panel p-4 rounded-2xl border border-emerald-400/35 hover:bg-white/90 dark:hover:bg-white/12 hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between group"
       >
         <div className="flex items-center space-x-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-[#1E5128] flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+          <div className="w-12 h-12 rounded-2xl glass-hero-emerald flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
             <Settings className="w-6 h-6 text-[#D8E9A8]" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-bold text-sm sm:text-base text-gray-900 group-hover:text-[#1E5128] transition-colors truncate">
-              {isBn ? 'সেটিংস ও ভাষা পরিবর্তন' : 'Settings & Language'}
+            <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors truncate">
+              {isBn ? 'সেটিংস, ডার্ক মোড ও ভাষা' : 'Settings, Dark Mode & Language'}
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5 leading-snug truncate">
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-snug truncate">
               {isBn
-                ? 'বাংলা অথবা ইংরেজি ভাষা ও অ্যাপের পছন্দসমূহ পরিবর্তন করুন'
-                : 'Switch English/Bangla & app preferences'}
+                ? 'ডার্ক মোড, বাংলা/ইংরেজি ভাষা ও অ্যাপের পছন্দসমূহ পরিবর্তন করুন'
+                : 'Toggle dark mode, English/Bangla & app preferences'}
             </p>
           </div>
         </div>
 
-        <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-[#1E5128] group-hover:translate-x-1 transition-all flex-shrink-0 ml-2" />
+        <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 group-hover:translate-x-1 transition-all flex-shrink-0 ml-2" />
       </div>
 
       {/* Full Settings Modal */}
@@ -222,6 +227,8 @@ export const HubView: React.FC<HubViewProps> = ({
         onChangeLanguage={onChangeLanguage}
         currentDistrict={currentDistrict}
         onChangeDistrict={onChangeDistrict}
+        theme={theme}
+        onChangeTheme={onChangeTheme}
       />
     </div>
   );

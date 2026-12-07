@@ -61,8 +61,8 @@ const CATEGORIES: CategoryConfig[] = [
     nameBn: 'সার',
     nameEn: 'Fertilizer',
     icon: <Sprout className="w-4 h-4" />,
-    bgLight: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    textColor: 'text-emerald-700',
+    bgLight: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/30',
+    textColor: 'text-emerald-700 dark:text-emerald-300',
     defaultUnit: 'কেজি',
     suggestionsBn: ['ইউরিয়া সার', 'টিএসপি (TSP)', 'ডিএপি (DAP)', 'এমওপি (পটাশ)', 'জিপসাম', 'জিংক সালফেট', 'বোরন'],
     suggestionsEn: ['Urea', 'TSP', 'DAP', 'MoP (Potash)', 'Gypsum', 'Zinc Sulphate', 'Boron'],
@@ -72,8 +72,8 @@ const CATEGORIES: CategoryConfig[] = [
     nameBn: 'কীটনাশক',
     nameEn: 'Insecticide',
     icon: <Bug className="w-4 h-4" />,
-    bgLight: 'bg-amber-50 text-amber-700 border-amber-200',
-    textColor: 'text-amber-700',
+    bgLight: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-400/30',
+    textColor: 'text-amber-700 dark:text-amber-300',
     defaultUnit: 'প্যাকেট',
     suggestionsBn: ['দানাদার কীটনাশক (কার্বোফুরান)', 'ভিরতাকো', 'ক্যারাটে ৫ ইসি', 'ইমিডাক্লোপ্রিড', 'মার্শাল ২০ ইসি'],
     suggestionsEn: ['Carbofuran Granules', 'Virtako', 'Karate 5 EC', 'Imidacloprid', 'Marshal 20 EC'],
@@ -83,8 +83,8 @@ const CATEGORIES: CategoryConfig[] = [
     nameBn: 'ছত্রাকনাশক',
     nameEn: 'Fungicide',
     icon: <ShieldAlert className="w-4 h-4" />,
-    bgLight: 'bg-purple-50 text-purple-700 border-purple-200',
-    textColor: 'text-purple-700',
+    bgLight: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-400/30',
+    textColor: 'text-purple-700 dark:text-purple-300',
     defaultUnit: 'প্যাকেট',
     suggestionsBn: ['ম্যানকোজেব ৮০% ডব্লিউপি', 'নাটিভো (Nativo)', 'কার্বেনডাজিম ৫০%', 'এমিস্টার টপ', 'ট্রাইসাইক্লাজোল (ব্লাস্ট)'],
     suggestionsEn: ['Mancozeb 80% WP', 'Nativo 75 WG', 'Carbendazim 50%', 'Amistar Top', 'Tricyclazole 75% WP'],
@@ -94,8 +94,8 @@ const CATEGORIES: CategoryConfig[] = [
     nameBn: 'বীজ ও চারা',
     nameEn: 'Seeds & Seedlings',
     icon: <Wheat className="w-4 h-4" />,
-    bgLight: 'bg-green-50 text-green-700 border-green-200',
-    textColor: 'text-green-700',
+    bgLight: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-500/20 dark:text-green-300 dark:border-green-400/30',
+    textColor: 'text-green-700 dark:text-green-300',
     defaultUnit: 'কেজি',
     suggestionsBn: ['উন্নত ধান বীজ (ব্রি-২৮/৮৯)', 'উন্নত আলু বীজ (ডায়মন্ড)', 'হাইব্রিড ভুট্টা বীজ', 'সবজির চারা'],
     suggestionsEn: ['Rice Seed (BRRI)', 'Potato Seed (Diamant)', 'Hybrid Maize', 'Vegetable Seedlings'],
@@ -105,8 +105,8 @@ const CATEGORIES: CategoryConfig[] = [
     nameBn: 'সেচ ও জ্বালানি',
     nameEn: 'Irrigation & Fuel',
     icon: <Droplets className="w-4 h-4" />,
-    bgLight: 'bg-blue-50 text-blue-700 border-blue-200',
-    textColor: 'text-blue-700',
+    bgLight: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-400/30',
+    textColor: 'text-blue-700 dark:text-blue-300',
     defaultUnit: 'টাকা',
     suggestionsBn: ['টিউবওয়েল সেচ খরচ', 'পাম্পের ডিজেল জ্বালানি', 'মোটর বিদ্যুৎ বিল', 'ড্রেনেজ নালা তৈরি'],
     suggestionsEn: ['Tubewell Irrigation', 'Pump Diesel', 'Electricity Bill', 'Canal Maintenance'],
@@ -116,8 +116,8 @@ const CATEGORIES: CategoryConfig[] = [
     nameBn: 'জমি চাষ ও প্রস্তুতি',
     nameEn: 'Tillage & Prep',
     icon: <Tractor className="w-4 h-4" />,
-    bgLight: 'bg-orange-50 text-orange-700 border-orange-200',
-    textColor: 'text-orange-700',
+    bgLight: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/20 dark:text-orange-300 dark:border-orange-400/30',
+    textColor: 'text-orange-700 dark:text-orange-300',
     defaultUnit: 'ঘণ্টা',
     suggestionsBn: ['পাওয়ার টিলার চাষ ভাড়া', 'ট্রাক্টর গভীর চাষ', 'মই দিয়ে জমি সমান করা', 'আইল মেরামত'],
     suggestionsEn: ['Power Tiller Rent', 'Tractor Tillage', 'Land Leveling', 'Field Border Repair'],
@@ -127,8 +127,8 @@ const CATEGORIES: CategoryConfig[] = [
     nameBn: 'শ্রমিক খরচ',
     nameEn: 'Labor Cost',
     icon: <Users className="w-4 h-4" />,
-    bgLight: 'bg-rose-50 text-rose-700 border-rose-200',
-    textColor: 'text-rose-700',
+    bgLight: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-400/30',
+    textColor: 'text-rose-700 dark:text-rose-300',
     defaultUnit: 'জন',
     suggestionsBn: ['চারা রোপণ শ্রমিক', 'আগাছা নিড়ানি শ্রমিক', 'ওষুধ স্প্রে শ্রমিক', 'ফসল কাটা ও মাড়াই'],
     suggestionsEn: ['Planting Labor', 'Weeding Labor', 'Spray Labor', 'Harvesting Labor'],
@@ -138,8 +138,8 @@ const CATEGORIES: CategoryConfig[] = [
     nameBn: 'পরিবহন ও অন্যান্য',
     nameEn: 'Transport & Other',
     icon: <Package className="w-4 h-4" />,
-    bgLight: 'bg-slate-50 text-slate-700 border-slate-200',
-    textColor: 'text-slate-700',
+    bgLight: 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-500/20 dark:text-slate-300 dark:border-slate-400/30',
+    textColor: 'text-slate-700 dark:text-slate-300',
     defaultUnit: 'বস্তা',
     suggestionsBn: ['খালি বস্তা ক্রয়', 'হাটে ভ্যান পরিবহন ভাড়া', 'লোডিং ও আনলোডিং', 'পলিথিন ও দড়ি'],
     suggestionsEn: ['Sacks / Bags', 'Transport Van', 'Loading/Unloading', 'Rope & Cover'],
@@ -472,21 +472,21 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
   return (
     <div className="space-y-4 pb-24 max-w-4xl mx-auto">
       {/* Clean Header */}
-      <div className="flex items-center justify-between bg-white border border-gray-200/90 rounded-2xl p-4 shadow-2xs">
+      <div className="flex items-center justify-between glass-hero-emerald text-white rounded-3xl p-4 sm:p-5">
         <div className="flex items-center space-x-3 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-700 transition-all flex-shrink-0 cursor-pointer"
+            className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white transition-all flex-shrink-0 cursor-pointer backdrop-blur-md border border-white/20"
             title={isBn ? 'ফিরে যান' : 'Go back'}
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-black text-gray-900 tracking-tight truncate">
+            <h2 className="text-sm sm:text-base font-black tracking-tight truncate">
               {isBn ? 'উপকরণ খরচ ও লাভ-ক্ষতি ক্যালকুলেটর' : 'Supplies & Profit/Loss Calculator'}
             </h2>
-            <p className="text-[11px] text-gray-500 truncate">
+            <p className="text-[11px] text-emerald-100/90 truncate">
               {isBn ? 'সার, কীটনাশক ও বীজের হিসাব এবং ফসল বিক্রির লাভ-ক্ষতি' : 'Input expenses & crop sales net profit/loss'}
             </p>
           </div>
@@ -495,10 +495,10 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
         <div className="flex items-center space-x-2">
           {/* Cloud sync indicator */}
           <div 
-            className="flex items-center space-x-1 bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] sm:text-xs font-semibold px-2 py-1 rounded-lg"
+            className="flex items-center space-x-1 bg-white/15 backdrop-blur-md border border-white/25 text-emerald-100 text-[10px] sm:text-xs font-semibold px-2.5 py-1 rounded-xl whitespace-nowrap"
             title="Firebase Firestore Cloud Connected"
           >
-            <Cloud className="w-3.5 h-3.5 text-emerald-600" />
+            <Cloud className="w-3.5 h-3.5 text-[#D8E9A8]" />
             <span className="hidden xs:inline">{isBn ? 'ক্লাউড সিঙ্কড' : 'Cloud Synced'}</span>
           </div>
 
@@ -506,7 +506,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
             <button
               type="button"
               onClick={handleClearAll}
-              className="flex-shrink-0 px-2.5 py-1.5 rounded-xl border border-gray-200 hover:border-rose-300 bg-white hover:bg-rose-50 text-gray-600 hover:text-rose-600 text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer"
+              className="flex-shrink-0 px-2.5 py-1.5 rounded-xl border border-white/25 bg-white/15 hover:bg-rose-500/80 text-white text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer backdrop-blur-md"
               title={isBn ? 'নতুন হিসাব শুরু করুন' : 'Clear all'}
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -517,38 +517,38 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
       </div>
 
       {/* Clean 3-Metric Summary Bar */}
-      <div className="bg-white rounded-2xl p-4 border border-gray-200/90 shadow-2xs">
-        <div className="grid grid-cols-3 divide-x divide-gray-100 text-center">
+      <div className="glass-panel rounded-3xl p-4 sm:p-5">
+        <div className="grid grid-cols-3 divide-x divide-slate-200/60 dark:divide-white/15 text-center">
           <div className="px-2">
-            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               {isBn ? 'মোট খরচ' : 'Total Cost'}
             </span>
-            <span className="text-base sm:text-lg font-black text-rose-600 block mt-0.5">
+            <span className="text-base sm:text-lg font-black text-rose-600 dark:text-rose-400 block mt-0.5 font-mono-tabular">
               ৳ {formatMoney(totalCost)}
             </span>
-            <span className="text-[10px] text-gray-400">
+            <span className="text-[10px] text-slate-400 font-mono-tabular">
               {expenseItems.length} {isBn ? 'টি উপকরণ' : 'items'}
             </span>
           </div>
 
           <div className="px-2">
-            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               {isBn ? 'ফসল বিক্রি' : 'Crop Sales'}
             </span>
-            <span className="text-base sm:text-lg font-black text-blue-600 block mt-0.5">
+            <span className="text-base sm:text-lg font-black text-sky-600 dark:text-sky-400 block mt-0.5 font-mono-tabular">
               ৳ {formatMoney(totalRevenue)}
             </span>
-            <span className="text-[10px] text-gray-400 truncate block">
+            <span className="text-[10px] text-slate-400 truncate block">
               {cropSale.cropName || (isBn ? 'বিক্রির আয়' : 'Revenue')}
             </span>
           </div>
 
           <div className="px-2">
-            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               {isBn ? 'নিট লাভ / ক্ষতি' : 'Net Result'}
             </span>
-            <span className={`text-base sm:text-lg font-black block mt-0.5 ${
-              isProfit ? 'text-emerald-600' : isLoss ? 'text-rose-600' : 'text-gray-700'
+            <span className={`text-base sm:text-lg font-black block mt-0.5 font-mono-tabular ${
+              isProfit ? 'text-emerald-600 dark:text-emerald-400' : isLoss ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'
             }`}>
               {isProfit && '+'}
               {isLoss && '-'}
@@ -556,15 +556,15 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
             </span>
             <span className="text-[10px] font-bold">
               {isProfit ? (
-                <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
+                <span className="text-emerald-800 dark:text-emerald-200 bg-emerald-500/15 px-1.5 py-0.5 rounded font-mono-tabular">
                   {isBn ? `লাভ +${profitMarginPercent}%` : `Profit +${profitMarginPercent}%`}
                 </span>
               ) : isLoss ? (
-                <span className="text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded">
+                <span className="text-rose-800 dark:text-rose-200 bg-rose-500/15 px-1.5 py-0.5 rounded font-mono-tabular">
                   {isBn ? `ক্ষতি -${profitMarginPercent}%` : `Loss -${profitMarginPercent}%`}
                 </span>
               ) : (
-                <span className="text-gray-400">{isBn ? 'ব্যালেন্স' : 'Balance'}</span>
+                <span className="text-slate-400">{isBn ? 'ব্যালেন্স' : 'Balance'}</span>
               )}
             </span>
           </div>
@@ -572,20 +572,20 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
       </div>
 
       {/* Clean 2-Tab Navigation */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-gray-100/90 rounded-2xl border border-gray-200/60">
+      <div className="grid grid-cols-2 gap-1.5 p-1.5 glass-panel-subtle rounded-2xl">
         <button
           type="button"
           onClick={() => setActiveTab('expenses')}
-          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-2 cursor-pointer ${
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-2 cursor-pointer whitespace-nowrap ${
             activeTab === 'expenses'
-              ? 'bg-white text-[#1E5128] shadow-2xs border border-gray-200/60'
-              : 'text-gray-600 hover:text-gray-900'
+              ? 'bg-white/90 dark:bg-emerald-500/25 text-[#1E5128] dark:text-emerald-200 shadow-sm border border-white dark:border-emerald-400/35'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Calculator className="w-4 h-4 text-[#1E5128]" />
+          <Calculator className="w-4 h-4 text-[#1E5128] dark:text-emerald-300" />
           <span>{isBn ? '১. উপকরণ খরচ যোগ' : '1. Input Expenses'}</span>
           {expenseItems.length > 0 && (
-            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#1E5128]">
+            <span className="font-mono-tabular text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/15 dark:bg-emerald-400/20 text-[#1E5128] dark:text-emerald-200">
               {expenseItems.length}
             </span>
           )}
@@ -594,16 +594,16 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
         <button
           type="button"
           onClick={() => setActiveTab('revenue')}
-          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-2 cursor-pointer ${
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-2 cursor-pointer whitespace-nowrap ${
             activeTab === 'revenue'
-              ? 'bg-white text-[#1E5128] shadow-2xs border border-gray-200/60'
-              : 'text-gray-600 hover:text-gray-900'
+              ? 'bg-white/90 dark:bg-emerald-500/25 text-[#1E5128] dark:text-emerald-200 shadow-sm border border-white dark:border-emerald-400/35'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Coins className="w-4 h-4 text-blue-600" />
+          <Coins className="w-4 h-4 text-sky-600 dark:text-sky-400" />
           <span>{isBn ? '২. ফসল বিক্রি ও লাভ-ক্ষতি' : '2. Sales & Net Profit'}</span>
           {totalRevenue > 0 && (
-            <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800">
+            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-sky-500/15 dark:bg-sky-400/20 text-sky-800 dark:text-sky-200">
               ৳
             </span>
           )}
@@ -614,9 +614,9 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
       {activeTab === 'expenses' && (
         <div className="space-y-4">
           {/* Add Expense Form Card */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-2xs space-y-4">
+          <div className="glass-panel p-4 sm:p-5 rounded-3xl space-y-4">
             <div>
-              <label className="text-xs font-bold text-gray-800 uppercase tracking-wider block mb-2">
+              <label className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider block mb-2">
                 {isBn ? 'উপকরণের ধরন নির্বাচন করুন:' : 'Select Category:'}
               </label>
 
@@ -631,12 +631,12 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                       onClick={() => handleSelectCategory(cat.id)}
                       className={`p-2.5 rounded-xl border text-left transition-all flex items-center space-x-2 cursor-pointer ${
                         isSelected
-                          ? 'bg-[#1E5128] text-white border-[#1E5128] shadow-2xs'
-                          : 'bg-[#F9FAFB] border-gray-200 text-gray-800 hover:bg-gray-100'
+                          ? 'glass-hero-emerald text-white border-emerald-500/40 shadow-sm'
+                          : 'bg-white/70 dark:bg-white/10 backdrop-blur-sm border-white/80 dark:border-white/15 text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-white/15'
                       }`}
                     >
                       <div className={`w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? 'bg-white/20 text-white' : 'bg-white text-gray-700 border border-gray-200'
+                        isSelected ? 'bg-white/20 text-white' : 'bg-white dark:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-white/15'
                       }`}>
                         {cat.icon}
                       </div>
@@ -650,8 +650,8 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
             </div>
 
             {/* Quick Suggestions based on selected category */}
-            <div className="pt-2 border-t border-gray-100">
-              <span className="text-[11px] font-semibold text-gray-500 block mb-1.5">
+            <div className="pt-2 border-t border-slate-200/50 dark:border-white/10">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1.5">
                 {isBn ? `দ্রুত সাজেশন (${currentCategoryConfig.nameBn}):` : `Suggestions:`}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -665,8 +665,8 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                     }}
                     className={`text-[11px] font-medium px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
                       itemName === sug
-                        ? 'bg-[#1E5128] text-white border-[#1E5128]'
-                        : 'bg-[#F9FAFB] text-gray-700 border-gray-200 hover:bg-emerald-50 hover:border-emerald-200'
+                        ? 'glass-hero-emerald text-white border-emerald-500/40'
+                        : 'bg-white/70 dark:bg-white/10 text-slate-700 dark:text-slate-200 border-white/80 dark:border-white/15 hover:bg-emerald-500/12 dark:hover:bg-emerald-500/20 hover:border-emerald-300/60 dark:hover:border-emerald-400/40'
                     }`}
                   >
                     + {sug}
@@ -676,9 +676,9 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
             </div>
 
             {/* Input fields */}
-            <form onSubmit={handleAddExpense} className="pt-2 border-t border-gray-100 space-y-3">
+            <form onSubmit={handleAddExpense} className="pt-2 border-t border-slate-200/50 dark:border-white/10 space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                   {isBn ? 'উপকরণের নাম' : 'Item Name'}
                 </label>
                 <input
@@ -689,13 +689,13 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                     setFormError(null);
                   }}
                   placeholder={isBn ? 'যেমন: ইউরিয়া সার, নাটিভো, আলু বীজ, সেচ ডিজেল...' : 'e.g. Urea, Seedlings, Spray...'}
-                  className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-900 outline-none transition-all placeholder:text-gray-400"
+                  className="w-full glass-input rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                     {isBn ? 'পরিমাণ' : 'Quantity'}
                   </label>
                   <input
@@ -705,21 +705,21 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                     value={itemAmount}
                     onChange={(e) => setItemAmount(e.target.value)}
                     placeholder="যেমন: ৫০"
-                    className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-gray-900 outline-none transition-all placeholder:text-gray-400"
+                    className="w-full glass-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 font-mono-tabular"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                     {isBn ? 'একক' : 'Unit'}
                   </label>
                   <select
                     value={itemUnit}
                     onChange={(e) => setItemUnit(e.target.value)}
-                    className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-gray-900 outline-none transition-all"
+                    className="w-full glass-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100"
                   >
                     {(isBn ? UNIT_OPTIONS_BN : UNIT_OPTIONS_EN).map((u, i) => (
-                      <option key={i} value={u}>
+                      <option key={i} value={u} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                         {u}
                       </option>
                     ))}
@@ -727,11 +727,11 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                     {isBn ? 'খরচ (টাকা ৳)' : 'Cost (Tk)'}
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500">৳</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">৳</span>
                     <input
                       type="number"
                       min="1"
@@ -742,14 +742,14 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                         setFormError(null);
                       }}
                       placeholder="যেমন: ১৩৫০"
-                      className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl pl-7 pr-3 py-2 text-xs sm:text-sm font-bold text-gray-900 outline-none transition-all placeholder:text-gray-400"
+                      className="w-full glass-input rounded-xl pl-7 pr-3 py-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 font-mono-tabular"
                     />
                   </div>
                 </div>
               </div>
 
               {formError && (
-                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium flex items-center space-x-1.5">
+                <div className="p-2.5 bg-rose-500/12 backdrop-blur-md border border-rose-300/60 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 rounded-xl text-xs font-medium flex items-center space-x-1.5">
                   <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                   <span>{formError}</span>
                 </div>
@@ -757,7 +757,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-[#1E5128] hover:bg-[#163e1e] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-2xs"
+                className="w-full py-3 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-md"
               >
                 <Plus className="w-4 h-4" />
                 <span>{isBn ? 'তালিকায় খরচ যোগ করুন' : 'Add Expense'}</span>
@@ -766,23 +766,23 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
           </div>
 
           {/* Expense Entries List */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+          <div className="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200/50 dark:border-white/10">
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
                 {isBn ? 'খরচের তালিকা' : 'Recorded Expenses'}
               </span>
-              <span className="text-xs font-black text-rose-600">
+              <span className="text-xs font-black text-rose-600 dark:text-rose-400 font-mono-tabular">
                 {isBn ? 'মোট: ৳ ' : 'Total: ৳ '}{formatMoney(totalCost)}
               </span>
             </div>
 
             {expenseItems.length === 0 ? (
-              <div className="text-center py-8 px-4 bg-gray-50/70 rounded-xl border border-dashed border-gray-200">
-                <ReceiptText className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                <p className="text-xs font-bold text-gray-600">
+              <div className="text-center py-8 px-4 glass-panel-subtle rounded-2xl border border-dashed border-slate-300/70 dark:border-white/20">
+                <ReceiptText className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
                   {isBn ? 'এখনো কোনো খরচ যোগ করা হয়নি' : 'No expenses added yet'}
                 </p>
-                <p className="text-[11px] text-gray-400 mt-0.5 max-w-sm mx-auto">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-sm mx-auto">
                   {isBn 
                     ? 'উপরের ফরম থেকে আপনার কেনা সার, বীজ, কীটনাশক বা সেচ খরচের নাম ও টাকা লিখে যোগ করুন।' 
                     : 'Fill in the form above to add your purchased supplies and farm expenses.'}
@@ -795,23 +795,23 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                   return (
                     <div
                       key={item.id}
-                      className="p-3 rounded-xl bg-[#F9FAFB] border border-gray-200 hover:border-gray-300 transition-all flex items-center justify-between gap-2"
+                      className="p-3 rounded-2xl glass-panel-subtle hover:bg-white/85 dark:hover:bg-white/12 transition-all flex items-center justify-between gap-2"
                     >
                       <div className="flex items-center space-x-2.5 min-w-0">
-                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${cat.bgLight} border`}>
+                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${cat.bgLight} border`}>
                           {cat.icon}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center space-x-1.5 flex-wrap">
-                            <span className="font-bold text-xs sm:text-sm text-gray-900 truncate">
+                            <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
                               {item.name}
                             </span>
-                            <span className="text-[10px] text-gray-500 px-1.5 py-0.2 rounded bg-gray-200/80">
+                            <span className="text-[10px] text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15">
                               {isBn ? cat.nameBn : cat.nameEn}
                             </span>
                           </div>
                           {item.amount > 0 && (
-                            <span className="text-[11px] text-gray-500 font-medium block">
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block font-mono-tabular">
                               {item.amount} {item.unit}
                             </span>
                           )}
@@ -819,13 +819,13 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                       </div>
 
                       <div className="flex items-center space-x-2 flex-shrink-0">
-                        <span className="font-bold text-xs sm:text-sm text-gray-900">
+                        <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white font-mono-tabular">
                           ৳ {formatMoney(item.cost)}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleRemoveExpense(item.id)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 active:scale-95 transition-all cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/12 active:scale-95 transition-all cursor-pointer"
                           title={isBn ? 'মুছুন' : 'Delete'}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -838,7 +838,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                 <button
                   type="button"
                   onClick={() => setActiveTab('revenue')}
-                  className="w-full mt-2 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-[#1E5128] border border-emerald-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer"
+                  className="w-full mt-2 py-2.5 bg-emerald-500/12 hover:bg-emerald-500/20 text-[#1E5128] dark:text-emerald-200 border border-emerald-300/60 dark:border-emerald-400/35 backdrop-blur-md rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer"
                 >
                   <span>{isBn ? 'পরের ধাপ: ফসল বিক্রি ও লাভ-ক্ষতি দেখুন →' : 'Next: Crop Sales & Net Profit →'}</span>
                 </button>
@@ -852,13 +852,13 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
       {activeTab === 'revenue' && (
         <div className="space-y-4">
           {/* Sale Input Form */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+          <div className="glass-panel p-4 sm:p-5 rounded-3xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200/50 dark:border-white/10">
               <div>
-                <h3 className="text-xs sm:text-sm font-bold text-gray-900 uppercase tracking-wider">
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                   {isBn ? 'ফসল বিক্রির আয় (Crop Sales)' : 'Crop Sales Revenue'}
                 </h3>
-                <p className="text-[11px] text-gray-500 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {isBn ? 'ফসল বিক্রি করে আপনি মোট কত টাকা পেয়েছেন?' : 'Enter the total income from selling your harvest'}
                 </p>
               </div>
@@ -866,7 +866,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
 
             <form onSubmit={handleUpdateCropSale} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                   {isBn ? 'ফসলের নাম (ঐচ্ছিক)' : 'Crop Name (Optional)'}
                 </label>
                 <input
@@ -874,17 +874,17 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                   value={saleCropName}
                   onChange={(e) => setSaleCropName(e.target.value)}
                   placeholder={isBn ? 'যেমন: আমন ধান, গোল আলু, ভুট্টা...' : 'e.g. Rice, Potato, Maize...'}
-                  className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-900 outline-none transition-all placeholder:text-gray-400"
+                  className="w-full glass-input rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100"
                 />
               </div>
 
               {/* Mode Toggle */}
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-gray-100 rounded-xl">
+              <div className="grid grid-cols-2 gap-1.5 p-1 glass-panel-subtle rounded-xl">
                 <button
                   type="button"
                   onClick={() => setSaleMode('direct')}
                   className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    saleMode === 'direct' ? 'bg-white text-gray-900 shadow-2xs' : 'text-gray-600'
+                    saleMode === 'direct' ? 'bg-white/90 dark:bg-emerald-500/25 text-slate-900 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {isBn ? 'সরাসরি মোট বিক্রির টাকা' : 'Direct Total Sales (Tk)'}
@@ -893,7 +893,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                   type="button"
                   onClick={() => setSaleMode('calculate')}
                   className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    saleMode === 'calculate' ? 'bg-white text-gray-900 shadow-2xs' : 'text-gray-600'
+                    saleMode === 'calculate' ? 'bg-white/90 dark:bg-emerald-500/25 text-slate-900 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {isBn ? 'পরিমাণ × দর হিসাব' : 'Qty × Rate Calculation'}
@@ -902,11 +902,11 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
 
               {saleMode === 'direct' ? (
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                     {isBn ? 'মোট বিক্রির টাকা (৳)' : 'Total Sale Amount (Tk)'}
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-500">৳</span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500 dark:text-slate-400">৳</span>
                     <input
                       type="number"
                       min="0"
@@ -914,14 +914,14 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                       value={saleTotalInput}
                       onChange={(e) => setSaleTotalInput(e.target.value)}
                       placeholder={isBn ? 'যেমন: ৪৫০৫০' : 'e.g. 45000'}
-                      className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl pl-8 pr-3 py-2 text-sm font-bold text-gray-900 outline-none transition-all"
+                      className="w-full glass-input rounded-xl pl-8 pr-3 py-2 text-sm font-bold text-slate-900 dark:text-slate-100 font-mono-tabular"
                     />
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                       {isBn ? 'উৎপাদন পরিমাণ' : 'Yield Quantity'}
                     </label>
                     <input
@@ -931,32 +931,32 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                       value={saleQtyInput}
                       onChange={(e) => setSaleQtyInput(e.target.value)}
                       placeholder="যেমন: ৩৫"
-                      className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-gray-900 outline-none transition-all"
+                      className="w-full glass-input rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 font-mono-tabular"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                       {isBn ? 'একক' : 'Unit'}
                     </label>
                     <select
                       value={saleUnitInput}
                       onChange={(e) => setSaleUnitInput(e.target.value)}
-                      className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-gray-900 outline-none transition-all"
+                      className="w-full glass-input rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100"
                     >
-                      <option value={isBn ? 'মণ' : 'Mon'}>{isBn ? 'মণ (৪০ কেজি)' : 'Mon (40kg)'}</option>
-                      <option value={isBn ? 'কেজি' : 'Kg'}>{isBn ? 'কেজি (Kg)' : 'Kg'}</option>
-                      <option value={isBn ? 'বস্তা' : 'Bag'}>{isBn ? 'বস্তা (Bag)' : 'Bag'}</option>
-                      <option value={isBn ? 'টন' : 'Ton'}>{isBn ? 'টন (Ton)' : 'Ton'}</option>
+                      <option value={isBn ? 'মণ' : 'Mon'} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{isBn ? 'মণ (৪০ কেজি)' : 'Mon (40kg)'}</option>
+                      <option value={isBn ? 'কেজি' : 'Kg'} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{isBn ? 'কেজি (Kg)' : 'Kg'}</option>
+                      <option value={isBn ? 'বস্তা' : 'Bag'} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{isBn ? 'বস্তা (Bag)' : 'Bag'}</option>
+                      <option value={isBn ? 'টন' : 'Ton'} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">{isBn ? 'টন (Ton)' : 'Ton'}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                       {isBn ? 'প্রতি এককের দর (৳)' : 'Rate per unit (Tk)'}
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500">৳</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">৳</span>
                       <input
                         type="number"
                         min="1"
@@ -964,7 +964,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                         value={saleRateInput}
                         onChange={(e) => setSaleRateInput(e.target.value)}
                         placeholder="যেমন: ১২০০"
-                        className="w-full bg-[#F9FAFB] border border-gray-300 focus:border-[#1E5128] focus:bg-white rounded-xl pl-7 pr-3 py-2 text-xs sm:text-sm font-bold text-gray-900 outline-none transition-all"
+                        className="w-full glass-input rounded-xl pl-7 pr-3 py-2 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 font-mono-tabular"
                       />
                     </div>
                   </div>
@@ -972,11 +972,11 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
               )}
 
               {saleMode === 'calculate' && (
-                <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between text-xs">
-                  <span className="font-semibold text-blue-900">
+                <div className="p-2.5 bg-sky-500/12 backdrop-blur-md border border-sky-300/60 dark:border-sky-400/35 rounded-xl flex items-center justify-between text-xs">
+                  <span className="font-semibold text-sky-950 dark:text-sky-200">
                     {isBn ? 'হিসাবকৃত মোট বিক্রি:' : 'Calculated Total:'}
                   </span>
-                  <span className="font-bold text-blue-700">
+                  <span className="font-bold text-sky-800 dark:text-sky-300 font-mono-tabular">
                     ৳ {formatMoney((parseFloat(saleQtyInput) || 0) * (parseFloat(saleRateInput) || 0))}
                   </span>
                 </div>
@@ -984,7 +984,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-[#1E5128] hover:bg-[#163e1e] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-2xs"
+                className="w-full py-3 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-md"
               >
                 <Check className="w-4 h-4" />
                 <span>{saleSavedNotice ? (isBn ? 'সংরক্ষণ সম্পন্ন!' : 'Saved!') : (isBn ? 'বিক্রির তথ্য সংরক্ষণ করুন' : 'Save Sales Amount')}</span>
@@ -993,33 +993,33 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
           </div>
 
           {/* Clean Net Profit / Loss Card */}
-          <div className={`p-5 rounded-2xl border transition-all ${
+          <div className={`glass-panel p-5 rounded-3xl border transition-all ${
             isProfit
-              ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+              ? 'bg-emerald-500/12 border-emerald-300/70 dark:border-emerald-400/35 text-emerald-950 dark:text-emerald-100'
               : isLoss
-              ? 'bg-rose-50/70 border-rose-200 text-rose-950'
-              : 'bg-gray-50 border-gray-200 text-gray-800'
+              ? 'bg-rose-500/12 border-rose-300/70 dark:border-rose-400/35 text-rose-950 dark:text-rose-100'
+              : 'text-slate-800 dark:text-slate-100'
           }`}>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/70 border border-gray-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/75 dark:bg-white/12 border border-white dark:border-white/20 dark:text-white">
                 {cropSale.cropName || (isBn ? 'ফসল চাষ' : 'Farm Batch')}
               </span>
-              <span className="text-xs font-semibold text-gray-500">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-300 font-mono-tabular">
                 {new Date().toLocaleDateString()}
               </span>
             </div>
 
             <div className="flex items-baseline justify-between pt-1">
               <div>
-                <span className="text-xs font-semibold text-gray-600 block">
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 block">
                   {isProfit
                     ? (isBn ? 'নিট লাভ (Net Profit):' : 'Net Profit:')
                     : isLoss
                     ? (isBn ? 'নিট ক্ষতি (Net Loss):' : 'Net Loss:')
                     : (isBn ? 'সমান সমান (ব্রেক-ইভেন):' : 'Break-Even Balance:')}
                 </span>
-                <span className={`text-2xl sm:text-3xl font-black tracking-tight ${
-                  isProfit ? 'text-emerald-700' : isLoss ? 'text-rose-700' : 'text-gray-800'
+                <span className={`text-2xl sm:text-3xl font-black tracking-tight font-mono-tabular ${
+                  isProfit ? 'text-emerald-700 dark:text-emerald-300' : isLoss ? 'text-rose-700 dark:text-rose-300' : 'text-slate-800 dark:text-white'
                 }`}>
                   {isProfit && '+'}
                   {isLoss && '-'}
@@ -1029,11 +1029,11 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
 
               {totalCost > 0 && (
                 <div className="text-right">
-                  <span className="text-[10px] text-gray-500 font-medium block">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-300 font-medium block">
                     {isBn ? 'শতকরা মার্জিন' : 'Margin'}
                   </span>
-                  <span className={`text-base font-bold ${
-                    isProfit ? 'text-emerald-700' : isLoss ? 'text-rose-700' : 'text-gray-700'
+                  <span className={`text-base font-bold font-mono-tabular ${
+                    isProfit ? 'text-emerald-700 dark:text-emerald-300' : isLoss ? 'text-rose-700 dark:text-rose-300' : 'text-slate-700 dark:text-slate-200'
                   }`}>
                     {isProfit ? '+' : isLoss ? '-' : ''}{profitMarginPercent}%
                   </span>
@@ -1042,31 +1042,31 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
             </div>
 
             {/* Quick Metrics */}
-            <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-gray-200/80 text-xs">
-              <div className="bg-white/80 p-2 rounded-xl border border-gray-200/60">
-                <span className="text-[10px] text-gray-500 block">{isBn ? 'মোট বিক্রি' : 'Total Sales'}</span>
-                <span className="font-bold text-blue-700">৳ {formatMoney(totalRevenue)}</span>
+            <div className="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-slate-200/60 dark:border-white/10 text-xs">
+              <div className="glass-panel-subtle p-2.5 rounded-xl">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isBn ? 'মোট বিক্রি' : 'Total Sales'}</span>
+                <span className="font-bold text-sky-700 dark:text-sky-300 font-mono-tabular">৳ {formatMoney(totalRevenue)}</span>
               </div>
-              <div className="bg-white/80 p-2 rounded-xl border border-gray-200/60">
-                <span className="text-[10px] text-gray-500 block">{isBn ? 'মোট খরচ' : 'Total Cost'}</span>
-                <span className="font-bold text-rose-600">৳ {formatMoney(totalCost)}</span>
+              <div className="glass-panel-subtle p-2.5 rounded-xl">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isBn ? 'মোট খরচ' : 'Total Cost'}</span>
+                <span className="font-bold text-rose-600 dark:text-rose-300 font-mono-tabular">৳ {formatMoney(totalCost)}</span>
               </div>
             </div>
           </div>
 
           {/* Statement & Action Sheet */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <span className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center space-x-1.5">
-                <ReceiptText className="w-4 h-4 text-[#1E5128]" />
+          <div className="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200/50 dark:border-white/10">
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center space-x-1.5">
+                <ReceiptText className="w-4 h-4 text-[#1E5128] dark:text-emerald-400" />
                 <span>{isBn ? 'হিসাব বিবরণী' : 'Summary Statement'}</span>
               </span>
               <button
                 type="button"
                 onClick={handleCopySummary}
-                className="px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-100 text-gray-700 text-xs font-semibold transition-all flex items-center space-x-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-xl border border-white/80 dark:border-white/15 bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all flex items-center space-x-1 cursor-pointer shadow-2xs"
               >
-                {hasCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {hasCopied ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{hasCopied ? (isBn ? 'কপি হয়েছে' : 'Copied') : (isBn ? 'রসিদ কপি' : 'Copy')}</span>
               </button>
             </div>
@@ -1074,7 +1074,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
             {/* Category breakdown if expenses exist */}
             {totalCost > 0 && (
               <div className="space-y-1.5 py-1">
-                <span className="text-[11px] font-bold text-gray-500 block">
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
                   {isBn ? 'খাতভিত্তিক খরচের অনুপাত:' : 'Category breakdown:'}
                 </span>
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -1083,9 +1083,9 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                     if (amt <= 0) return null;
                     const pct = Math.round((amt / totalCost) * 100);
                     return (
-                      <div key={cat.id} className="p-2 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-between">
-                        <span className="text-gray-600 font-medium truncate">{isBn ? cat.nameBn : cat.nameEn} ({pct}%)</span>
-                        <span className="font-bold text-gray-900 ml-1">৳{formatMoney(amt)}</span>
+                      <div key={cat.id} className="p-2.5 rounded-xl glass-panel-subtle flex items-center justify-between">
+                        <span className="text-slate-600 dark:text-slate-300 font-medium truncate">{isBn ? cat.nameBn : cat.nameEn} ({pct}%)</span>
+                        <span className="font-bold text-slate-900 dark:text-white ml-1 font-mono-tabular">৳{formatMoney(amt)}</span>
                       </div>
                     );
                   })}
@@ -1101,7 +1101,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
                   const prompt = `আমার ${cropSale.cropName || 'ফসল'} চাষে মোট উপকরণ খরচ হয়েছে ৳${totalCost} এবং বিক্রি করেছি ৳${totalRevenue} টাকায়। নিট ফলাফল: ${isProfit ? `লাভ ৳${netResult}` : `ক্ষতি ৳${Math.abs(netResult)}`}। সামনের মৌসুমে সার ও কীটনাশকের অপ্রয়োজনীয় খরচ কমিয়ে লাভ আরও বাড়ানোর উপায় কী?`;
                   onOpenChatWithTopic?.(prompt);
                 }}
-                className="w-full mt-2 py-2.5 bg-[#1E5128] hover:bg-[#163e1e] active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-2xs"
+                className="w-full mt-2 py-3 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-md"
               >
                 <span>
                   {isBn 

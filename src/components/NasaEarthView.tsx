@@ -21,9 +21,12 @@ import {
 import { Language } from '../types';
 import { RiskPredictorCard } from './RiskPredictorCard';
 import { PlantingWindowAdvisory } from './PlantingWindowAdvisory';
+import { BangladeshDistrictMap } from './BangladeshDistrictMap';
 import { getDistrictLandData, getLiveDateDisplay } from '../data/weatherData';
 import { useLiveWeather, useLiveGpsLocation } from '../utils/weatherClient';
+import { resolveWeatherVisualTheme } from '../utils/weatherTheme';
 import { BANGLADESH_DISTRICTS, getDistrictNameBn } from '../data/bangladeshAgriData';
+import { DISTRICT_COORDINATES } from '../services/modisService';
 import {
   BARC_CROPS,
   BarcCropId,
@@ -83,6 +86,7 @@ interface NasaEarthViewProps {
   language: Language;
   onBack: () => void;
   selectedDistrict?: string;
+  onDistrictChange?: (district: string) => void;
   onOpenChatWithTopic?: (topic: string) => void;
   onNavigateToCropGuide?: (cropId: string) => void;
   initialTab?: 'risk' | 'planting' | 'land' | 'weather' | 'soil';
@@ -92,6 +96,7 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
   language,
   onBack,
   selectedDistrict = 'Dhaka',
+  onDistrictChange,
   onOpenChatWithTopic,
   onNavigateToCropGuide,
   initialTab = 'risk',
@@ -113,6 +118,7 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
   const handleManualDistrictSelect = (nextDistrict: string) => {
     setManualDistrictMode();
     setCurrentDistrict(nextDistrict);
+    onDistrictChange?.(nextDistrict);
   };
 
   // BARC Fertilizer Recommendation Guide (FRG) interactive crop & unit state
@@ -437,6 +443,18 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
       ? 'আঞ্চলিক মানদণ্ড'
       : 'REGIONAL BASELINE';
 
+  const activeCoord = DISTRICT_COORDINATES[currentDistrict.toLowerCase().trim()] || {
+    lat: 23.8103,
+    lon: 90.4125,
+  };
+  const weatherTheme = resolveWeatherVisualTheme({
+    conditionEn: weather.conditionEn,
+    iconSrc: weather.iconSrc,
+    rainChance: weather.rainChance,
+    cloudCover: liveWeather?.current?.cloudCover,
+    temp: weather.temp,
+  });
+
   if (showPlantingAdvisory) {
     return (
       <PlantingWindowAdvisory
@@ -449,77 +467,125 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
   }
 
   return (
-    <div className="space-y-4 w-full overflow-x-hidden">
-      {/* Top Header Card - With Real Satellite Earth Picture Background */}
-      <div className="rounded-2xl sm:rounded-3xl text-white p-3.5 sm:p-5 shadow-lg relative overflow-hidden border border-blue-900/50">
-        {/* Real Satellite Earth Picture Background */}
+    <div className="space-y-5 w-full overflow-x-hidden">
+      {/* Redesigned Orbital Glass Earth-Observation Console Header */}
+      <div className="rounded-3xl glass-dark-orbital text-white p-4 sm:p-6 relative overflow-hidden">
+        {/* Real Satellite Earth Backdrop + Orbital Reticle */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <img
             src="/images/satellite_earth.jpg"
             alt="NASA Satellite Earth Imagery"
-            className="w-full h-full object-cover object-center scale-100"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-center opacity-55 scale-105"
           />
-          {/* Multi-layer gradient so the Earth picture is clearly visible and rich, with 100% crisp text */}
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-slate-900/80 to-blue-950/75" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-cyan-500/15" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#050C1B]/95 via-[#071529]/85 to-[#0B233E]/72" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#050C1B]/90 via-transparent to-cyan-500/10" />
+
+          {/* Orbital Sweep SVG Ring on right */}
+          <svg
+            viewBox="0 0 220 220"
+            className="hidden sm:block absolute -right-10 -top-10 w-60 h-60 opacity-35 animate-orbital-sweep"
+            aria-hidden="true"
+          >
+            <circle cx="110" cy="110" r="96" fill="none" stroke="#38BDF8" strokeWidth="1" strokeDasharray="6 8" />
+            <circle cx="110" cy="110" r="68" fill="none" stroke="#22D3EE" strokeWidth="0.8" strokeDasharray="3 6" />
+            <circle cx="110" cy="14" r="4" fill="#38BDF8" />
+          </svg>
         </div>
 
-        <div className="relative z-10">
-          {/* Row 1: Back + Satellite Icon + Title & Badge (no collision on mobile) */}
-          <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5">
-            <button
-              id="nasa-back-btn"
-              type="button"
-              onClick={onBack}
-              className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/35 text-white transition-colors flex-shrink-0 cursor-pointer backdrop-blur-xs border border-white/20"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-cyan-500/25 to-blue-600/35 backdrop-blur-sm shadow-md flex items-center justify-center flex-shrink-0 border border-cyan-400/50 ring-2 ring-blue-500/20">
-              <Satellite className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-300" />
+        <div className="relative z-10 space-y-4">
+          {/* Top Console Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <button
+                id="nasa-back-btn"
+                type="button"
+                onClick={onBack}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors flex-shrink-0 cursor-pointer backdrop-blur-md border border-white/15"
+                aria-label="Back"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-blue-600/35 backdrop-blur-md shadow-lg flex items-center justify-center flex-shrink-0 border border-cyan-300/40">
+                <Satellite className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-300" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-mono-tabular uppercase tracking-widest text-cyan-300 font-semibold truncate">
+                  NASA POWER · MODIS MOD13Q1 · GPM IMERG
+                </p>
+                <h1 className="text-lg sm:text-2xl font-black text-white leading-tight truncate mt-0.5">
+                  {isBn ? 'স্যাটেলাইট ক্লাইমেট ও আর্থ অবজারভেশন' : 'Satellite Earth Observation Console'}
+                </h1>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="text-base sm:text-xl font-black text-white leading-tight truncate">
-                {isBn ? 'স্যাটেলাইট ক্লাইমেট তথ্য' : 'Satellite Climate Data'}
-              </h1>
-              <div className="flex items-center flex-wrap gap-1.5 mt-1">
-                <span className="text-[10px] bg-blue-500/30 border border-blue-400/40 text-cyan-200 px-2 py-0.5 rounded-full font-bold uppercase flex-shrink-0 backdrop-blur-xs">
-                  POWER • MODIS • IMERG
-                </span>
+
+            {/* Coordinates + Quick District Selector */}
+            <div className="flex items-center gap-2 flex-shrink-0 w-full sm:w-auto justify-between sm:justify-end">
+              <span className="text-[11px] font-mono-tabular text-cyan-200/90 bg-slate-900/70 px-2.5 py-1.5 rounded-xl border border-cyan-400/25">
+                {activeCoord.lat.toFixed(2)}°N · {activeCoord.lon.toFixed(2)}°E
+              </span>
+              <div className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/20 backdrop-blur-md max-w-[190px]">
+                <MapPin className="w-3.5 h-3.5 text-cyan-300 flex-shrink-0" />
+                <select
+                  id="nasa-header-district-select"
+                  value={currentDistrict}
+                  onChange={(e) => handleManualDistrictSelect(e.target.value)}
+                  className="bg-transparent text-white font-bold text-xs sm:text-sm border-none outline-none cursor-pointer focus:ring-0 pr-1 py-0 truncate"
+                >
+                  {BANGLADESH_DISTRICTS.map((d) => (
+                    <option key={d} value={d} className="bg-slate-900 text-white">
+                      {isBn ? getDistrictNameBn(d) : d}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           </div>
 
-          {/* Row 2: Subtitle + Compact District Selector */}
-          <div className="flex items-center justify-between gap-2 mb-3.5 bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5 backdrop-blur-xs">
-            <p className="text-[11px] sm:text-xs text-slate-100 truncate min-w-0 flex-1">
-              {isBn ? `${getDistrictNameBn(currentDistrict)} জেলার স্যাটেলাইট ও মৃত্তিকা তথ্য` : `Satellite & soil telemetry for ${currentDistrict}`}
-            </p>
-            <div className="flex items-center space-x-1 bg-black/30 px-2 py-1 rounded-lg border border-white/20 flex-shrink-0 max-w-[140px] sm:max-w-[180px]">
-              <MapPin className="w-3 h-3 text-emerald-400 flex-shrink-0" />
-              <select
-                id="nasa-header-district-select"
-                value={currentDistrict}
-                onChange={(e) => handleManualDistrictSelect(e.target.value)}
-                className="bg-transparent text-white font-bold text-xs border-none outline-none cursor-pointer focus:ring-0 pr-0.5 py-0 w-full truncate"
-              >
-                {BANGLADESH_DISTRICTS.map((d) => (
-                  <option key={d} value={d} className="bg-slate-900 text-white">
-                    {isBn ? getDistrictNameBn(d) : d}
-                  </option>
-                ))}
-              </select>
+          {/* Orbital Telemetry Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-950/55 border border-cyan-400/20 rounded-2xl p-3 backdrop-blur-md">
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-cyan-200/75 font-semibold block">
+                {isBn ? 'NDVI (সবুজতা)' : 'MODIS NDVI'}
+              </span>
+              <span className="text-base sm:text-lg font-black font-mono-tabular text-emerald-300 mt-0.5 block">
+                {isBn ? toBnDigits(displayNdvi) : displayNdvi}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-cyan-200/75 font-semibold block">
+                {isBn ? 'ভূপৃষ্ঠ তাপমাত্রা' : 'Surface Temp'}
+              </span>
+              <span className="text-base sm:text-lg font-black font-mono-tabular text-amber-300 mt-0.5 block">
+                {isBn ? `${toBnDigits(displayLst)}°C` : `${displayLst}°C`}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-cyan-200/75 font-semibold block">
+                {isBn ? 'মাটির আর্দ্রতা' : 'Soil Wetness'}
+              </span>
+              <span className="text-base sm:text-lg font-black font-mono-tabular text-sky-300 mt-0.5 block">
+                {isBn ? `${toBnDigits(displaySoilMoisture)}%` : `${displaySoilMoisture}%`}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-cyan-200/75 font-semibold block">
+                {isBn ? '৭ দিনের বৃষ্টিপাত' : 'IMERG 7d Rain'}
+              </span>
+              <span className="text-base sm:text-lg font-black font-mono-tabular text-cyan-200 mt-0.5 block">
+                {isBn ? `${toBnDigits(displayRain7d)} মিমি` : `${displayRain7d} mm`}
+              </span>
             </div>
           </div>
 
-          {/* Segmented Filter Control: 2 on Top, 2 on Bottom (2x2 Grid) so full text is clearly legible */}
-          <div className="bg-black/40 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 backdrop-blur-md border border-white/20 shadow-inner">
+          {/* Segmented Navigation Bar: 4-col on desktop, 2x2 on mobile */}
+          <div className="bg-slate-950/55 p-1.5 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1.5 backdrop-blur-md border border-white/15">
             <button
               type="button"
               onClick={() => setActiveTab('risk')}
-              className={`py-2.5 px-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-center flex items-center justify-center cursor-pointer ${
+              className={`py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center flex items-center justify-center whitespace-nowrap cursor-pointer ${
                 activeTab === 'risk'
-                  ? 'bg-white text-slate-950 shadow-md font-extrabold'
+                  ? 'bg-cyan-400 text-slate-950 shadow-md font-extrabold'
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -528,9 +594,9 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('land')}
-              className={`py-2.5 px-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-center flex items-center justify-center cursor-pointer ${
+              className={`py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center flex items-center justify-center whitespace-nowrap cursor-pointer ${
                 activeTab === 'land'
-                  ? 'bg-white text-slate-950 shadow-md font-extrabold'
+                  ? 'bg-cyan-400 text-slate-950 shadow-md font-extrabold'
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -539,9 +605,9 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('weather')}
-              className={`py-2.5 px-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-center flex items-center justify-center cursor-pointer ${
+              className={`py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center flex items-center justify-center whitespace-nowrap cursor-pointer ${
                 activeTab === 'weather'
-                  ? 'bg-white text-slate-950 shadow-md font-extrabold'
+                  ? 'bg-cyan-400 text-slate-950 shadow-md font-extrabold'
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -550,9 +616,9 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('soil')}
-              className={`py-2.5 px-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-center flex items-center justify-center cursor-pointer ${
+              className={`py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all text-center flex items-center justify-center whitespace-nowrap cursor-pointer ${
                 activeTab === 'soil'
-                  ? 'bg-white text-slate-950 shadow-md font-extrabold'
+                  ? 'bg-cyan-400 text-slate-950 shadow-md font-extrabold'
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -562,8 +628,21 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
         </div>
       </div>
 
-      {/* Main Content Area */}
-      <div className="mt-4 space-y-4">
+      {/* Desktop Two-Column Split: Interactive 64-District Geo-Map + Live Satellite Telemetry */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-5 lg:sticky lg:top-[76px]">
+          <BangladeshDistrictMap
+            language={language}
+            selectedDistrict={currentDistrict}
+            onSelectDistrict={handleManualDistrictSelect}
+            variant="dark"
+            liveTemp={weather.temp}
+            liveCondition={isBn ? weather.conditionBn : weather.conditionEn}
+          />
+        </div>
+
+        {/* Right Column: Main Satellite Content Area */}
+        <div className="lg:col-span-7 space-y-4">
         {/* Tab 0: Agriculture Risk & Crop Suitability Predictor */}
         {activeTab === 'risk' && (
           <div className="space-y-3">
@@ -580,17 +659,18 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
         {activeTab === 'land' && (
           <div className="space-y-4">
             {/* Satellite Map Preview Card */}
-            <div className="relative rounded-2xl overflow-hidden bg-gray-900 h-48 border border-gray-200 shadow-sm">
+            <div className="relative rounded-3xl overflow-hidden bg-slate-900 h-48 border border-white/60 dark:border-white/15 shadow-sm">
               <img
                 src="/images/aerial_field.jpg"
                 alt="Satellite Field NDVI"
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = '/logo.png';
                 }}
               />
               {/* Location Pill with Interactive Selector */}
-              <div className="absolute top-2 right-2 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-xl text-white text-xs font-medium flex items-center space-x-1.5 border border-white/20 shadow-lg max-w-[165px] sm:max-w-none">
+              <div className="absolute top-2.5 right-2.5 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl text-white text-xs font-medium flex items-center space-x-1.5 border border-white/20 shadow-lg max-w-[175px] sm:max-w-none">
                 <MapPin className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                 <select
                   id="nasa-land-district-selector"
@@ -606,16 +686,12 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                 </select>
               </div>
 
-              {/* Dynamic NDVI banner badge for selected district */}
-              <div className="absolute bottom-2 left-2 bg-black/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-xs font-bold border border-emerald-400/50 flex items-center space-x-1.5 shadow-md">
-                {isModisLoading ? (
-                  <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin flex-shrink-0" />
-                ) : (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-                )}
-                <span>
-                  NDVI: {isBn ? toBnDigits(displayNdvi) : displayNdvi} ({displayNdviStatus})
-                  {liveNdvi !== null && modisData?.modis?.ndviDate ? ` • MOD13Q1` : ''}
+              {/* Dynamic NDVI banner */}
+              <div className="absolute bottom-2.5 left-2.5 bg-slate-950/80 backdrop-blur-md text-white px-3.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-400/40 flex items-center space-x-2 shadow-md">
+                {isModisLoading && <Loader2 className="w-3.5 h-3.5 text-emerald-400 animate-spin flex-shrink-0" />}
+                <span className="font-mono-tabular">
+                  NDVI {isBn ? toBnDigits(displayNdvi) : displayNdvi} · {displayNdviStatus}
+                  {liveNdvi !== null && modisData?.modis?.ndviDate ? ' · MOD13Q1' : ''}
                 </span>
               </div>
             </div>
@@ -623,8 +699,8 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
             {/* 4 Metric Cards - Live MODIS Terra NDVI/LST + District Telemetry */}
             <div className="grid grid-cols-2 gap-3">
               {/* NDVI (MOD13Q1 250m) */}
-              <div className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm flex items-center space-x-3 transition-all hover:shadow-md">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+              <div className="glass-panel p-3.5 rounded-2xl flex items-center space-x-3 transition-all hover:shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-300/50 dark:border-emerald-400/30 flex items-center justify-center flex-shrink-0">
                   {isModisLoading && liveNdvi === null ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
@@ -632,17 +708,17 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold text-gray-500 uppercase block truncate">
+                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase block truncate">
                     NDVI
                   </span>
-                  <span className="text-base font-black text-gray-900">
+                  <span className="text-base font-black text-slate-900 dark:text-white font-mono-tabular">
                     {isBn ? toBnDigits(displayNdvi) : displayNdvi}
                   </span>
-                  <span className="text-[10px] font-bold text-emerald-600 block truncate">
+                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block truncate">
                     {displayNdviStatus}
                   </span>
                   {liveNdvi !== null && modisData?.modis?.ndviDate && (
-                    <span className="text-[9px] text-gray-500 block truncate">
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block truncate font-mono-tabular">
                       {isBn
                         ? `তারিখ: ${toBnDigits(modisData.modis.ndviDate)}`
                         : `Obs: ${modisData.modis.ndviDate}`}
@@ -652,8 +728,8 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
               </div>
 
               {/* Soil Moisture (NASA POWER GWETTOP) */}
-              <div className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm flex items-center space-x-3 transition-all hover:shadow-md">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+              <div className="glass-panel p-3.5 rounded-2xl flex items-center space-x-3 transition-all hover:shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/15 dark:bg-blue-500/20 text-blue-600 dark:text-sky-300 border border-blue-300/50 dark:border-sky-400/30 flex items-center justify-center flex-shrink-0">
                   {isTempLoading && liveSoilWetness === null ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
@@ -661,17 +737,17 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold text-gray-500 uppercase block truncate">
+                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase block truncate">
                     {isBn ? 'মাটির আর্দ্রতা' : 'Soil Moisture'}
                   </span>
-                  <span className="text-base font-black text-gray-900">
+                  <span className="text-base font-black text-slate-900 dark:text-white font-mono-tabular">
                     {isBn ? `${toBnDigits(displaySoilMoisture)}%` : `${displaySoilMoisture}%`}
                   </span>
-                  <span className={`text-[10px] font-bold block truncate ${displaySoilMoisture < 30 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                  <span className={`text-[10px] font-bold block truncate ${displaySoilMoisture < 30 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     {displaySoilMoistureStatus}
                   </span>
                   {liveSoilWetness !== null && liveSoilDate && (
-                    <span className="text-[9px] text-gray-500 block truncate">
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block truncate font-mono-tabular">
                       {isBn
                         ? `NASA POWER • ${toBnDigits(liveSoilDate)}`
                         : `NASA POWER • ${liveSoilDate}`}
@@ -681,8 +757,8 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
               </div>
 
               {/* Land Surface Temperature (MOD11A2 1km / NASA POWER TS) */}
-              <div className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm flex items-center space-x-3 transition-all hover:shadow-md">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center flex-shrink-0">
+              <div className="glass-panel p-3.5 rounded-2xl flex items-center space-x-3 transition-all hover:shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-orange-500/15 dark:bg-orange-500/20 text-orange-600 dark:text-orange-300 border border-orange-300/50 dark:border-orange-400/30 flex items-center justify-center flex-shrink-0">
                   {isTempLoading && liveLst === null ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
@@ -690,7 +766,7 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold text-gray-500 uppercase block truncate">
+                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase block truncate">
                     {liveLst !== null
                       ? isBn
                         ? 'ভূপৃষ্ঠের তাপমাত্রা'
@@ -699,14 +775,14 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                       ? 'তাপমাত্রা'
                       : 'Temperature'}
                   </span>
-                  <span className="text-base font-black text-gray-900">
+                  <span className="text-base font-black text-slate-900 dark:text-white font-mono-tabular">
                     {isBn ? `${toBnDigits(displayLst)} °সে` : `${displayLst} °C`}
                   </span>
-                  <span className="text-[10px] font-bold text-emerald-600 block truncate">
+                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block truncate">
                     {displayLstStatus}
                   </span>
                   {liveLst !== null && liveLstDate && (
-                    <span className="text-[9px] text-gray-500 block truncate">
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block truncate font-mono-tabular">
                       {liveLstSource === 'nasa_power_ts'
                         ? isBn
                           ? `NASA POWER • ${toBnDigits(liveLstDate)}`
@@ -720,8 +796,8 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
               </div>
 
               {/* Rainfall (NASA GPM IMERG V07 7-day) */}
-              <div className="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm flex items-center space-x-3 transition-all hover:shadow-md">
-                <div className="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center flex-shrink-0">
+              <div className="glass-panel p-3.5 rounded-2xl flex items-center space-x-3 transition-all hover:shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-cyan-500/15 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border border-cyan-300/50 dark:border-cyan-400/30 flex items-center justify-center flex-shrink-0">
                   {isImergLoading && liveRain7d === null ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
@@ -729,13 +805,13 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold text-gray-500 uppercase block truncate">
+                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase block truncate">
                     {isBn ? 'বৃষ্টিপাত' : 'Rain Fall'}{liveRain7d !== null ? ' • IMERG' : ''}
                   </span>
-                  <span className="text-base font-black text-gray-900">
+                  <span className="text-base font-black text-slate-900 dark:text-white font-mono-tabular">
                     {isBn ? `${toBnDigits(displayRain7d)} মিমি` : `${displayRain7d} mm`}
                   </span>
-                  <span className="text-[10px] text-gray-500 block truncate">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate font-mono-tabular">
                     {liveRain7d !== null && imergData?.imerg?.latestDate
                       ? isBn
                         ? `গত ৭ দিন (${toBnDigits(imergData.imerg.latestDate)})`
@@ -747,15 +823,15 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
             </div>
 
             {/* Regional AEZ & Live MODIS + GPM IMERG + NASA POWER Satellite Banner */}
-            <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+            <div className="glass-panel bg-emerald-500/10 dark:bg-emerald-500/12 border border-emerald-300/60 dark:border-emerald-400/30 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center space-x-2 min-w-0">
-                <Layers className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+                <Layers className="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
                 <div className="min-w-0">
-                  <span className="font-semibold text-emerald-900 block truncate">
+                  <span className="font-semibold text-emerald-900 dark:text-emerald-200 block truncate">
                     {isBn ? landData.aezNameBn : landData.aezNameEn}
                   </span>
                   {(isLiveModis || isLivePower || isLiveImerg) && (
-                    <span className="text-[10px] text-emerald-700 block truncate">
+                    <span className="text-[10px] text-emerald-700 dark:text-emerald-300/90 block truncate">
                       {[
                         isLiveModis && liveNdvi !== null ? 'MODIS (MOD13Q1)' : null,
                         liveLstSource === 'modis_mod11a2'
@@ -772,51 +848,73 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                   )}
                 </div>
               </div>
-              <span className="text-[10px] font-bold bg-white text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full shadow-2xs flex-shrink-0">
+              <span className="text-[10px] font-bold bg-white/85 dark:bg-white/10 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-400/35 px-2.5 py-0.5 rounded-full shadow-2xs flex-shrink-0">
                 {isLiveModis || isLivePower || isLiveImerg ? 'LIVE NASA SATELLITE' : 'NASA MODIS & BARC'}
               </span>
             </div>
           </div>
         )}
 
-        {/* Tab 2: Weather & Forecast */}
+        {/* Tab 2: Weather & Forecast (Dynamic Live-Weather Atmosphere) */}
         {activeTab === 'weather' && (
           <div className="space-y-4">
-            {/* Weather Card with Picture-Type Glassy Atmosphere */}
-            <div className="rounded-3xl p-5 text-white shadow-xl relative overflow-hidden border border-white/35 backdrop-blur-md">
-              {/* Scenic Background Picture */}
+            {/* Weather Card with Dynamic Live Weather & Crop-Field Atmosphere */}
+            <div className={`rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden transition-all duration-500 ${weatherTheme.cardBgClass}`}>
               <img
-                src="/images/weather_bg.jpg"
-                alt="Atmospheric Weather Sky"
-                className="absolute inset-0 w-full h-full object-cover scale-105 filter saturate-[1.15] brightness-90 transition-transform duration-700 hover:scale-110"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/images/aerial_field.jpg';
-                }}
+                src={weatherTheme.sceneImage}
+                alt={isBn ? weatherTheme.sceneAltBn : weatherTheme.sceneAltEn}
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover object-center opacity-55 pointer-events-none"
+              />
+              <div
+                className={`absolute inset-0 pointer-events-none ${weatherTheme.scrimClass}`}
+                aria-hidden="true"
+              />
+              {/* Dynamic Atmospheric Orbs & Weather Phenomena */}
+              <div
+                className={`absolute -top-14 -right-12 w-52 h-52 rounded-full blur-3xl pointer-events-none ${
+                  weatherTheme.accentGlowClass
+                } ${weatherTheme.mode === 'sunny' ? 'animate-sun-glow' : ''}`}
+              />
+              <div
+                className={`absolute -bottom-14 -left-10 w-48 h-48 rounded-full blur-3xl pointer-events-none ${weatherTheme.secondaryGlowClass}`}
               />
 
-              {/* Glassmorphism Frosted Vignette & Tint Overlays */}
-              <div className="absolute inset-0 bg-gradient-to-b from-[#1E5128]/70 via-black/45 to-[#0F2914]/85 backdrop-blur-[5px]" />
-              <div className="absolute -top-10 -right-10 w-48 h-48 bg-yellow-400/20 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-10 -left-10 w-44 h-44 bg-emerald-400/15 rounded-full blur-2xl pointer-events-none" />
+              {(weatherTheme.mode === 'rainy' || weatherTheme.mode === 'storm') && (
+                <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-45" aria-hidden="true">
+                  {[12, 28, 46, 64, 82].map((leftPct, idx) => (
+                    <span
+                      key={leftPct}
+                      style={{ left: `${leftPct}%`, animationDelay: `${idx * 0.25}s` }}
+                      className="animate-rain-drop absolute top-0 w-[1.5px] h-8 bg-gradient-to-b from-transparent via-sky-200 to-white/80 rounded-full"
+                    />
+                  ))}
+                </div>
+              )}
 
               {/* Content on top of Glass */}
               <div className="relative z-10">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-xs text-white font-semibold shadow-xs max-w-full">
-                      <MapPin className="w-3.5 h-3.5 text-[#D8E9A8] flex-shrink-0" />
-                      <select
-                        id="nasa-weather-district-select"
-                        value={currentDistrict}
-                        onChange={(e) => handleManualDistrictSelect(e.target.value)}
-                        className="bg-transparent text-white font-bold text-xs border-none outline-none cursor-pointer focus:ring-0 pr-1 py-0 truncate"
-                      >
-                        {BANGLADESH_DISTRICTS.map((d) => (
-                          <option key={d} value={d} className="bg-slate-900 text-white">
-                            {isBn ? getDistrictNameBn(d) : `${d}, Bangladesh`}
-                          </option>
-                        ))}
-                      </select>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-xs text-white font-semibold shadow-xs max-w-full">
+                        <MapPin className="w-3.5 h-3.5 text-[#D8E9A8] flex-shrink-0" />
+                        <select
+                          id="nasa-weather-district-select"
+                          value={currentDistrict}
+                          onChange={(e) => handleManualDistrictSelect(e.target.value)}
+                          className="bg-transparent text-white font-bold text-xs border-none outline-none cursor-pointer focus:ring-0 pr-1 py-0 truncate"
+                        >
+                          {BANGLADESH_DISTRICTS.map((d) => (
+                            <option key={d} value={d} className="bg-slate-900 text-white">
+                              {isBn ? getDistrictNameBn(d) : `${d}, Bangladesh`}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-xl border ${weatherTheme.badgeClass}`}>
+                        {isBn ? weatherTheme.atmosphereLabelBn : weatherTheme.atmosphereLabelEn}
+                      </span>
                     </div>
                     {isGpsWeather && gpsLocation && (
                       <p className="text-[11px] text-emerald-200 font-semibold mt-1.5 flex items-center gap-1 truncate">
@@ -824,27 +922,26 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                         <span className="truncate">{isBn ? gpsLocation.placeNameBn : gpsLocation.placeNameEn}</span>
                       </p>
                     )}
-                    <h3 className="text-4xl sm:text-5xl font-black mt-2 tracking-tight drop-shadow-md text-white flex items-center space-x-2">
+                    <h3 className="text-4xl sm:text-5xl font-black font-mono-tabular mt-2.5 tracking-tight drop-shadow-md text-white flex items-center space-x-2">
                       <span>
                         {isWeatherLoading && !isWeatherLive
                           ? isBn
                             ? '-- °সে'
                             : '-- °C'
                           : isBn
-                          ? `${toBnDigits(weather.temp)} °সে`
-                          : `${weather.temp} °C`}
+                          ? `${toBnDigits(weather.temp)}°C`
+                          : `${weather.temp}°C`}
                       </span>
                       {isWeatherLoading && !isWeatherLive && (
                         <Loader2 className="w-5 h-5 text-emerald-300 animate-spin" />
                       )}
                     </h3>
-                    <p className="text-xs sm:text-sm text-green-100 font-semibold mt-0.5 drop-shadow-xs flex items-center space-x-1.5">
-                      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isWeatherLive ? 'bg-emerald-400 animate-pulse' : 'bg-amber-300'}`} />
-                      <span className="truncate">{liveDate.dayOfWeek}, {isBn ? weather.conditionBn : weather.conditionEn}</span>
+                    <p className="text-xs sm:text-sm text-white/90 font-semibold mt-0.5 flex items-center space-x-1.5">
+                      <span className="truncate">{liveDate.dayOfWeek} · {isBn ? weather.conditionBn : weather.conditionEn}</span>
                     </p>
                   </div>
 
-                  <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-xl border border-white/30 p-2 shadow-lg group-hover:scale-105 transition-transform">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-xl border border-white/25 p-2 shadow-lg">
                     <img
                       src={weather.iconSrc}
                       alt={weather.conditionEn}
@@ -857,28 +954,28 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                 </div>
 
                 {/* Atmospheric Sub-stats */}
-                <div className="grid grid-cols-3 gap-2 mt-4 pt-3.5 pb-2.5 px-3 rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 text-center text-xs shadow-inner">
+                <div className={`grid grid-cols-3 gap-2 mt-4 pt-3.5 pb-2.5 px-3 rounded-2xl text-center text-xs shadow-inner ${weatherTheme.subPanelClass}`}>
                   <div>
-                    <span className="text-[10px] text-green-200 block font-medium">
+                    <span className="text-[10px] text-white/75 block font-medium">
                       {isBn ? 'বাতাসের আর্দ্রতা' : 'Humidity'}
                     </span>
-                    <span className="font-extrabold text-white text-sm sm:text-base">
+                    <span className="font-extrabold font-mono-tabular text-white text-sm sm:text-base">
                       {isBn ? `${toBnDigits(weather.humidity)}%` : `${weather.humidity}%`}
                     </span>
                   </div>
                   <div className="border-x border-white/15">
-                    <span className="text-[10px] text-green-200 block font-medium">
+                    <span className="text-[10px] text-white/75 block font-medium">
                       {isBn ? 'বাতাসের বেগ' : 'Wind Speed'}
                     </span>
-                    <span className="font-extrabold text-white text-sm sm:text-base">
+                    <span className="font-extrabold font-mono-tabular text-white text-sm sm:text-base">
                       {isBn ? `${toBnDigits(weather.windSpeed)} কিমি/ঘ` : `${weather.windSpeed} km/h`}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-green-200 block font-medium">
+                    <span className="text-[10px] text-white/75 block font-medium">
                       {isBn ? 'বৃষ্টিপাতের ঝুঁকি' : 'Rain Chance'}
                     </span>
-                    <span className="font-extrabold text-white text-sm sm:text-base">
+                    <span className={`font-extrabold font-mono-tabular text-sm sm:text-base ${weatherTheme.metricAccentClass}`}>
                       {isBn ? `${toBnDigits(weather.rainChance)}%` : `${weather.rainChance}%`}
                     </span>
                   </div>
@@ -887,10 +984,10 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                 {/* 7-Day Forecast Strip */}
                 <div className="mt-4 pt-3 border-t border-white/20">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] sm:text-[11px] font-bold text-green-200 uppercase tracking-wider block drop-shadow-xs">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-white/85 uppercase tracking-wider block">
                       {isBn ? '৭ দিনের পূর্বাভাস' : '7-Day Forecast'}
                     </span>
-                    <span className="text-[9px] text-white/85 font-semibold px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-xs border border-white/25">
+                    <span className="text-[10px] text-white/85 font-semibold font-mono-tabular">
                       {weatherBadgeLabel}
                     </span>
                   </div>
@@ -933,14 +1030,14 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
             </div>
 
             {/* Farming Guidance for Current Weather */}
-            <div className="bg-[#E7F7ED] border border-[#BDE8CB] rounded-2xl p-4 text-gray-900 shadow-sm">
-              <h4 className="text-xs font-bold text-[#1E5128] uppercase tracking-wider mb-3">
+            <div className="glass-panel bg-emerald-500/10 border border-emerald-300/60 dark:border-emerald-400/30 rounded-2xl p-4 text-slate-900 dark:text-slate-100 shadow-sm">
+              <h4 className="text-xs font-bold text-[#1E5128] dark:text-emerald-300 uppercase tracking-wider mb-3">
                 {isBn ? `${currentDistrict} অঞ্চলের জন্য চাষের গুরুত্বপূর্ণ তথ্য` : `Farming Guidance for ${currentDistrict}`}
               </h4>
 
               <div className="space-y-3">
-                <div className="flex items-center space-x-3 pb-2 border-b border-green-200/60">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 p-1 flex items-center justify-center flex-shrink-0 shadow-2xs border border-blue-200">
+                <div className="flex items-center space-x-3 pb-2 border-b border-emerald-300/40 dark:border-emerald-400/20">
+                  <div className="w-9 h-9 rounded-xl bg-blue-500/15 dark:bg-blue-500/20 p-1 flex items-center justify-center flex-shrink-0 shadow-2xs border border-blue-200/70 dark:border-blue-400/30">
                     <img
                       src="/icons/weather/rain.svg"
                       alt="Rain"
@@ -948,17 +1045,17 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                     />
                   </div>
                   <div className="flex-1">
-                    <span className="text-xs sm:text-sm font-bold block text-gray-900">
+                    <span className="text-xs sm:text-sm font-bold block text-slate-900 dark:text-white">
                       {weather.rainChance > 40
                         ? (isBn ? 'বৃষ্টিপাতের উচ্চ সম্ভাবনা' : 'High Chance of Rain')
                         : (isBn ? 'স্বল্প বৃষ্টির সম্ভাবনা' : 'Low Chance of Rain')}
                     </span>
-                    <span className="text-[11px] text-gray-600 block">
+                    <span className="text-[11px] text-slate-600 dark:text-slate-300 block">
                       {weather.rainChance > 40
                         ? (isBn ? 'জমির নিচু অংশে নিষ্কাশন নিশ্চিত করুন। সার প্রয়োগ স্থগিত রাখুন।' : 'Ensure field drainage. Postpone fertilizer broadcasting.')
                         : (isBn ? 'হালকা আর্দ্রতা রয়েছে, প্রয়োজনীয় সেচের পরিকল্পনা নিন।' : 'Soil moisture stable, plan irrigation as scheduled.')}
                       {liveRain7d !== null && (
-                        <span className="font-semibold text-emerald-800">
+                        <span className="font-semibold text-emerald-800 dark:text-emerald-300">
                           {isBn
                             ? ` (GPM IMERG ৭ দিন: ${toBnDigits(displayRain7d)} মিমি)`
                             : ` (GPM IMERG 7d: ${displayRain7d} mm)`}
@@ -968,15 +1065,15 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3 pb-2 border-b border-green-200/60">
-                  <div className="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center flex-shrink-0">
+                <div className="flex items-center space-x-3 pb-2 border-b border-emerald-300/40 dark:border-emerald-400/20">
+                  <div className="w-8 h-8 rounded-lg bg-cyan-500/15 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-300/40 dark:border-cyan-400/30 flex items-center justify-center flex-shrink-0">
                     <Droplets className="w-4 h-4" />
                   </div>
                   <div className="flex-1">
-                    <span className="text-xs sm:text-sm font-bold block text-gray-900">
+                    <span className="text-xs sm:text-sm font-bold block text-slate-900 dark:text-white">
                       {isBn ? `মাটির আর্দ্রতা: ${toBnDigits(displaySoilMoisture)}%` : `Soil Moisture: ${displaySoilMoisture}%`}
                     </span>
-                    <span className="text-[11px] text-gray-600">
+                    <span className="text-[11px] text-slate-600 dark:text-slate-300">
                       {displaySoilMoisture < 30
                         ? (isBn ? 'মাটির আর্দ্রতা কম, দ্রুত সেচ প্রদান জরুরি।' : 'Soil moisture is low, timely irrigation recommended.')
                         : (isBn ? 'মাটিতে উপযুক্ত আর্দ্রতা বিরাজমান।' : 'Optimal soil wetness, no excess water needed.')}
@@ -985,16 +1082,16 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                 </div>
 
                 <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-300/40 dark:border-emerald-400/30 flex items-center justify-center flex-shrink-0">
                     <Thermometer className="w-4 h-4" />
                   </div>
                   <div className="flex-1">
-                    <span className="text-xs sm:text-sm font-bold block text-gray-900">
+                    <span className="text-xs sm:text-sm font-bold block text-slate-900 dark:text-white">
                       {isBn
                         ? `তাপমাত্রা: ${toBnDigits(weather.temp)} °সে (${weather.conditionBn})`
                         : `Temperature: ${weather.temp} °C (${weather.conditionEn})`}
                     </span>
-                    <span className="text-[11px] text-gray-600">
+                    <span className="text-[11px] text-slate-600 dark:text-slate-300">
                       {weather.temp >= 34
                         ? isBn
                           ? 'উচ্চ তাপমাত্রা — সকাল বা বিকেলে সেচ দিন এবং দুপুরে স্প্রে এড়িয়ে চলুন।'
@@ -1024,9 +1121,9 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
           return (
             <div className="space-y-4">
               {/* BARC AEZ Soil Fertility Profile */}
-              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-sm space-y-4">
+              <div className="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
                 <div className="flex items-start space-x-3">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 border border-gray-200">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/10 flex-shrink-0 border border-white/60 dark:border-white/15">
                     <img
                       src="/images/soil_sample.jpg"
                       alt="Soil Profile"
@@ -1035,21 +1132,21 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-bold text-sm text-gray-900 leading-snug">
+                      <h4 className="font-bold text-sm text-slate-900 dark:text-white leading-snug">
                         {isBn ? `${getDistrictNameBn(currentDistrict)} মাটির স্বাস্থ্য প্রোফাইল` : `${currentDistrict} Soil Health Profile`}
                       </h4>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 flex-shrink-0 mt-0.5">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/15 text-blue-800 dark:text-sky-200 border border-blue-300/40 dark:border-sky-400/30 flex-shrink-0 mt-0.5">
                         {isBn ? `BARC ${barcSoil.aezCode}` : `BARC ${barcSoil.aezCode}`}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-600 mt-0.5 font-medium">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 font-medium">
                       {isBn ? landData.soilTextureBn : landData.soilTextureEn}
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-300/40 dark:border-emerald-400/30">
                         {isBn ? `pH ${toBnDigits(landData.soilPh)} (${landData.soilPhStatusBn})` : `pH ${landData.soilPh} (${landData.soilPhStatusEn})`}
                       </span>
-                      <span className="text-[10px] text-gray-500 font-medium">
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
                         {isBn ? landData.aezNameBn : landData.aezNameEn}
                       </span>
                     </div>
@@ -1058,47 +1155,47 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
 
                 {/* Primary NPK + Micronutrients & Organic Matter (BARC Standard) */}
                 <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-medium text-gray-500 block">Nitrogen (N)</span>
-                    <span className="font-bold text-xs text-amber-700">{isBn ? landData.nitrogenBn : landData.nitrogenEn}</span>
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Nitrogen (N)</span>
+                    <span className="font-bold text-xs text-amber-700 dark:text-amber-300">{isBn ? landData.nitrogenBn : landData.nitrogenEn}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-medium text-gray-500 block">Phosphorus (P)</span>
-                    <span className="font-bold text-xs text-emerald-700">{isBn ? landData.phosphorusBn : landData.phosphorusEn}</span>
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Phosphorus (P)</span>
+                    <span className="font-bold text-xs text-emerald-700 dark:text-emerald-300">{isBn ? landData.phosphorusBn : landData.phosphorusEn}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-medium text-gray-500 block">Potassium (K)</span>
-                    <span className="font-bold text-xs text-emerald-700">{isBn ? landData.potassiumBn : landData.potassiumEn}</span>
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Potassium (K)</span>
+                    <span className="font-bold text-xs text-emerald-700 dark:text-emerald-300">{isBn ? landData.potassiumBn : landData.potassiumEn}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-medium text-gray-500 block">{isBn ? 'জৈব পদার্থ (OM)' : 'Organic Matter'}</span>
-                    <span className="font-bold text-[11px] text-gray-800">{isBn ? barcSoil.organicMatterBn : barcSoil.organicMatterEn}</span>
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">{isBn ? 'জৈব পদার্থ (OM)' : 'Organic Matter'}</span>
+                    <span className="font-bold text-[11px] text-slate-800 dark:text-slate-100">{isBn ? barcSoil.organicMatterBn : barcSoil.organicMatterEn}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-medium text-gray-500 block">{isBn ? 'সালফার (S)' : 'Sulfur (S)'}</span>
-                    <span className="font-bold text-xs text-amber-700">{isBn ? barcSoil.sulfurBn : barcSoil.sulfurEn}</span>
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">{isBn ? 'সালফার (S)' : 'Sulfur (S)'}</span>
+                    <span className="font-bold text-xs text-amber-700 dark:text-amber-300">{isBn ? barcSoil.sulfurBn : barcSoil.sulfurEn}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-medium text-gray-500 block">{isBn ? 'দস্তা (Zn)' : 'Zinc (Zn)'}</span>
-                    <span className="font-bold text-[11px] text-amber-700">{isBn ? barcSoil.zincBn : barcSoil.zincEn}</span>
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">{isBn ? 'দস্তা (Zn)' : 'Zinc (Zn)'}</span>
+                    <span className="font-bold text-[11px] text-amber-700 dark:text-amber-300">{isBn ? barcSoil.zincBn : barcSoil.zincEn}</span>
                   </div>
                 </div>
 
                 {/* BARC AEZ Soil Management Tip */}
-                <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-950 font-medium">
+                <div className="p-2.5 rounded-xl bg-amber-500/12 border border-amber-300/60 dark:border-amber-400/35 text-[11px] text-amber-950 dark:text-amber-200 font-medium">
                   <strong className="font-bold">{isBn ? 'BARC মাটি সংশোধন পরামর্শ: ' : 'BARC Soil Amendment: '}</strong>
                   {isBn ? barcDose.soilAmendmentBn : barcDose.soilAmendmentEn}
                 </div>
               </div>
 
               {/* BARC Fertilizer Recommendation Guide (FRG) Interactive Dosage Card */}
-              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-sm space-y-3">
+              <div className="glass-panel rounded-3xl p-4 sm:p-5 border border-emerald-300/60 dark:border-emerald-400/30 space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div>
-                    <h4 className="font-black text-xs sm:text-sm text-[#1E5128] uppercase tracking-wider">
+                    <h4 className="font-black text-xs sm:text-sm text-[#1E5128] dark:text-emerald-300 uppercase tracking-wider">
                       {isBn ? 'BARC সার সুপারিশ নির্দেশিকা (FRG)' : 'BARC Fertilizer Guide (FRG)'}
                     </h4>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       {isBn
                         ? `${barcSoil.aezCode} উর্বরতা অনুযায়ী ফসলভিত্তিক সুষম সারের হিসাব`
                         : `Balanced nutrient prescription calibrated for ${barcSoil.aezCode}`}
@@ -1106,12 +1203,12 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                   </div>
 
                   {/* Unit Toggle: Bigha (33 decimals) vs Hectare */}
-                  <div className="flex items-center bg-gray-100 p-0.5 rounded-lg text-[10px] font-bold">
+                  <div className="flex items-center glass-panel-subtle p-0.5 rounded-lg text-[10px] font-bold">
                     <button
                       type="button"
                       onClick={() => setBarcUnit('bigha')}
                       className={`px-2 py-1 rounded-md cursor-pointer transition-all ${
-                        barcUnit === 'bigha' ? 'bg-[#1E5128] text-white shadow-2xs' : 'text-gray-600'
+                        barcUnit === 'bigha' ? 'glass-hero-emerald text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {isBn ? 'বিঘা (৩৩ শতক)' : 'Per Bigha'}
@@ -1120,7 +1217,7 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                       type="button"
                       onClick={() => setBarcUnit('ha')}
                       className={`px-2 py-1 rounded-md cursor-pointer transition-all ${
-                        barcUnit === 'ha' ? 'bg-[#1E5128] text-white shadow-2xs' : 'text-gray-600'
+                        barcUnit === 'ha' ? 'glass-hero-emerald text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {isBn ? 'হেক্টর' : 'Per Hectare'}
@@ -1135,10 +1232,10 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                     id="barc-crop-selector"
                     value={barcCrop}
                     onChange={(e) => setBarcCrop(e.target.value as BarcCropId)}
-                    className="w-full bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold text-emerald-950 outline-none focus:ring-2 focus:ring-[#1E5128] cursor-pointer"
+                    className="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold text-emerald-950 dark:text-emerald-100 cursor-pointer"
                   >
                     {BARC_CROPS.map((c) => (
-                      <option key={c.id} value={c.id}>
+                      <option key={c.id} value={c.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">
                         {isBn ? c.nameBn : c.nameEn}
                       </option>
                     ))}
@@ -1147,44 +1244,44 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
 
                 {/* Calculated BARC Doses Grid */}
                 <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                    <span className="text-[10px] font-bold text-gray-600 block">{isBn ? 'ইউরিয়া' : 'Urea'}</span>
-                    <span className="text-sm font-black text-emerald-900">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-300/40 dark:border-emerald-400/25">
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block">{isBn ? 'ইউরিয়া' : 'Urea'}</span>
+                    <span className="text-sm font-black text-emerald-900 dark:text-emerald-300 font-mono-tabular">
                       {isBn ? toBnDigits(doseValues.urea) : doseValues.urea}
                     </span>
-                    <span className="text-[9px] text-gray-500 block">{unitLabel}</span>
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block">{unitLabel}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                    <span className="text-[10px] font-bold text-gray-600 block">{isBn ? 'টিএসপি (TSP)' : 'TSP'}</span>
-                    <span className="text-sm font-black text-emerald-900">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-300/40 dark:border-emerald-400/25">
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block">{isBn ? 'টিএসপি (TSP)' : 'TSP'}</span>
+                    <span className="text-sm font-black text-emerald-900 dark:text-emerald-300 font-mono-tabular">
                       {isBn ? toBnDigits(doseValues.tsp) : doseValues.tsp}
                     </span>
-                    <span className="text-[9px] text-gray-500 block">{unitLabel}</span>
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block">{unitLabel}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                    <span className="text-[10px] font-bold text-gray-600 block">{isBn ? 'এমওপি (পটাশ)' : 'MoP'}</span>
-                    <span className="text-sm font-black text-emerald-900">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-300/40 dark:border-emerald-400/25">
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block">{isBn ? 'এমওপি (পটাশ)' : 'MoP'}</span>
+                    <span className="text-sm font-black text-emerald-900 dark:text-emerald-300 font-mono-tabular">
                       {isBn ? toBnDigits(doseValues.mop) : doseValues.mop}
                     </span>
-                    <span className="text-[9px] text-gray-500 block">{unitLabel}</span>
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block">{unitLabel}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-bold text-gray-600 block">{isBn ? 'জিপসাম' : 'Gypsum'}</span>
-                    <span className="text-sm font-black text-gray-900">
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block">{isBn ? 'জিপসাম' : 'Gypsum'}</span>
+                    <span className="text-sm font-black text-slate-900 dark:text-white font-mono-tabular">
                       {isBn ? toBnDigits(doseValues.gypsum) : doseValues.gypsum}
                     </span>
-                    <span className="text-[9px] text-gray-500 block">{unitLabel}</span>
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block">{unitLabel}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-bold text-gray-600 block">{isBn ? 'দস্তা (জিংক)' : 'Zinc Sulfate'}</span>
-                    <span className="text-sm font-black text-gray-900">
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block">{isBn ? 'দস্তা (জিংক)' : 'Zinc Sulfate'}</span>
+                    <span className="text-sm font-black text-slate-900 dark:text-white font-mono-tabular">
                       {isBn ? toBnDigits(doseValues.zinc) : doseValues.zinc}
                     </span>
-                    <span className="text-[9px] text-gray-500 block">{unitLabel}</span>
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block">{unitLabel}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200">
-                    <span className="text-[10px] font-bold text-gray-600 block">{isBn ? 'বোরন' : 'Boron'}</span>
-                    <span className="text-sm font-black text-gray-900">
+                  <div className="p-2.5 rounded-xl glass-panel-subtle">
+                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 block">{isBn ? 'বোরন' : 'Boron'}</span>
+                    <span className="text-sm font-black text-slate-900 dark:text-white font-mono-tabular">
                       {doseValues.boron > 0
                         ? isBn
                           ? toBnDigits(doseValues.boron)
@@ -1193,22 +1290,22 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                         ? 'প্রয়োজন নেই'
                         : 'Optional'}
                     </span>
-                    <span className="text-[9px] text-gray-500 block">
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 block">
                       {doseValues.boron > 0 ? unitLabel : isBn ? 'ধানের জন্য' : 'N/A rice'}
                     </span>
                   </div>
                 </div>
 
                 {/* Split Application Rule */}
-                <p className="text-[11px] text-gray-700 bg-gray-50 p-2.5 rounded-xl border border-gray-200 leading-relaxed">
-                  <strong className="text-gray-900">{isBn ? 'প্রয়োগ পদ্ধতি: ' : 'Split Schedule: '}</strong>
+                <p className="text-[11px] text-slate-700 dark:text-slate-300 glass-panel-subtle p-2.5 rounded-xl leading-relaxed">
+                  <strong className="text-slate-900 dark:text-white">{isBn ? 'প্রয়োগ পদ্ধতি: ' : 'Split Schedule: '}</strong>
                   {isBn ? barcDose.applicationNoteBn : barcDose.applicationNoteEn}
                 </p>
 
                 <button
                   type="button"
                   onClick={() => onOpenChatWithTopic?.(`Explain BARC Fertilizer Recommendation Guide (FRG) split schedule for ${barcCrop} in ${currentDistrict} (${landData.aezNameEn}, soil pH ${landData.soilPh}): Urea ${doseValues.urea} ${unitLabel}, TSP ${doseValues.tsp} ${unitLabel}, MoP ${doseValues.mop} ${unitLabel}.`)}
-                  className="w-full py-2.5 bg-[#1E5128] hover:bg-[#163e1e] text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1.5 shadow-sm cursor-pointer"
+                  className="w-full py-2.5 glass-hero-emerald hover:brightness-110 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 shadow-sm cursor-pointer"
                 >
                   <span>{isBn ? `${getDistrictNameBn(currentDistrict)} মাটির জন্য বিস্তারিত এআই পরামর্শ নিন` : `Ask AI Agronomist About ${currentDistrict} Soil`}</span>
                 </button>
@@ -1216,6 +1313,7 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
             </div>
           );
         })()}
+        </div>
       </div>
     </div>
   );

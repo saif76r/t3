@@ -233,9 +233,9 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
     const lower = riskStr.toLowerCase();
     if (lower.includes('high') || lower.includes('উচ্চ') || lower.includes('severe')) {
       return {
-        badgeColor: 'bg-red-100 text-red-800 border-red-300',
-        cardBg: 'from-red-50 to-orange-50 border-red-200',
-        icon: <AlertTriangle className="w-6 h-6 text-red-600 animate-pulse" />,
+        badgeColor: 'bg-red-500/15 text-red-800 dark:text-red-200 border-red-300/60 dark:border-red-400/35',
+        cardBg: 'from-red-50/80 to-orange-50/75 dark:from-red-500/15 dark:to-orange-500/10 border-red-200/80 dark:border-red-400/35',
+        icon: <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />,
         labelEn: 'Drought/Heat risk: High',
         labelBn: 'খরা/তাপ ঝুঁকি: উচ্চ',
         descEn:
@@ -249,9 +249,9 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
       lower.includes('মাঝারি')
     ) {
       return {
-        badgeColor: 'bg-amber-100 text-amber-900 border-amber-300',
-        cardBg: 'from-amber-50 to-yellow-50 border-amber-200',
-        icon: <AlertCircle className="w-6 h-6 text-amber-600" />,
+        badgeColor: 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-300/60 dark:border-amber-400/35',
+        cardBg: 'from-amber-50/80 to-yellow-50/75 dark:from-amber-500/15 dark:to-yellow-500/10 border-amber-200/80 dark:border-amber-400/35',
+        icon: <AlertCircle className="w-6 h-6 text-amber-600 dark:text-amber-400" />,
         labelEn: 'Drought/Heat risk: Medium',
         labelBn: 'খরা/তাপ ঝুঁকি: মাঝারি',
         descEn: 'Below-normal rain or slightly high heat. Monitor soil moisture regularly.',
@@ -259,9 +259,9 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
       };
     } else {
       return {
-        badgeColor: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-        cardBg: 'from-emerald-50 to-green-50 border-emerald-200',
-        icon: <CheckCircle2 className="w-6 h-6 text-emerald-600" />,
+        badgeColor: 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border-emerald-300/60 dark:border-emerald-400/35',
+        cardBg: 'from-emerald-50/80 to-teal-50/75 dark:from-emerald-500/15 dark:to-teal-500/10 border-emerald-200/80 dark:border-emerald-400/35',
+        icon: <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />,
         labelEn: 'Drought/Heat risk: Low',
         labelBn: 'খরা/তাপ ঝুঁকি: কম',
         descEn: 'Rainfall and temperature are within normal range.',
@@ -274,21 +274,21 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
     if (mode === 'actual') {
       return {
         label: isBn ? 'NASA পর্যবেক্ষিত ডেটা' : 'NASA observed data',
-        className: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        className: 'text-emerald-800 dark:text-emerald-300',
         tooltip: undefined,
       };
     }
     if (mode === 'climatology') {
       return {
         label: isBn ? '২০২০–২০২৫ NASA ডেটার গড়ের ভিত্তিতে অনুমান' : 'Estimate from 2020–2025 NASA averages',
-        className: 'bg-sky-50 text-sky-800 border-sky-200',
+        className: 'text-sky-800 dark:text-sky-300',
         tooltip: yearsAveraged ? (isBn ? `গড় করা বছর: ${yearsAveraged}` : `Years averaged: ${yearsAveraged}`) : undefined,
       };
     }
     if (mode === 'fallback') {
       return {
         label: isBn ? 'অফলাইন কৃষি মডেল হিসেব' : 'Offline agro-model estimate',
-        className: 'bg-gray-200 text-gray-700 border-gray-300',
+        className: 'text-slate-600 dark:text-slate-400',
         tooltip: undefined,
       };
     }
@@ -299,56 +299,56 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
   const sourceBadge = prediction ? getDataSourceBadge(prediction.mode, prediction.yearsAveraged) : null;
 
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
-      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-emerald-50/40">
+    <section className="glass-panel rounded-3xl overflow-hidden mb-6">
+      <div className="px-4 sm:px-5 py-3.5 border-b border-white/60 dark:border-white/15 flex items-center justify-between bg-emerald-500/10 backdrop-blur-md">
         <div className="flex items-center space-x-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <h2 className="text-xs sm:text-sm font-bold text-gray-900 leading-tight">
+          <TrendingUp className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+          <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
             {isBn ? 'কৃষি ঝুঁকি ও ফসল উপযুক্ততা' : 'Agriculture Risk & Crop Suitability'}
           </h2>
         </div>
       </div>
 
-      <form onSubmit={handlePredict} className="p-3 sm:p-4 bg-white space-y-3">
+      <form onSubmit={handlePredict} className="p-3.5 sm:p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-2.5 flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#1E5128] text-[#D8E9A8] flex items-center justify-center flex-shrink-0 shadow-2xs">
+          <div className="glass-panel-subtle rounded-2xl p-2.5 flex items-center space-x-2.5 border border-emerald-200/70 dark:border-emerald-400/30">
+            <div className="w-9 h-9 rounded-xl glass-hero-emerald text-[#D8E9A8] flex items-center justify-center flex-shrink-0">
               <MapPin className="w-4 h-4" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">
+                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
                   {isBn ? 'নির্ধারিত এলাকা' : 'Location'}
                 </span>
-                <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded">
+                <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                   {isBn ? 'সিঙ্কড' : 'Synced'}
                 </span>
               </div>
-              <span className="text-xs sm:text-sm font-extrabold text-[#1E5128] truncate block mt-0.5">
+              <span className="text-xs sm:text-sm font-extrabold text-emerald-950 dark:text-emerald-200 truncate block mt-0.5">
                 {isBn ? getDistrictNameBn(district) : district} {isBn ? 'জেলা' : 'District'}
               </span>
             </div>
           </div>
 
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-2.5 flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gray-200/80 text-gray-700 flex items-center justify-center flex-shrink-0">
-              <Calendar className="w-4 h-4 text-[#1E5128]" />
+          <div className="glass-panel-subtle rounded-2xl p-2.5 flex items-center space-x-2.5">
+            <div className="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/10 border border-white dark:border-white/15 flex items-center justify-center flex-shrink-0 shadow-2xs">
+              <Calendar className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">
+                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
                   {isBn ? 'তারিখ' : 'Date'}
                 </span>
                 {selectedDate !== todayStr ? (
                   <button
                     type="button"
                     onClick={() => setSelectedDate(todayStr)}
-                    className="text-[9px] font-bold text-[#1E5128] hover:underline cursor-pointer"
+                    className="text-[10px] font-bold text-emerald-800 dark:text-emerald-300 hover:underline cursor-pointer"
                   >
                     {isBn ? 'আজকে ফিরুন' : 'Reset Today'}
                   </button>
                 ) : (
-                  <span className="text-[9px] font-semibold text-emerald-700">
+                  <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                     {isBn ? 'আজকের লাইভ' : 'Live'}
                   </span>
                 )}
@@ -358,7 +358,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full bg-transparent text-xs sm:text-sm font-bold text-gray-900 focus:outline-none cursor-pointer mt-0.5"
+                className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer mt-0.5 font-mono-tabular dark:[color-scheme:dark]"
               />
             </div>
           </div>
@@ -368,7 +368,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
           id="risk-submit-btn"
           type="submit"
           disabled={loading}
-          className="w-full bg-[#1E5128] hover:bg-[#163e1e] active:scale-[0.99] text-white font-bold py-2.5 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center space-x-2 disabled:opacity-75 cursor-pointer text-xs sm:text-sm min-h-[40px]"
+          className="w-full glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white font-bold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center space-x-2 disabled:opacity-75 cursor-pointer text-xs sm:text-sm min-h-[42px] whitespace-nowrap"
         >
           {loading ? (
             <>
@@ -389,16 +389,16 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
         </button>
 
         {errorMsg && (
-          <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center justify-between gap-2 flex-wrap">
+          <div className="mt-3 p-3 bg-red-500/10 backdrop-blur-md border border-red-200/80 dark:border-red-400/35 rounded-xl text-red-800 dark:text-red-200 text-xs flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center space-x-2 min-w-0 flex-1">
-              <Info className="w-4 h-4 flex-shrink-0 text-red-600" />
+              <Info className="w-4 h-4 flex-shrink-0 text-red-600 dark:text-red-400" />
               <span>{errorMsg}</span>
             </div>
             <button
               type="button"
               onClick={() => fetchPrediction(district, selectedDate)}
               disabled={loading}
-              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-900 font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-red-100/80 dark:bg-red-500/20 hover:bg-red-200 dark:hover:bg-red-500/30 text-red-900 dark:text-red-100 font-bold transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>{isBn ? 'পুনরায় চেষ্টা করুন' : 'Retry'}</span>
@@ -408,8 +408,8 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
       </form>
 
       {loading && !prediction && (
-        <div className="p-4 sm:p-5 border-t border-gray-100 bg-[#F5F7F8]/60 space-y-3 animate-pulse">
-          <div className="flex items-center space-x-2 text-xs font-semibold text-emerald-800">
+        <div className="p-4 sm:p-5 border-t border-white/60 dark:border-white/15 bg-white/30 dark:bg-slate-900/40 backdrop-blur-sm space-y-3 animate-pulse">
+          <div className="flex items-center space-x-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>
               {slowLoading
@@ -421,33 +421,33 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                 : 'Loading climate risk and crop suitability...'}
             </span>
           </div>
-          <div className="h-24 rounded-xl bg-gray-200/80" />
-          <div className="h-28 rounded-xl bg-gray-200/80" />
+          <div className="h-24 rounded-2xl bg-white/60 dark:bg-white/10" />
+          <div className="h-28 rounded-2xl bg-white/60 dark:bg-white/10" />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-            <div className="h-14 rounded-xl bg-gray-200/80" />
-            <div className="h-14 rounded-xl bg-gray-200/80" />
-            <div className="h-14 rounded-xl bg-gray-200/80" />
-            <div className="h-14 rounded-xl bg-gray-200/80" />
+            <div className="h-14 rounded-2xl bg-white/60 dark:bg-white/10" />
+            <div className="h-14 rounded-2xl bg-white/60 dark:bg-white/10" />
+            <div className="h-14 rounded-2xl bg-white/60 dark:bg-white/10" />
+            <div className="h-14 rounded-2xl bg-white/60 dark:bg-white/10" />
           </div>
         </div>
       )}
 
       {prediction && riskInfo && (
-        <div className="p-4 sm:p-5 border-t border-gray-100 bg-[#F5F7F8]/60 space-y-4">
+        <div className="p-4 sm:p-5 border-t border-white/60 dark:border-white/15 bg-white/25 dark:bg-transparent backdrop-blur-sm space-y-4">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {isBn ? 'বিশ্লেষণ ফলাফল' : 'Prediction Results'} ({district.toUpperCase()}, {formatDisplayDate(selectedDate, isBn)})
             </span>
             {sourceBadge && (
               <div className="flex flex-col items-end gap-0.5">
                 <span
                   title={sourceBadge.tooltip}
-                  className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold border ${sourceBadge.className}`}
+                  className={`text-[11px] font-semibold ${sourceBadge.className}`}
                 >
                   {sourceBadge.label}
                 </span>
                 {prediction.mode === 'climatology' && (
-                  <span className="text-[10px] text-gray-500">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
                     {isBn ? 'এটি আবহাওয়ার পূর্বাভাস নয়, মৌসুমি প্রবণতা' : 'Seasonal trend, not a weather forecast'}
                     {prediction.yearsAveraged ? ` (${prediction.yearsAveraged})` : ''}
                   </span>
@@ -456,30 +456,30 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
             )}
           </div>
 
-          <div className={`p-4 rounded-xl border bg-gradient-to-br ${riskInfo.cardBg} transition-all`}>
+          <div className={`p-4 rounded-2xl border backdrop-blur-md bg-gradient-to-br ${riskInfo.cardBg} transition-all`}>
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div className="flex items-center space-x-2.5 min-w-0">
                 {riskInfo.icon}
                 <div className="min-w-0">
-                  <div className="text-xs text-gray-600 font-semibold">
+                  <div className="text-xs text-slate-600 dark:text-slate-300 font-semibold">
                     {isBn ? 'খরা ও তাপ ঝুঁকি মূল্যায়ন' : 'Drought / Heat Risk Assessment'}
                   </div>
-                  <div className="text-base sm:text-lg font-black text-gray-900 leading-tight">
+                  <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
                     {isBn ? riskInfo.labelBn : riskInfo.labelEn}
                   </div>
                 </div>
               </div>
-              <span className={`text-xs font-bold px-2.5 py-1 rounded-full border flex-shrink-0 ${riskInfo.badgeColor}`}>
+              <span className={`text-xs font-bold px-2.5 py-1 rounded-lg border flex-shrink-0 ${riskInfo.badgeColor}`}>
                 {prediction.risk}
               </span>
             </div>
-            <p className="mt-2 text-xs sm:text-sm text-gray-700 leading-relaxed">
+            <p className="mt-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
               {isBn ? riskInfo.descBn : riskInfo.descEn}
             </p>
           </div>
 
-          <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm flex flex-col sm:flex-row items-center gap-4">
-            <div className="w-full sm:w-28 h-28 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 relative border border-gray-200 shadow-inner">
+          <div className="glass-panel-subtle rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div className="w-full sm:w-28 h-28 rounded-2xl overflow-hidden bg-white/80 dark:bg-white/10 flex-shrink-0 relative border border-white dark:border-white/15 shadow-sm">
               <img
                 src={getCropImage(prediction.best_crop)}
                 alt="Recommended Crop"
@@ -488,39 +488,39 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                   (e.target as HTMLImageElement).src = '/images/crop_rice.jpg';
                 }}
               />
-              <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] px-1.5 py-0.5 rounded font-bold shadow-xs">
+              <span className="absolute bottom-1.5 right-1.5 bg-slate-950/75 backdrop-blur-sm text-white text-[9px] px-1.5 py-0.5 rounded-md font-bold">
                 {isBn ? 'উপযুক্ত' : 'Best'}
               </span>
             </div>
 
             <div className="flex-1 w-full text-left">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center space-x-1.5 text-xs text-[#1E5128] font-bold uppercase tracking-wider">
+                <div className="flex items-center space-x-1.5 text-xs text-emerald-800 dark:text-emerald-300 font-bold uppercase tracking-wider">
                   <TrendingUp className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>{isBn ? 'প্রস্তাবিত সেরা ফসল' : 'Recommended Best Crop'}</span>
                 </div>
                 {prediction.mode !== 'climatology' &&
                   prediction.risk_confidence !== null &&
                   prediction.risk_confidence !== undefined && (
-                    <span className="text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200 px-2 py-0.5 rounded-full flex-shrink-0">
-                      {isBn ? 'মডেল নিশ্চয়তা' : 'Model score'} {Number(prediction.risk_confidence.toFixed(3))}
+                    <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 font-mono-tabular flex-shrink-0">
+                      {isBn ? 'মডেল নিশ্চয়তা' : 'Score'}: {Number(prediction.risk_confidence.toFixed(3))}
                     </span>
                   )}
               </div>
-              <h3 className="text-lg font-black text-gray-900 mt-1">
+              <h3 className="text-lg font-black text-slate-900 dark:text-white mt-1">
                 {getCropDisplayName(prediction.best_crop, isBn)}
               </h3>
-              <p className="text-xs text-gray-600 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                 {isBn
                   ? 'এই মৌসুম ও ভৌগোলিক অঞ্চলের আর্দ্রতা, সৌর বিকিরণ ও তাপমাত্রার জন্য সর্বোচ্চ উৎপাদনশীল।'
                   : 'Tailored for current soil moisture, temperature threshold, and regional agro-ecological zone.'}
               </p>
 
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => onNavigateToCropGuide?.(getCropGuideId(prediction.best_crop))}
-                  className="text-xs font-bold text-[#1E5128] hover:text-[#163e1e] flex items-center space-x-0.5 bg-green-50 hover:bg-green-100 px-2.5 py-1 rounded-lg border border-green-200 transition-colors cursor-pointer"
+                  className="text-xs font-bold text-emerald-900 dark:text-emerald-200 hover:text-emerald-950 dark:hover:text-white flex items-center space-x-1 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1.5 rounded-xl border border-emerald-400/40 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>{isBn ? 'চাষপদ্ধতি দেখুন' : 'View Cultivation Guide'}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -530,7 +530,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                   onClick={() =>
                     onOpenChatWithTopic?.(`Give me cultivation and fertilizer tips for ${prediction.best_crop} in ${district}`)
                   }
-                  className="text-xs font-semibold text-gray-600 hover:text-gray-900 flex items-center space-x-1 bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                  className="text-xs font-semibold text-slate-700 dark:text-slate-100 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1 bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/18 border border-white/90 dark:border-white/15 px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>{isBn ? 'এআই পরামর্শ' : 'Ask AI'}</span>
                 </button>
@@ -538,20 +538,20 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-            <div className="bg-white p-2.5 sm:p-3 rounded-xl border border-gray-200 shadow-xs flex items-center space-x-2 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0 p-0.5 border border-blue-100 overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            <div className="glass-panel-subtle p-3 rounded-2xl flex items-center space-x-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-sky-500/10 flex items-center justify-center flex-shrink-0 p-1 border border-sky-200/70 dark:border-sky-400/30 overflow-hidden">
                 <DynamicIconPic name="rain" alt="Rainfall" className="w-full h-full object-cover rounded-md" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-medium text-gray-500 block leading-tight truncate">
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block leading-tight truncate">
                   {isBn ? '৭ দিনের বৃষ্টি' : '7-Day Rain'}
                 </span>
-                <span className="text-xs sm:text-sm font-black text-gray-900 block leading-tight mt-0.5 truncate">
+                <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white font-mono-tabular block leading-tight mt-0.5 truncate">
                   {prediction.precip_7d !== null && prediction.precip_7d !== undefined ? (
                     <>
                       {prediction.precip_7d.toFixed(1)}{' '}
-                      <span className="text-[10px] font-normal text-gray-600">mm</span>
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">mm</span>
                     </>
                   ) : (
                     '—'
@@ -560,19 +560,19 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
               </div>
             </div>
 
-            <div className="bg-white p-2.5 sm:p-3 rounded-xl border border-gray-200 shadow-xs flex items-center space-x-2 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-50 flex items-center justify-center flex-shrink-0 p-0.5 border border-amber-100 overflow-hidden">
+            <div className="glass-panel-subtle p-3 rounded-2xl flex items-center space-x-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center flex-shrink-0 p-1 border border-amber-200/70 dark:border-amber-400/30 overflow-hidden">
                 <DynamicIconPic name="temperature" alt="Temperature" className="w-full h-full object-cover rounded-md" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-medium text-gray-500 block leading-tight truncate">
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block leading-tight truncate">
                   {isBn ? '৭ দিনের গড় তাপমাত্রা' : '7-Day Temp'}
                 </span>
-                <span className="text-xs sm:text-sm font-black text-gray-900 block leading-tight mt-0.5 truncate">
+                <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white font-mono-tabular block leading-tight mt-0.5 truncate">
                   {prediction.temp_7d_avg !== null && prediction.temp_7d_avg !== undefined ? (
                     <>
                       {prediction.temp_7d_avg.toFixed(1)}{' '}
-                      <span className="text-[10px] font-normal text-gray-600">°C</span>
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">°C</span>
                     </>
                   ) : (
                     '—'
@@ -581,19 +581,19 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
               </div>
             </div>
 
-            <div className="bg-white p-2.5 sm:p-3 rounded-xl border border-gray-200 shadow-xs flex items-center space-x-2 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-cyan-50 flex items-center justify-center flex-shrink-0 text-cyan-700">
-                <CloudRain className="w-4 h-4 text-cyan-600" />
+            <div className="glass-panel-subtle p-3 rounded-2xl flex items-center space-x-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-cyan-500/15 flex items-center justify-center flex-shrink-0 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-400/30">
+                <CloudRain className="w-4 h-4 text-cyan-700 dark:text-cyan-300" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-medium text-gray-500 block leading-tight truncate">
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block leading-tight truncate">
                   {isBn ? 'দৈনিক বৃষ্টিপাত' : 'Daily Rain'}
                 </span>
-                <span className="text-xs sm:text-sm font-black text-gray-900 block leading-tight mt-0.5 truncate">
+                <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white font-mono-tabular block leading-tight mt-0.5 truncate">
                   {prediction.precipitation !== null && prediction.precipitation !== undefined ? (
                     <>
                       {prediction.precipitation.toFixed(1)}{' '}
-                      <span className="text-[10px] font-normal text-gray-600">mm</span>
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">mm</span>
                     </>
                   ) : (
                     '—'
@@ -602,19 +602,19 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
               </div>
             </div>
 
-            <div className="bg-white p-2.5 sm:p-3 rounded-xl border border-gray-200 shadow-xs flex items-center space-x-2 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-rose-50 flex items-center justify-center flex-shrink-0 text-rose-700">
-                <Thermometer className="w-4 h-4 text-rose-600" />
+            <div className="glass-panel-subtle p-3 rounded-2xl flex items-center space-x-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-rose-500/15 flex items-center justify-center flex-shrink-0 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-400/30">
+                <Thermometer className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-medium text-gray-500 block leading-tight truncate">
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block leading-tight truncate">
                   {isBn ? 'দৈনিক তাপমাত্রা' : 'Daily Temp'}
                 </span>
-                <span className="text-xs sm:text-sm font-black text-gray-900 block leading-tight mt-0.5 truncate">
+                <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white font-mono-tabular block leading-tight mt-0.5 truncate">
                   {prediction.temperature !== null && prediction.temperature !== undefined ? (
                     <>
                       {prediction.temperature.toFixed(1)}{' '}
-                      <span className="text-[10px] font-normal text-gray-600">°C</span>
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">°C</span>
                     </>
                   ) : (
                     '—'

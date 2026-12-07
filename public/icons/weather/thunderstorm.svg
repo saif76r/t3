@@ -1,9 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <!-- Storm cloud -->
-  <path d="M46.5 39H19.5C14.25 39 10 34.75 10 29.5C10 24.73 13.51 20.78 18.09 20.11C19.65 14.85 24.52 11 30.3 11C36.94 11 42.38 16.07 42.95 22.56C47.47 23.16 51 27.02 51 31.7C51 35.73 48.99 39 46.5 39Z" fill="#BFDBFE" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round"/>
-  <!-- Lightning bolt -->
-  <path d="M34 33L26 45H32.5L29.5 55L40 41.5H33.5L36.5 33Z" fill="#FFD426" stroke="#F59E0B" stroke-width="1.8" stroke-linejoin="round"/>
-  <!-- Raindrops -->
-  <line x1="19" y1="44.5" x2="17" y2="50.5" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="45" y1="44.5" x2="43" y2="50.5" stroke="#2563EB" stroke-width="2.8" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="stormCloud" x1="18" y1="12" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="60%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="28" y1="34" x2="38" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <filter id="stormShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-color="#0F172A" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+  <g filter="url(#stormShadow)">
+    <path d="M19 41H45C50.5 41 55 36.7 55 31.3C55 26.3 51.2 22.2 46.3 21.6C44.6 15.4 39 10.8 32.2 10.8C24.2 10.8 17.7 17.2 17.5 25.1C13.3 25.9 10 29.6 10 34.1C10 37.9 13.2 41 17.1 41H19Z" fill="url(#stormCloud)"/>
+  </g>
+  <path d="M35.5 34L26.5 46H32.5L29.5 57L40.5 43.5H34.2L35.5 34Z" fill="url(#boltGrad)"/>
+  <path d="M21 47L19 53" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M44 47L42 53" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
 </svg>

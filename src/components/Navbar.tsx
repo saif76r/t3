@@ -1,78 +1,126 @@
 import React from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, Globe, MapPin, Bot, Settings } from 'lucide-react';
 import { Language } from '../types';
+import { getDistrictNameBn } from '../data/bangladeshAgriData';
 
 interface NavbarProps {
   language: Language;
   onToggleLanguage?: () => void;
   unreadNotifications: number;
   onOpenNotifications: () => void;
+  onOpenSettings?: () => void;
   onOpenChat: () => void;
+  activeDistrict?: string;
+  onClickDistrict?: () => void;
   isFirebaseConnected?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   language,
+  onToggleLanguage,
   unreadNotifications,
   onOpenNotifications,
+  onOpenSettings,
   onOpenChat,
-  isFirebaseConnected,
+  activeDistrict,
+  onClickDistrict,
 }) => {
   const isBn = language === 'bn';
 
   return (
-    <header className="sticky top-0 z-40 bg-[#1E5128] text-white shadow-md pt-safe">
-      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
-        {/* App Logo & Brand */}
-        <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0 flex-1">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white shadow-md overflow-hidden flex items-center justify-center flex-shrink-0 border-2 border-[#D8E9A8]">
+    <header className="sticky top-0 z-40 bg-white/62 dark:bg-[#071D13]/56 backdrop-blur-2xl saturate-150 text-slate-900 dark:text-white border-b border-white/55 dark:border-white/14 shadow-[0_8px_32px_-12px_rgba(6,35,21,0.28)] pt-safe">
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+        {/* Zone 1: Brand Mark */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 shadow-md overflow-hidden flex items-center justify-center shrink-0 ring-2 ring-[#0B5334]/25 dark:ring-[#BFE84C]/50">
             <img
               src="/logo.png"
               alt="Krishi Guide Logo"
               className="w-full h-full object-cover rounded-full scale-[1.24]"
               onError={(e) => {
-                // Fallback to text icon if image fails
                 (e.target as HTMLElement).style.display = 'none';
               }}
             />
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center space-x-1.5">
-              <span className="font-extrabold text-base sm:text-lg md:text-xl tracking-tight text-white leading-tight truncate">
-                Krishi <span className="text-[#D8E9A8]">Guide</span>
-              </span>
-              <span className="bg-[#4E9F3D] text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded text-white tracking-wide uppercase flex-shrink-0">
-                {isBn ? 'কৃষি' : 'AI Agri'}
-              </span>
-            </div>
-            <p className="text-[11px] text-green-100 font-medium leading-tight truncate">
-              {isBn ? 'স্মার্ট কৃষি ও আবহাওয়া সহায়িকা' : 'Smart Climate & Farm Advisory'}
-            </p>
+          <div className="min-w-0">
+            <span className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white leading-tight whitespace-nowrap block">
+              Krishi <span className="text-[#0B5334] dark:text-[#BFE84C]">Guide.</span>
+            </span>
+            {activeDistrict && (
+              <button
+                type="button"
+                onClick={onClickDistrict}
+                className="sm:hidden flex items-center gap-1 text-[11px] font-medium text-slate-700 dark:text-emerald-100/80 truncate cursor-pointer"
+              >
+                <MapPin className="w-3 h-3 text-[#0B5334] dark:text-[#BFE84C] shrink-0" />
+                <span className="truncate">
+                  {isBn ? `${getDistrictNameBn(activeDistrict)}, বাংলাদেশ` : `${activeDistrict}, BD`}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex items-center space-x-1.5 sm:space-x-2">
-          {/* AI Agronomist Quick Button */}
+        {/* Zone 2 & 3: District + Circular Frosted Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {activeDistrict && (
+            <button
+              type="button"
+              onClick={onClickDistrict}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/8 dark:bg-white/10 hover:bg-emerald-950/14 dark:hover:bg-white/18 backdrop-blur-md border border-slate-900/10 dark:border-white/18 text-xs font-semibold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title={isBn ? 'মানচিত্রে জেলা পরিবর্তন করুন' : 'Change district on map'}
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#0B5334] dark:text-[#BFE84C] shrink-0" />
+              <span>{isBn ? getDistrictNameBn(activeDistrict) : activeDistrict}</span>
+            </button>
+          )}
+
+          {onToggleLanguage && (
+            <button
+              type="button"
+              onClick={onToggleLanguage}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-950/8 dark:bg-white/10 hover:bg-emerald-950/14 dark:hover:bg-white/18 backdrop-blur-md border border-slate-900/10 dark:border-white/18 text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title={isBn ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন'}
+            >
+              <Globe className="w-3.5 h-3.5 text-[#0B5334] dark:text-[#BFE84C]" />
+              <span>{isBn ? 'EN' : 'বাংলা'}</span>
+            </button>
+          )}
+
           <button
             id="navbar-ai-assistant-btn"
+            type="button"
             onClick={onOpenChat}
-            className="hidden sm:flex items-center space-x-1 bg-[#4E9F3D] hover:bg-[#3d852f] text-white text-xs px-3 py-1.5 rounded-full shadow transition-all font-medium active:scale-95 cursor-pointer"
-            title="Ask AI Agronomist"
+            className="hidden md:inline-flex items-center gap-1.5 glass-hero-emerald hover:brightness-110 text-white text-xs px-3.5 py-1.5 rounded-full shadow-sm transition-all font-bold active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+            title={isBn ? 'এআই কৃষিবিদকে জিজ্ঞাসা করুন' : 'Ask AI Agronomist'}
           >
+            <Bot className="w-3.5 h-3.5 text-[#D8E9A8]" />
             <span>{isBn ? 'এআই কৃষিবিদ' : 'AI Agronomist'}</span>
           </button>
 
-          {/* Notifications Bell */}
+          {onOpenSettings && (
+            <button
+              id="navbar-settings-btn"
+              type="button"
+              onClick={onOpenSettings}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-950/8 dark:bg-white/10 hover:bg-emerald-950/16 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/18 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+              aria-label={isBn ? 'সেটিংস ও থিম' : 'Settings & Theme'}
+              title={isBn ? 'সেটিংস ও থিম' : 'Settings & Theme'}
+            >
+              <Settings className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-slate-800 dark:text-white" />
+            </button>
+          )}
+
           <button
             id="navbar-notifications-btn"
+            type="button"
             onClick={onOpenNotifications}
-            className="relative p-2 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors focus:outline-none min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-950/8 dark:bg-white/10 hover:bg-emerald-950/16 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/18 transition-colors flex items-center justify-center cursor-pointer shrink-0"
             aria-label="Notifications"
           >
-            <Bell className="w-5 h-5 text-white" />
+            <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-slate-800 dark:text-white" />
             {unreadNotifications > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ring-2 ring-[#1E5128]">
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#BFE84C] text-[10px] font-black font-mono-tabular text-slate-950 shadow-sm ring-2 ring-white dark:ring-[#071D13]">
                 {unreadNotifications}
               </span>
             )}

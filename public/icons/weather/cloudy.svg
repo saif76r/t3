@@ -1,6 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <!-- Back cloud -->
-  <path d="M48 34H28C24.13 34 21 30.87 21 27C21 23.48 23.6 20.57 26.98 20.07C28.18 16.01 31.94 13 36.4 13C41.55 13 45.77 16.93 46.21 21.96C49.68 22.43 52.4 25.41 52.4 29.02C52.4 31.78 50.43 34 48 34Z" fill="#BAE6FD" stroke="#60A5FA" stroke-width="2" stroke-linejoin="round"/>
-  <!-- Front cloud -->
-  <path d="M45.5 49H19.5C14.25 49 10 44.75 10 39.5C10 34.73 13.51 30.78 18.09 30.11C19.65 24.85 24.52 21 30.3 21C36.94 21 42.38 26.07 42.95 32.56C47.47 33.16 51 37.02 51 41.7C51 45.73 48.54 49 45.5 49Z" fill="#E0F2FE" stroke="#3B82F6" stroke-width="2.4" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="cloudBack" x1="24" y1="16" x2="48" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="cloudFront" x1="16" y1="24" x2="36" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="cloudShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <path d="M26 41H49C53.4 41 57 37.5 57 33.1C57 29 53.9 25.6 49.9 25.2C48.5 20.1 43.9 16.4 38.4 16.4C31.8 16.4 26.5 21.6 26.4 28.1C22.9 28.7 20.2 31.8 20.2 35.4C20.2 38.5 22.8 41 26 41Z" fill="url(#cloudBack)"/>
+  <g filter="url(#cloudShadow)">
+    <path d="M18 51H43C48.5 51 53 46.7 53 41.3C53 36.3 49.2 32.2 44.3 31.6C42.6 25.4 37 20.8 30.2 20.8C22.2 20.8 15.7 27.2 15.5 35.1C11.3 35.9 8 39.6 8 44.1C8 47.9 11.2 51 15.1 51H18Z" fill="url(#cloudFront)"/>
+  </g>
 </svg>

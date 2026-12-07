@@ -40,33 +40,33 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
   return (
     <div className="space-y-4 pb-20">
       {/* Header */}
-      <div className="flex items-center space-x-3 bg-[#1E5128] text-white p-4 rounded-2xl shadow-sm">
+      <div className="flex items-center space-x-3 glass-hero-emerald text-white p-4 sm:p-5 rounded-3xl">
         <button
           type="button"
           onClick={onBack}
-          className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white transition-colors"
+          className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white transition-colors cursor-pointer backdrop-blur-md border border-white/20"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
           <h2 className="text-lg font-black">{isBn ? 'দৈনিক বাজার দর' : 'Commodity Market Rates'}</h2>
-          <p className="text-xs text-green-200">
+          <p className="text-xs text-emerald-100/90">
             {isBn ? 'পাইকারি আড়ত ও খুচরা বাজারের নির্ভরযোগ্য দর' : 'Real-time wholesale market prices in Bangladeshi Taka (Tk)'}
           </p>
         </div>
       </div>
 
-      {/* District & Search Filter (Screenshot 14) */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-gray-200 shadow-sm space-y-3">
+      {/* District & Search Filter */}
+      <div className="glass-panel p-4 sm:p-5 rounded-3xl space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center space-x-1.5 text-xs font-bold text-gray-700">
-            <MapPin className="w-3.5 h-3.5 text-[#1E5128] flex-shrink-0" />
+          <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+            <MapPin className="w-3.5 h-3.5 text-[#1E5128] dark:text-emerald-400 flex-shrink-0" />
             <span>{isBn ? 'বাজার এলাকা:' : 'Market Hub:'}</span>
           </div>
           <select
             value={selectedDistrict}
             onChange={(e) => setSelectedDistrict(e.target.value)}
-            className="w-full sm:flex-1 bg-[#F5F7F8] border border-gray-200 text-gray-900 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#1E5128] cursor-pointer"
+            className="w-full sm:flex-1 glass-input rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 cursor-pointer"
           >
             {BANGLADESH_DISTRICTS.map((dist) => (
               <option key={dist} value={dist}>
@@ -78,13 +78,13 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={isBn ? 'পণ্যের নাম খুঁজুন (যেমন ধান, আলু, পেঁয়াজ)...' : 'Search commodity (e.g. Rice, Potato, Chili)...'}
-            className="w-full bg-[#F5F7F8] border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1E5128]"
+            className="w-full glass-input rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100"
           />
         </div>
 
@@ -95,10 +95,10 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-[#1E5128] text-white shadow-sm'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'glass-hero-emerald text-white shadow-sm'
+                  : 'bg-white/75 dark:bg-white/10 backdrop-blur-md text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/15 hover:bg-white dark:hover:bg-white/15'
               }`}
             >
               {cat === 'All' ? (isBn ? 'সব পণ্য' : 'All') : cat}
@@ -107,15 +107,15 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
         </div>
       </div>
 
-      {/* Market Items Grid (Screenshot 14) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+      {/* Market Items Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {filteredItems.map((item) => (
           <div
             key={item.id}
-            className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200 shadow-sm flex items-center justify-between hover:border-[#1E5128]/40 transition-colors gap-2"
+            className="glass-panel rounded-2xl p-3.5 sm:p-4 flex items-center justify-between hover:bg-white/90 dark:hover:bg-white/12 hover:-translate-y-0.5 transition-all gap-2"
           >
             <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 border border-gray-200">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0 border border-white/80 dark:border-white/15 shadow-inner">
                 <img
                   src={item.image}
                   alt={item.nameEn}
@@ -126,35 +126,35 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
                 />
               </div>
               <div className="min-w-0">
-                <h4 className="font-bold text-xs sm:text-sm text-gray-900 truncate">
+                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
                   {isBn ? item.nameBn : item.nameEn}
                 </h4>
-                <span className="text-[10px] sm:text-[11px] text-gray-500 font-medium block truncate">
+                <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium block truncate">
                   {selectedDistrict} {isBn ? 'বাজার' : 'Market'}
                 </span>
               </div>
             </div>
 
             <div className="text-right flex-shrink-0">
-              <div className="text-sm sm:text-base font-black text-gray-900">
-                {item.price} <span className="text-xs font-bold text-[#1E5128]">Tk</span>
+              <div className="text-sm sm:text-base font-black text-slate-900 dark:text-white font-mono-tabular">
+                {item.price} <span className="text-xs font-bold text-[#1E5128] dark:text-emerald-300">Tk</span>
               </div>
-              <div className="text-[10px] text-gray-500">{item.unit}</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">{item.unit}</div>
               <div className="mt-0.5 flex items-center justify-end space-x-0.5 text-[10px] font-bold">
                 {item.trend === 'up' && (
-                  <span className="text-red-600 flex items-center">
+                  <span className="text-rose-600 dark:text-rose-400 flex items-center">
                     <TrendingUp className="w-3 h-3 mr-0.5" />
                     {isBn ? '+বৃদ্ধি' : '+Rise'}
                   </span>
                 )}
                 {item.trend === 'down' && (
-                  <span className="text-emerald-600 flex items-center">
+                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center">
                     <TrendingDown className="w-3 h-3 mr-0.5" />
                     {isBn ? '-হ্রাস' : '-Drop'}
                   </span>
                 )}
                 {item.trend === 'stable' && (
-                  <span className="text-gray-500 flex items-center">
+                  <span className="text-slate-500 dark:text-slate-400 flex items-center">
                     <Minus className="w-3 h-3 mr-0.5" />
                     {isBn ? 'স্থিতিশীল' : 'Stable'}
                   </span>
@@ -168,7 +168,7 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
       <button
         type="button"
         onClick={() => onOpenChatWithTopic?.(`What is the price forecast for Aman rice and potato in ${selectedDistrict}? When is the best time to sell?`)}
-        className="w-full py-3 bg-[#1E5128] hover:bg-[#163e1e] text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1.5 shadow"
+        className="w-full py-3.5 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 shadow-md cursor-pointer"
       >
         <span>{isBn ? 'বাজার পূর্বাভাস ও ফসল বিক্রির সেরা সময় জানুন' : 'Get Crop Selling Strategy & Price Forecast'}</span>
       </button>

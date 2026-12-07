@@ -49,7 +49,7 @@ export interface ModisResult {
 }
 
 // Official coordinates for all 64 districts of Bangladesh
-const DISTRICT_COORDINATES: Record<string, DistrictCoord> = {
+export const DISTRICT_COORDINATES: Record<string, DistrictCoord> = {
   bagerhat: { lat: 22.6516, lon: 89.7859 },
   bandarban: { lat: 22.1953, lon: 92.2184 },
   barguna: { lat: 22.1592, lon: 90.1266 },

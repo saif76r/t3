@@ -22,7 +22,7 @@ import {
   MicOff
 } from 'lucide-react';
 import { Language, ChatMessage } from '../types';
-import { QUICK_PROMPTS_EN, QUICK_PROMPTS_BN } from '../data/bangladeshAgriData';
+import { QUICK_PROMPTS_EN, QUICK_PROMPTS_BN, getDistrictNameBn } from '../data/bangladeshAgriData';
 import { 
   saveChatMessageToFirestore, 
   subscribeToChatHistory, 
@@ -39,6 +39,9 @@ interface GeminiChatbotDrawerProps {
   language: Language;
   initialPrompt?: string | null;
   currentUser?: { name: string; phone: string; district: string; landSize: string; primaryCrop?: string; primaryCrops?: string[] } | null;
+  activeDistrict?: string;
+  weatherCondition?: string;
+  weatherTemp?: number;
 }
 
 export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
@@ -47,6 +50,9 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
   language,
   initialPrompt,
   currentUser,
+  activeDistrict,
+  weatherCondition,
+  weatherTemp,
 }) => {
   const isBn = language === 'bn';
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -81,15 +87,30 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
     ? normalizePhone(currentUser.phone) 
     : getActiveFarmerId();
 
-  const getGreetingMessage = (lang: Language): ChatMessage => ({
-    id: 'init-greeting',
-    sender: 'bot',
-    text: lang === 'bn'
-      ? `হ্যালো${currentUser?.name ? ` ${currentUser.name} ভাই` : ''}! আমি আপনার কৃষি গাইড এআই কৃষিবিদ। ফসলের রোগবালাই, সার-কীটনাশকের সঠিক মাত্রা বা আবহাওয়া সংক্রান্ত যেকোনো প্রশ্ন করতে পারেন। পূর্ববর্তী চ্যাট দেখতে উপরের "হিস্টোরি" বাটনে ক্লিক করুন।`
-      : `Hello${currentUser?.name ? ` ${currentUser.name}` : ''}! I am your Krishi Guide AI Agronomist. Ask me anything about crop health, fertilizer doses, or weather. Click "History" above to view past conversations.`,
-    timestamp: 'Just now',
-    createdAt: new Date().toISOString(),
-  });
+  const resolvedDistrict = activeDistrict || currentUser?.district || 'Dhaka';
+
+  const getGreetingMessage = (lang: Language): ChatMessage => {
+    const districtBn = getDistrictNameBn(resolvedDistrict);
+    const weatherSnippetBn =
+      typeof weatherTemp === 'number' && weatherCondition
+        ? `${districtBn} জেলার বর্তমান ${weatherTemp}°C (${weatherCondition}) আবহাওয়া অনুযায়ী`
+        : `${districtBn} জেলার ফসল ও আবহাওয়া অনুযায়ী`;
+    const weatherSnippetEn =
+      typeof weatherTemp === 'number' && weatherCondition
+        ? `calibrated for ${resolvedDistrict} (${weatherTemp}°C · ${weatherCondition})`
+        : `ready for ${resolvedDistrict}`;
+
+    return {
+      id: 'init-greeting',
+      sender: 'bot',
+      text:
+        lang === 'bn'
+          ? `আসসালামু আলাইকুম${currentUser?.name ? ` ${currentUser.name} ভাই` : ''}! আমি আপনার কৃষি গাইড এআই কৃষিবিদ — ${weatherSnippetBn} আপনাকে সহায়তা করতে প্রস্তুত। ফসলের রোগ, সার-বালাইনাশকের সঠিক মাত্রা বা সেচের পরামর্শ জানতে যেকোনো প্রশ্ন করুন!`
+          : `Hello${currentUser?.name ? ` ${currentUser.name}` : ''}! I am your Krishi Guide AI Agronomist, ${weatherSnippetEn}. Ask me about crop diseases, BARC fertilizer doses, irrigation, or weather risk.`,
+      timestamp: lang === 'bn' ? 'এখনই' : 'Just now',
+      createdAt: new Date().toISOString(),
+    };
+  };
 
   // Active chat messages on screen (starts fresh on open)
   const [messages, setMessages] = useState<ChatMessage[]>([getGreetingMessage(language)]);
@@ -103,7 +124,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
         setMessages([getGreetingMessage(chatLanguage)]);
       }
     }
-  }, [isOpen]);
+  }, [isOpen, resolvedDistrict, weatherCondition, weatherTemp]);
 
   // Group user questions and bot responses from all Firebase history
   const historyConversations = useMemo(() => {
@@ -520,23 +541,20 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[2px] transition-opacity">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-md transition-opacity">
       {/* Sliding Drawer Container */}
-      <div className="w-full sm:max-w-md bg-[#F5F7F8] h-full shadow-2xl flex flex-col border-l border-gray-200 animate-in slide-in-from-right duration-300">
+      <div className="w-full sm:max-w-md glass-modal h-full flex flex-col border-l border-white/60 dark:border-white/15 animate-in slide-in-from-right duration-300">
         
         {/* Drawer Header */}
-        <div className="bg-[#1E5128] text-white p-3 sm:p-3.5 flex items-center justify-between shadow-md">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center border border-white/30 text-yellow-300 flex-shrink-0">
+        <div className="glass-hero-emerald text-white p-3.5 sm:p-4 flex items-center justify-between shadow-md">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 text-[#D8E9A8] flex-shrink-0">
               <Bot className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <div className="flex items-center space-x-1.5">
-                <h3 className="font-bold text-xs sm:text-sm leading-tight">
-                  {chatLanguage === 'bn' ? 'স্মার্ট এআই কৃষিবিদ' : 'Smart AI Agronomist'}
-                </h3>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-              </div>
+              <h3 className="font-bold text-xs sm:text-sm leading-tight tracking-tight">
+                {chatLanguage === 'bn' ? 'স্মার্ট এআই কৃষিবিদ' : 'Smart AI Agronomist'}
+              </h3>
             </div>
           </div>
 
@@ -546,10 +564,10 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
               id="open-chat-history-btn"
               type="button"
               onClick={() => setShowHistoryView((prev) => !prev)}
-              className={`text-xs px-2.5 py-1.5 rounded-lg border font-semibold flex items-center space-x-1 transition-all cursor-pointer ${
+              className={`text-xs px-2.5 py-1.5 rounded-xl border font-semibold flex items-center space-x-1 transition-all cursor-pointer whitespace-nowrap ${
                 showHistoryView
                   ? 'bg-white text-[#1E5128] border-white shadow-sm'
-                  : 'bg-white/15 hover:bg-white/25 border-white/30 text-white'
+                  : 'bg-white/15 hover:bg-white/25 border-white/25 text-white backdrop-blur-md'
               }`}
               title={
                 chatLanguage === 'bn'
@@ -560,7 +578,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
               <History className="w-3.5 h-3.5 text-[#D8E9A8]" />
               <span>{chatLanguage === 'bn' ? 'হিস্টোরি' : 'History'}</span>
               {historyConversations.length > 0 && (
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black leading-none ${
+                <span className={`font-mono-tabular px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none ${
                   showHistoryView ? 'bg-[#1E5128] text-white' : 'bg-emerald-400 text-[#1E5128]'
                 }`}>
                   {historyConversations.length}
@@ -573,7 +591,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
               id="chat-lang-toggle-btn"
               type="button"
               onClick={() => setChatLanguage((prev) => (prev === 'bn' ? 'en' : 'bn'))}
-              className="bg-white/10 hover:bg-white/20 text-xs px-2 py-1.5 rounded-lg border border-white/20 text-white font-medium flex items-center space-x-1 cursor-pointer"
+              className="bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs px-2 py-1.5 rounded-xl border border-white/25 text-white font-medium flex items-center space-x-1 cursor-pointer whitespace-nowrap"
               title="Toggle Chat Language"
             >
               <Globe className="w-3 h-3 text-[#D8E9A8]" />
@@ -585,7 +603,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
               id="close-chat-drawer-btn"
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-full hover:bg-white/20 transition-colors text-white cursor-pointer"
+              className="p-1.5 rounded-full bg-white/10 hover:bg-white/25 transition-colors text-white cursor-pointer border border-white/15"
               aria-label="Close Chat"
             >
               <X className="w-5 h-5" />
@@ -595,15 +613,15 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
 
         {/* Cloud Synced Notification Banner */}
         {hasClearedNotice && (
-          <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-1.5 text-center text-xs text-emerald-800 font-medium flex items-center justify-center space-x-1 animate-in fade-in">
-            <Check className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="bg-emerald-500/12 backdrop-blur-md border-b border-emerald-300/50 dark:border-emerald-400/30 px-4 py-1.5 text-center text-xs text-emerald-900 dark:text-emerald-200 font-medium flex items-center justify-center space-x-1 animate-in fade-in">
+            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>{chatLanguage === 'bn' ? 'চ্যাট হিস্টোরি সফলভাবে মুছে ফেলা হয়েছে।' : 'Chat history successfully cleared.'}</span>
           </div>
         )}
 
         {deleteNotice && (
-          <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-1.5 text-center text-xs text-emerald-800 font-medium flex items-center justify-center space-x-1 animate-in fade-in">
-            <Check className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="bg-emerald-500/12 backdrop-blur-md border-b border-emerald-300/50 dark:border-emerald-400/30 px-4 py-1.5 text-center text-xs text-emerald-900 dark:text-emerald-200 font-medium flex items-center justify-center space-x-1 animate-in fade-in">
+            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>{deleteNotice}</span>
           </div>
         )}
@@ -611,14 +629,14 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
         {/* Content Area: History Panel OR Active Live Chat */}
         {showHistoryView ? (
           /* Dedicated History & Archive Panel */
-          <div className="flex-1 flex flex-col overflow-hidden bg-[#F5F7F8]">
+          <div className="flex-1 flex flex-col overflow-hidden bg-white/20 dark:bg-transparent backdrop-blur-md">
             {/* History Controls Bar */}
-            <div className="p-3.5 bg-white border-b border-gray-200 shadow-2xs">
+            <div className="p-3.5 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border-b border-white/60 dark:border-white/10 shadow-2xs">
               <div className="flex items-center justify-between mb-2">
                 <button
                   type="button"
                   onClick={() => setShowHistoryView(false)}
-                  className="text-xs font-semibold text-[#1E5128] hover:text-[#163e1e] flex items-center space-x-1 cursor-pointer"
+                  className="text-xs font-semibold text-[#1E5128] dark:text-emerald-300 hover:text-[#163e1e] dark:hover:text-emerald-200 flex items-center space-x-1 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>{chatLanguage === 'bn' ? 'চ্যাটে ফিরে যান' : 'Back to Chat'}</span>
@@ -628,9 +646,9 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                   <button
                     type="button"
                     onClick={handleStartNewChat}
-                    className="text-[11px] font-semibold text-[#1E5128] hover:text-[#163e1e] hover:bg-[#EAF5EC] px-2 py-1 rounded-lg border border-[#BDE8CB] flex items-center space-x-1 cursor-pointer transition-colors"
+                    className="text-[11px] font-semibold text-[#1E5128] dark:text-emerald-200 hover:bg-emerald-500/15 px-2.5 py-1 rounded-xl border border-emerald-300/60 dark:border-emerald-400/30 bg-white/70 dark:bg-white/10 flex items-center space-x-1 cursor-pointer transition-colors whitespace-nowrap"
                   >
-                    <Plus className="w-3 h-3 text-[#1E5128]" />
+                    <Plus className="w-3 h-3 text-[#1E5128] dark:text-emerald-300" />
                     <span>{chatLanguage === 'bn' ? 'নতুন চ্যাট' : 'New Chat'}</span>
                   </button>
 
@@ -639,7 +657,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                       id="clear-all-history-btn"
                       type="button"
                       onClick={handleClearChatHistory}
-                      className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded-lg border border-rose-200 flex items-center space-x-1 cursor-pointer transition-colors"
+                      className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 px-2.5 py-1 rounded-xl border border-rose-300/60 dark:border-rose-400/30 bg-white/70 dark:bg-white/10 flex items-center space-x-1 cursor-pointer transition-colors whitespace-nowrap"
                       title={chatLanguage === 'bn' ? 'সকল হিস্টোরি মুছুন' : 'Clear all history'}
                     >
                       <Trash2 className="w-3 h-3" />
@@ -651,11 +669,11 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
 
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold text-gray-900 flex items-center space-x-1.5">
-                    <History className="w-4 h-4 text-[#1E5128]" />
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
+                    <History className="w-4 h-4 text-[#1E5128] dark:text-emerald-400" />
                     <span>{chatLanguage === 'bn' ? 'পূর্ববর্তী চ্যাট আর্কাইভ' : 'Archived Chat History'}</span>
                   </h4>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                     {chatLanguage === 'bn'
                       ? `ফায়ারবেসে সংরক্ষিত মোট ${historyConversations.length} টি কথোপকথন (ক্লিক করে চ্যাটে লোড করুন)`
                       : `${historyConversations.length} saved conversations in Firebase (Click to load)`}
@@ -666,7 +684,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
               {/* Search in History */}
               {historyConversations.length > 1 && (
                 <div className="mt-2.5 relative">
-                  <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={historySearchQuery}
@@ -676,7 +694,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                         ? 'আগের প্রশ্ন বা উত্তর খুঁজুন...'
                         : 'Search questions or answers...'
                     }
-                    className="w-full bg-[#F5F7F8] border border-gray-200 rounded-lg pl-8 pr-3 py-1.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#1E5128]"
+                    className="w-full glass-input rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400"
                   />
                 </div>
               )}
@@ -686,15 +704,15 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
             <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
               {filteredHistory.length === 0 ? (
                 <div className="text-center py-12 px-4">
-                  <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-3 text-[#1E5128]">
-                    <History className="w-6 h-6 text-[#4E9F3D]" />
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-300/60 dark:border-emerald-400/35 backdrop-blur-md flex items-center justify-center mx-auto mb-3 text-[#1E5128] dark:text-emerald-300">
+                    <History className="w-6 h-6 text-[#4E9F3D] dark:text-emerald-400" />
                   </div>
-                  <h5 className="text-sm font-bold text-gray-800">
+                  <h5 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                     {historySearchQuery
                       ? (chatLanguage === 'bn' ? 'কোনো মিল পাওয়া যায়নি' : 'No matching conversations')
                       : (chatLanguage === 'bn' ? 'কোনো পূর্ববর্তী সংরক্ষিত চ্যাট নেই' : 'No past chat history found')}
                   </h5>
-                  <p className="text-xs text-gray-500 mt-1 max-w-xs mx-auto">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
                     {chatLanguage === 'bn'
                       ? 'এআই কৃষিবিদকে আপনি যে প্রশ্ন করবেন, তা স্বয়ংক্রিয়ভাবে এখানে সংরক্ষিত থাকবে এবং যেকোনো সময় লোড করে পড়া যাবে।'
                       : 'Any questions you ask the AI will be saved here automatically and can be loaded anytime.'}
@@ -702,7 +720,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                   <button
                     type="button"
                     onClick={handleStartNewChat}
-                    className="mt-4 px-3.5 py-1.5 rounded-lg bg-[#1E5128] hover:bg-[#163e1e] text-white text-xs font-semibold inline-flex items-center space-x-1.5 shadow-sm cursor-pointer"
+                    className="mt-4 px-4 py-2 rounded-xl glass-hero-emerald text-white text-xs font-semibold inline-flex items-center space-x-1.5 shadow-sm cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{chatLanguage === 'bn' ? 'নতুন প্রশ্ন শুরু করুন' : 'Start Fresh Chat'}</span>
@@ -716,9 +734,9 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                       <button
                         type="button"
                         onClick={handleLoadAllHistory}
-                        className="text-[11px] text-[#1E5128] hover:text-[#163e1e] font-semibold flex items-center space-x-1 cursor-pointer bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition-colors"
+                        className="text-[11px] text-[#1E5128] dark:text-emerald-200 font-semibold flex items-center space-x-1 cursor-pointer bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-300/60 dark:border-emerald-400/35 backdrop-blur-md px-2.5 py-1 rounded-xl transition-colors"
                       >
-                        <BookOpen className="w-3 h-3 text-[#1E5128]" />
+                        <BookOpen className="w-3 h-3 text-[#1E5128] dark:text-emerald-300" />
                         <span>{chatLanguage === 'bn' ? 'সব বার্তা একসাথে চ্যাটে লোড করুন' : 'Load All Messages to Chat'}</span>
                       </button>
                     </div>
@@ -728,7 +746,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                     <div
                       key={item.id}
                       onClick={() => handleLoadConversation(item)}
-                      className="bg-white rounded-xl p-3 border border-gray-200/90 shadow-2xs hover:border-[#1E5128] hover:shadow-sm transition-all cursor-pointer group"
+                      className="glass-panel-subtle rounded-2xl p-3.5 hover:bg-white/85 dark:hover:bg-white/12 hover:border-emerald-400/70 transition-all cursor-pointer group"
                     >
                       {/* Card Header with Question & Delete */}
                       <div className="flex items-start justify-between gap-2">
@@ -737,16 +755,16 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                             Q
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs font-bold text-gray-900 break-words group-hover:text-[#1E5128] transition-colors">
+                            <p className="text-xs font-bold text-slate-900 dark:text-white break-words group-hover:text-[#1E5128] dark:group-hover:text-emerald-300 transition-colors">
                               {item.userMsg.text}
                             </p>
-                            <div className="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
-                              <span className="flex items-center space-x-0.5">
+                            <div className="flex items-center space-x-2 text-[10px] text-slate-400 mt-1">
+                              <span className="flex items-center space-x-0.5 font-mono-tabular">
                                 <Calendar className="w-2.5 h-2.5 mr-0.5" />
                                 {item.userMsg.timestamp}
                               </span>
                               <span>•</span>
-                              <span className="text-emerald-600 font-medium flex items-center">
+                              <span className="text-emerald-700 dark:text-emerald-400 font-medium flex items-center">
                                 <Cloud className="w-2.5 h-2.5 mr-0.5" />
                                 {chatLanguage === 'bn' ? 'সংরক্ষিত' : 'Saved'}
                               </span>
@@ -762,7 +780,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                             handleDeleteConversation(item.userMsg.id, item.botMsg?.id);
                           }}
                           disabled={deletingId === item.userMsg.id}
-                          className="p-1.5 rounded-md hover:bg-rose-50 text-gray-400 hover:text-rose-600 transition-colors flex-shrink-0 cursor-pointer disabled:opacity-50"
+                          className="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors flex-shrink-0 cursor-pointer disabled:opacity-50"
                           title={chatLanguage === 'bn' ? 'এই আলোচনাটি মুছে ফেলুন' : 'Delete this conversation'}
                         >
                           {deletingId === item.userMsg.id ? (
@@ -775,25 +793,25 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
 
                       {/* Answer Preview */}
                       {item.botMsg && (
-                        <div className="mt-2.5 pt-2.5 border-t border-gray-100 flex items-start space-x-2">
-                          <div className="w-5 h-5 rounded-full bg-emerald-50 text-[#1E5128] border border-emerald-200 flex items-center justify-center flex-shrink-0 text-[10px] mt-0.5">
-                            <Bot className="w-3 h-3 text-[#1E5128]" />
+                        <div className="mt-2.5 pt-2.5 border-t border-slate-200/50 dark:border-white/10 flex items-start space-x-2">
+                          <div className="w-5 h-5 rounded-full bg-emerald-500/15 text-[#1E5128] dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-400/30 flex items-center justify-center flex-shrink-0 text-[10px] mt-0.5">
+                            <Bot className="w-3 h-3 text-[#1E5128] dark:text-emerald-300" />
                           </div>
-                          <p className="text-[11px] text-gray-600 line-clamp-2 leading-relaxed flex-1">
+                          <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed flex-1">
                             {item.botMsg.text}
                           </p>
                         </div>
                       )}
 
                       {/* Load & Read Action Bar */}
-                      <div className="mt-2.5 pt-2 border-t border-gray-50 flex items-center justify-between">
-                        <span className="text-[10px] text-gray-400">
+                      <div className="mt-2.5 pt-2 border-t border-slate-200/40 dark:border-white/10 flex items-center justify-between">
+                        <span className="text-[10px] text-slate-400">
                           {chatLanguage === 'bn' ? 'পড়তে ক্লিক করুন' : 'Click to load & read'}
                         </span>
-                        <div className="text-[11px] font-bold text-[#1E5128] group-hover:text-[#163e1e] flex items-center space-x-1">
+                        <div className="text-[11px] font-bold text-[#1E5128] dark:text-emerald-300 group-hover:text-[#163e1e] dark:group-hover:text-emerald-200 flex items-center space-x-1">
                           <BookOpen className="w-3 h-3" />
                           <span>{chatLanguage === 'bn' ? 'চ্যাটে লোড করুন' : 'Load into Chat'}</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-[#1E5128] group-hover:translate-x-0.5 transition-transform" />
+                          <ChevronRight className="w-3.5 h-3.5 text-[#1E5128] dark:text-emerald-300 group-hover:translate-x-0.5 transition-transform" />
                         </div>
                       </div>
                     </div>
@@ -803,14 +821,14 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
             </div>
 
             {/* Bottom Quick Return Bar */}
-            <div className="p-3 bg-white border-t border-gray-200 flex items-center justify-between">
-              <span className="text-xs text-gray-500">
+            <div className="p-3 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md border-t border-white/60 dark:border-white/10 flex items-center justify-between">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 {chatLanguage === 'bn' ? 'নতুন চ্যাট শুরু করতে চান?' : 'Want to start a new chat?'}
               </span>
               <button
                 type="button"
                 onClick={handleStartNewChat}
-                className="px-3 py-1.5 rounded-lg bg-[#1E5128] hover:bg-[#163e1e] text-white text-xs font-semibold flex items-center space-x-1.5 shadow-sm cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl glass-hero-emerald text-white text-xs font-semibold flex items-center space-x-1.5 shadow-sm cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{chatLanguage === 'bn' ? 'নতুন চ্যাট শুরু করুন' : 'Start Fresh Chat'}</span>
@@ -821,17 +839,17 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
           /* Live Interactive Chat Interface */
           <>
             {/* Message Thread */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-gradient-to-b from-white/15 to-emerald-50/20 dark:from-transparent dark:to-emerald-950/20">
               {/* If an archived chat was loaded, show clear banner */}
               {loadedConversationInfo ? (
-                <div className="bg-amber-50 border border-amber-200/90 rounded-xl p-2.5 mb-2 flex items-center justify-between text-xs text-amber-900 shadow-2xs">
+                <div className="bg-amber-500/12 backdrop-blur-md border border-amber-300/60 dark:border-amber-400/35 rounded-2xl p-2.5 mb-2 flex items-center justify-between text-xs text-amber-950 dark:text-amber-200 shadow-2xs">
                   <div className="flex items-center space-x-2 min-w-0 flex-1 pr-2">
-                    <History className="w-4 h-4 text-amber-700 flex-shrink-0" />
+                    <History className="w-4 h-4 text-amber-700 dark:text-amber-400 flex-shrink-0" />
                     <div className="min-w-0">
                       <div className="font-bold text-xs truncate">
                         {chatLanguage === 'bn' ? 'পূর্ববর্তী সংরক্ষিত চ্যাট লোড করা হয়েছে' : 'Archived past chat loaded'}
                       </div>
-                      <div className="text-[10px] text-amber-800 truncate">
+                      <div className="text-[10px] text-amber-800 dark:text-amber-300/90 truncate">
                         "{loadedConversationInfo.title}"
                       </div>
                     </div>
@@ -839,9 +857,9 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                   <button
                     type="button"
                     onClick={handleStartNewChat}
-                    className="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-[11px] font-bold text-emerald-800 flex items-center space-x-1 flex-shrink-0 cursor-pointer shadow-2xs"
+                    className="px-2.5 py-1 bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-amber-300/70 dark:border-amber-400/40 rounded-xl text-[11px] font-bold text-emerald-800 dark:text-emerald-200 flex items-center space-x-1 flex-shrink-0 cursor-pointer shadow-2xs whitespace-nowrap"
                   >
-                    <Plus className="w-3.5 h-3.5 text-emerald-600" />
+                    <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>{chatLanguage === 'bn' ? 'নতুন চ্যাট' : 'New Chat'}</span>
                   </button>
                 </div>
@@ -855,7 +873,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                   }`}
                 >
                   {msg.sender === 'bot' && (
-                    <div className="w-7 h-7 rounded-full bg-[#1E5128] text-white flex items-center justify-center flex-shrink-0 text-xs shadow-sm mt-0.5">
+                    <div className="w-7 h-7 rounded-full glass-hero-emerald text-white flex items-center justify-center flex-shrink-0 text-xs shadow-sm mt-0.5">
                       <Bot className="w-4 h-4 text-[#D8E9A8]" />
                     </div>
                   )}
@@ -865,7 +883,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeleteSingleMessage(msg.id)}
-                      className="opacity-0 group-hover:opacity-100 hover:opacity-100 text-gray-300 hover:text-rose-500 p-1 transition-opacity cursor-pointer self-center"
+                      className="opacity-0 group-hover:opacity-100 hover:opacity-100 text-slate-400 hover:text-rose-500 p-1 transition-opacity cursor-pointer self-center"
                       title={chatLanguage === 'bn' ? 'মুছে ফেলুন' : 'Delete message'}
                     >
                       <Trash2 className="w-3 h-3" />
@@ -875,21 +893,21 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                   <div
                     className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-sm ${
                       msg.sender === 'user'
-                        ? 'bg-[#1E5128] text-white rounded-br-none'
-                        : 'bg-white text-gray-900 border border-gray-200 rounded-bl-none'
+                        ? 'glass-hero-emerald text-white rounded-br-none'
+                        : 'bg-white/80 dark:bg-white/12 backdrop-blur-md text-slate-900 dark:text-slate-100 border border-white/80 dark:border-white/15 rounded-bl-none'
                     }`}
                   >
                     <div className="whitespace-pre-wrap">{msg.text}</div>
 
                     {/* Bot Voice Audio Read-out for farmers */}
                     {msg.sender === 'bot' && (
-                      <div className="text-[9px] mt-1.5 text-right text-gray-400">
+                      <div className="text-[9px] mt-1.5 text-right text-slate-400 font-mono-tabular">
                         <span>{msg.timestamp}</span>
                       </div>
                     )}
 
                     {msg.sender === 'user' && (
-                      <div className="text-[9px] mt-1.5 flex items-center justify-end space-x-1 text-green-200">
+                      <div className="text-[9px] mt-1.5 flex items-center justify-end space-x-1 text-emerald-100/80 font-mono-tabular">
                         <span>{msg.timestamp}</span>
                         <Cloud className="w-2.5 h-2.5 opacity-70" title="Firebase Saved" />
                       </div>
@@ -897,7 +915,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                   </div>
 
                   {msg.sender === 'user' && (
-                    <div className="w-7 h-7 rounded-full bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 text-xs shadow-sm mt-0.5">
+                    <div className="w-7 h-7 rounded-full bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 text-xs shadow-sm mt-0.5 border border-white/30">
                       <User className="w-4 h-4" />
                     </div>
                   )}
@@ -905,8 +923,8 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
               ))}
 
               {loading && (
-                <div className="flex items-center space-x-2 text-gray-500 text-xs bg-white p-3 rounded-2xl border border-gray-200 w-max shadow-sm">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#1E5128]" />
+                <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-200 text-xs bg-white/80 dark:bg-white/12 backdrop-blur-md p-3 rounded-2xl border border-white/80 dark:border-white/15 w-max shadow-sm">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#1E5128] dark:text-emerald-400" />
                   <span>{chatLanguage === 'bn' ? 'এআই কৃষিবিদ চিন্তা করছে...' : 'Agronomist is drafting advice...'}</span>
                 </div>
               )}
@@ -915,8 +933,8 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
             </div>
 
             {/* Quick Prompt Pills */}
-            <div className="px-3 pt-2 pb-1 bg-white border-t border-gray-200/80">
-              <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1 flex items-center">
+            <div className="px-3 pt-2 pb-1.5 bg-white/60 dark:bg-slate-900/55 backdrop-blur-md border-t border-white/60 dark:border-white/10">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-1 flex items-center">
                 <span>{chatLanguage === 'bn' ? 'দ্রুত পরামর্শ প্রশ্ন' : 'Quick Prompt Suggestions'}</span>
               </div>
               <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -926,7 +944,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                     type="button"
                     onClick={() => handleSendMessage(prompt)}
                     disabled={loading}
-                    className="whitespace-nowrap text-[11px] font-semibold bg-[#EAF5EC] hover:bg-[#d8eedb] active:bg-[#c9e7cc] text-[#1E5128] px-2.5 py-1 rounded-full border border-[#BDE8CB] transition-colors flex-shrink-0 cursor-pointer"
+                    className="whitespace-nowrap text-[11px] font-semibold bg-emerald-500/12 hover:bg-emerald-500/20 text-[#1E5128] dark:text-emerald-200 px-2.5 py-1 rounded-full border border-emerald-300/60 dark:border-emerald-400/30 backdrop-blur-sm transition-colors flex-shrink-0 cursor-pointer"
                   >
                     {prompt}
                   </button>
@@ -937,10 +955,10 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
             {/* Voice Listening Active Notification / Live Audio Wave */}
             {(isListening || voiceStatusText) && (
               <div
-                className={`px-3.5 py-2 flex items-center justify-between text-xs transition-all border-t ${
+                className={`px-3.5 py-2 flex items-center justify-between text-xs transition-all border-t backdrop-blur-md ${
                   isListening
-                    ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                    : 'bg-amber-50 text-amber-900 border-amber-300'
+                    ? 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 border-emerald-300/60 dark:border-emerald-400/35'
+                    : 'bg-amber-500/15 text-amber-950 dark:text-amber-200 border-amber-300/60 dark:border-amber-400/35'
                 }`}
               >
                 <div className="flex items-center space-x-2.5 min-w-0">
@@ -967,7 +985,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                   <button
                     type="button"
                     onClick={stopVoiceRecognition}
-                    className="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 transition-colors ml-2 flex-shrink-0 cursor-pointer"
+                    className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 transition-colors ml-2 flex-shrink-0 cursor-pointer"
                   >
                     {chatLanguage === 'bn' ? 'সম্পন্ন / থামান' : 'Done / Stop'}
                   </button>
@@ -976,7 +994,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
             )}
 
             {/* Chat Input Field with Voice Mic & Send */}
-            <div className="p-3 bg-white border-t border-gray-200 flex items-center space-x-2">
+            <div className="p-3 bg-white/70 dark:bg-slate-900/65 backdrop-blur-md border-t border-white/60 dark:border-white/10 flex items-center space-x-2">
               {/* Farmer Voice Texting Mic Button */}
               <button
                 id="farmer-voice-text-btn"
@@ -985,8 +1003,8 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                 disabled={loading}
                 className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all cursor-pointer shadow-2xs ${
                   isListening
-                    ? 'bg-rose-600 text-white animate-pulse ring-4 ring-rose-200'
-                    : 'bg-[#EAF5EC] hover:bg-[#d5eed8] active:scale-95 text-[#1E5128] border border-[#BDE8CB] hover:border-[#1E5128]'
+                    ? 'bg-rose-600 text-white animate-pulse ring-4 ring-rose-200 dark:ring-rose-500/30'
+                    : 'bg-emerald-500/12 hover:bg-emerald-500/20 active:scale-95 text-[#1E5128] dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-400/35'
                 }`}
                 title={
                   isListening
@@ -998,7 +1016,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                 {isListening ? (
                   <MicOff className="w-4 h-4 text-white" />
                 ) : (
-                  <Mic className="w-4 h-4 text-[#1E5128]" />
+                  <Mic className="w-4 h-4 text-[#1E5128] dark:text-emerald-300" />
                 )}
               </button>
 
@@ -1022,10 +1040,10 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                         : 'Ask question or tap mic to speak...')
                 }
                 disabled={loading}
-                className={`flex-1 bg-[#F5F7F8] border rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-900 focus:outline-none transition-all ${
+                className={`flex-1 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 transition-all ${
                   isListening
-                    ? 'border-rose-400 ring-2 ring-rose-200 bg-rose-50/40 placeholder-rose-500'
-                    : 'border-gray-200 focus:ring-2 focus:ring-[#1E5128] focus:border-transparent'
+                    ? 'border border-rose-400 ring-2 ring-rose-200 dark:ring-rose-500/30 bg-rose-50/60 dark:bg-rose-950/40 placeholder-rose-500 dark:placeholder-rose-300 focus:outline-none'
+                    : 'glass-input'
                 }`}
               />
 
@@ -1037,7 +1055,7 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
                   handleSendMessage();
                 }}
                 disabled={loading || !inputMessage.trim()}
-                className="w-10 h-10 rounded-xl bg-[#1E5128] hover:bg-[#163e1e] active:scale-95 disabled:opacity-50 text-white flex items-center justify-center flex-shrink-0 shadow transition-all cursor-pointer"
+                className="w-10 h-10 rounded-xl glass-hero-emerald hover:brightness-110 active:scale-95 disabled:opacity-50 text-white flex items-center justify-center flex-shrink-0 shadow transition-all cursor-pointer"
                 aria-label="Send"
               >
                 <Send className="w-4 h-4" />

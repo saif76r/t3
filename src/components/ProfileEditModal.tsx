@@ -183,13 +183,13 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto pt-safe pb-safe">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/45 backdrop-blur-md overflow-y-auto pt-safe pb-safe">
       <div 
-        className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150"
+        className="relative w-full max-w-lg glass-modal rounded-3xl overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="bg-[#1E5128] text-white px-5 py-4 flex items-center justify-between">
+        <div className="glass-hero-emerald text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <User className="w-5 h-5 text-[#D8E9A8]" />
             <h3 className="font-bold text-base sm:text-lg">
@@ -199,7 +199,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-white/85 hover:text-white bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -210,24 +210,24 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
         <form onSubmit={handleSave} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
           {/* Error & Success Alerts */}
           {errorMessage && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center space-x-2">
+            <div className="p-3 bg-red-500/10 dark:bg-red-500/15 backdrop-blur-md border border-red-300/60 dark:border-rose-400/35 text-red-800 dark:text-rose-200 text-xs rounded-2xl flex items-center space-x-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {saveSuccess && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl flex items-center space-x-2 font-bold">
-              <Check className="w-4 h-4 flex-shrink-0 text-emerald-600" />
+            <div className="p-3 bg-emerald-500/15 backdrop-blur-md border border-emerald-300/60 dark:border-emerald-400/35 text-emerald-900 dark:text-emerald-200 text-xs rounded-2xl flex items-center space-x-2 font-bold">
+              <Check className="w-4 h-4 flex-shrink-0 text-emerald-700 dark:text-emerald-300" />
               <span>{isBn ? 'প্রোফাইল সফলভাবে আপডেট করা হয়েছে!' : 'Profile updated successfully!'}</span>
             </div>
           )}
 
           {/* Picture Upload Section */}
-          <div className="bg-[#F8FAF9] p-4 rounded-xl border border-gray-200 text-center space-y-3">
+          <div className="glass-panel-subtle p-4 rounded-2xl text-center space-y-3">
             <div className="flex flex-col items-center">
               <div className="relative group">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-3 border-[#1E5128] overflow-hidden bg-white shadow-md flex items-center justify-center">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-3 border-emerald-700 dark:border-emerald-400 overflow-hidden bg-white/85 dark:bg-slate-900 shadow-md flex items-center justify-center">
                   {photoUrl ? (
                     <img
                       src={photoUrl}
@@ -235,14 +235,14 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <User className="w-14 h-14 text-gray-400" />
+                    <User className="w-14 h-14 text-slate-400" />
                   )}
                 </div>
 
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute bottom-1 right-1 p-2 bg-[#1E5128] hover:bg-[#163e1e] text-white rounded-full shadow-lg border-2 border-white transition-transform active:scale-90 cursor-pointer"
+                  className="absolute bottom-1 right-1 p-2 glass-hero-emerald hover:brightness-110 text-white rounded-full shadow-lg border-2 border-white transition-transform active:scale-90 cursor-pointer"
                   title={isBn ? 'ছবি নির্বাচন করুন' : 'Change Photo'}
                 >
                   <Camera className="w-4 h-4 text-[#D8E9A8]" />
@@ -263,7 +263,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3.5 py-1.5 bg-[#1E5128] hover:bg-[#163e1e] text-white text-xs font-semibold rounded-lg shadow-2xs flex items-center space-x-1.5 transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 glass-hero-emerald hover:brightness-110 text-white text-xs font-semibold rounded-xl flex items-center space-x-1.5 transition-all cursor-pointer whitespace-nowrap"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>{isBn ? 'নতুন ছবি আপলোড' : 'Upload Photo'}</span>
@@ -273,7 +273,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setPhotoUrl('')}
-                    className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg border border-red-200 flex items-center space-x-1 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-rose-300 text-xs font-semibold rounded-xl border border-red-300/60 dark:border-rose-400/35 flex items-center space-x-1 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{isBn ? 'মুছুন' : 'Remove'}</span>
@@ -283,8 +283,8 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
             </div>
 
             {/* Quick Avatar Presets */}
-            <div className="pt-2 border-t border-gray-200">
-              <span className="text-[11px] font-semibold text-gray-600 block mb-2">
+            <div className="pt-2.5 border-t border-white/60 dark:border-white/15">
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block mb-2">
                 {isBn ? 'অথবা কৃষি অবতার নির্বাচন করুন:' : 'Or choose an Agri Avatar:'}
               </span>
               <div className="grid grid-cols-4 gap-2">
@@ -293,10 +293,10 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                     key={av.id}
                     type="button"
                     onClick={() => setPhotoUrl(av.url)}
-                    className={`p-1 rounded-xl border flex flex-col items-center transition-all cursor-pointer ${
+                    className={`p-1.5 rounded-xl border flex flex-col items-center transition-all cursor-pointer ${
                       photoUrl === av.url
-                        ? 'border-[#1E5128] bg-emerald-50 ring-2 ring-[#1E5128]'
-                        : 'border-gray-200 hover:border-gray-400 bg-white'
+                        ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/15 ring-2 ring-emerald-500/30'
+                        : 'bg-white/60 dark:bg-white/5 border-white/80 dark:border-white/15 hover:bg-white/90 dark:hover:bg-white/12'
                     }`}
                   >
                     <img
@@ -304,7 +304,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                       alt={av.labelEn}
                       className="w-10 h-10 rounded-full object-cover"
                     />
-                    <span className="text-[9px] font-medium text-gray-700 mt-1 truncate max-w-[65px]">
+                    <span className="text-[9px] font-medium text-slate-700 dark:text-slate-300 mt-1 truncate max-w-[65px]">
                       {isBn ? av.labelBn : av.labelEn}
                     </span>
                   </button>
@@ -315,7 +315,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
 
           {/* Farmer Full Name */}
           <div>
-            <label className="block text-xs font-bold text-gray-800 mb-1">
+            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
               {isBn ? 'কৃষকের পূর্ণ নাম *' : 'Farmer Full Name *'}
             </label>
             <input
@@ -323,7 +323,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={isBn ? 'যেমন: মো. নাসিরুল ইসলাম' : 'e.g. Md. Nasirul Islam'}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E5128] focus:border-transparent"
+              className="w-full glass-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 rounded-xl"
               required
             />
           </div>
@@ -331,14 +331,14 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
           {/* District & Land Size Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-gray-800 mb-1 flex items-center">
-                <MapPin className="w-3.5 h-3.5 mr-1 text-[#1E5128]" />
+              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center">
+                <MapPin className="w-3.5 h-3.5 mr-1 text-emerald-700 dark:text-emerald-400" />
                 <span>{isBn ? 'জেলা (District)' : 'District'}</span>
               </label>
               <select
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E5128] bg-white cursor-pointer"
+                className="w-full glass-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
               >
                 {BANGLADESH_DISTRICTS.map((d) => (
                   <option key={d} value={d}>
@@ -349,7 +349,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-800 mb-1">
+              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
                 {isBn ? 'মোট আবাদি জমি (একর)' : 'Cultivated Land (Acres)'}
               </label>
               <input
@@ -359,15 +359,15 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                 value={landSize}
                 onChange={(e) => setLandSize(e.target.value)}
                 placeholder="3.5"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E5128]"
+                className="w-full glass-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 rounded-xl font-mono-tabular"
               />
             </div>
           </div>
 
           {/* Farming Experience Years */}
           <div>
-            <label className="block text-xs font-bold text-gray-800 mb-1 flex items-center">
-              <Calendar className="w-3.5 h-3.5 mr-1 text-[#1E5128]" />
+            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center">
+              <Calendar className="w-3.5 h-3.5 mr-1 text-emerald-700 dark:text-emerald-400" />
               <span>{isBn ? 'কৃষি অভিজ্ঞতা (বছর)' : 'Farming Experience (Years)'}</span>
             </label>
             <input
@@ -377,18 +377,18 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
               value={experienceYears}
               onChange={(e) => setExperienceYears(e.target.value)}
               placeholder="12"
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E5128]"
+              className="w-full glass-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 rounded-xl font-mono-tabular"
             />
           </div>
 
           {/* Primary Crops Multi-select */}
           <div>
-            <label className="block text-xs font-bold text-gray-800 mb-1 flex items-center justify-between">
+            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center justify-between">
               <span className="flex items-center">
-                <Sprout className="w-3.5 h-3.5 mr-1 text-[#1E5128]" />
+                <Sprout className="w-3.5 h-3.5 mr-1 text-emerald-700 dark:text-emerald-400" />
                 {isBn ? 'প্রধান চাষকৃত ফসলসমূহ' : 'Primary Crops'}
               </span>
-              <span className="text-[10px] text-gray-500 font-normal">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
                 {isBn ? 'একাধিক নির্বাচন করুন' : 'Select multiple'}
               </span>
             </label>
@@ -400,10 +400,10 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                     key={crop.id}
                     type="button"
                     onClick={() => toggleCrop(crop.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center space-x-1 ${
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center space-x-1 whitespace-nowrap ${
                       isSelected
-                        ? 'bg-[#1E5128] text-white shadow-2xs'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ? 'glass-hero-emerald text-white'
+                        : 'glass-panel-subtle text-slate-700 dark:text-slate-200 hover:bg-white/85 dark:hover:bg-white/12'
                     }`}
                   >
                     {isSelected && <Check className="w-3 h-3 text-[#D8E9A8]" />}
@@ -416,7 +416,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
 
           {/* Farm Bio / Note */}
           <div>
-            <label className="block text-xs font-bold text-gray-800 mb-1">
+            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
               {isBn ? 'খামারের সংক্ষিপ্ত বিবরণ বা লক্ষ্য' : 'Farm Bio / Motto'}
             </label>
             <textarea
@@ -424,23 +424,23 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder={isBn ? 'যেমন: আধুনিক জাত ও সমন্বিত বালাই ব্যবস্থাপনা চর্চাকারী' : 'e.g. Modern climate-smart farmer'}
-              className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E5128]"
+              className="w-full glass-input px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 rounded-xl"
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 border-t border-gray-200 flex items-center justify-end space-x-2">
+          <div className="pt-3 border-t border-white/60 dark:border-white/15 flex items-center justify-end space-x-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 glass-panel-subtle hover:bg-white/85 dark:hover:bg-white/12 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
             >
               {isBn ? 'বাতিল' : 'Cancel'}
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-5 py-2 text-xs font-bold text-white bg-[#1E5128] hover:bg-[#163e1e] active:scale-95 disabled:opacity-60 rounded-xl shadow transition-all cursor-pointer flex items-center space-x-1.5"
+              className="px-5 py-2 text-xs font-bold text-white glass-hero-emerald hover:brightness-110 active:scale-95 disabled:opacity-60 rounded-xl transition-all cursor-pointer flex items-center space-x-1.5 whitespace-nowrap"
             >
               {isSaving ? (
                 <span>{isBn ? 'সংরক্ষণ হচ্ছে...' : 'Saving...'}</span>

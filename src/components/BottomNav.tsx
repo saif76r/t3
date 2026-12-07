@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Grid, Scan, Satellite, User } from 'lucide-react';
+import { Home, Sprout, Scan, Satellite, LayoutGrid } from 'lucide-react';
 import { Language } from '../types';
 
 interface BottomNavProps {
@@ -17,91 +17,56 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 }) => {
   const isBn = language === 'bn';
 
+  const navItems: {
+    id: 'home' | 'hub' | 'scan' | 'nasa' | 'profile';
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { id: 'home', label: isBn ? 'হোম' : 'Home', icon: Home },
+    { id: 'hub', label: isBn ? 'সেবা' : 'Hub', icon: Sprout },
+    { id: 'scan', label: isBn ? 'স্ক্যান' : 'Scan', icon: Scan },
+    { id: 'nasa', label: isBn ? 'মানচিত্র' : 'Map', icon: Satellite },
+    { id: 'profile', label: isBn ? 'প্রোফাইল' : 'Profile', icon: LayoutGrid },
+  ];
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/80 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-safe">
-      <div className="max-w-md mx-auto px-1.5 sm:px-4 py-1 sm:py-2 flex items-center justify-between">
-        {/* Home */}
-        <button
-          id="nav-home-btn"
-          type="button"
-          onClick={() => onSelectTab('home')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 px-0.5 min-h-[44px] transition-all duration-150 active:scale-90 cursor-pointer ${
-            currentTab === 'home' ? 'text-[#1E5128]' : 'text-gray-400 hover:text-gray-600'
-          }`}
-        >
-          <Home className={`w-5 h-5 ${currentTab === 'home' ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="text-[10px] font-bold mt-0.5 leading-none whitespace-nowrap">
-            {isBn ? 'হোম' : 'Home'}
-          </span>
-        </button>
-
-        {/* Hub / Services */}
-        <button
-          id="nav-hub-btn"
-          type="button"
-          onClick={() => onSelectTab('hub')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 px-0.5 min-h-[44px] transition-all duration-150 active:scale-90 cursor-pointer ${
-            currentTab === 'hub' ? 'text-[#1E5128]' : 'text-gray-400 hover:text-gray-600'
-          }`}
-        >
-          <Grid className={`w-5 h-5 ${currentTab === 'hub' ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="text-[10px] font-bold mt-0.5 leading-none whitespace-nowrap">
-            {isBn ? 'সার্ভিস' : 'Services'}
-          </span>
-        </button>
-
-        {/* Floating Quick Scan Action Button in Center */}
-        <div className="flex-1 flex justify-center -mt-5 sm:-mt-6 px-1">
-          <button
-            id="nav-scan-action-btn"
-            type="button"
-            onClick={() => onSelectTab('scan')}
-            className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#1E5128] hover:bg-[#163e1e] active:scale-90 text-white flex items-center justify-center shadow-lg border-3 sm:border-4 border-white transition-transform duration-150 cursor-pointer flex-shrink-0"
-            aria-label="Scan Leaf Disease"
-            title="Scan Leaf"
-          >
-            <Scan className="w-5 h-5 sm:w-6 sm:h-6 text-[#D8E9A8]" />
-          </button>
-        </div>
-
-        {/* NASA Earth */}
-        <button
-          id="nav-nasa-btn"
-          type="button"
-          onClick={() => onSelectTab('nasa')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 px-0.5 min-h-[44px] transition-all duration-150 active:scale-90 cursor-pointer ${
-            currentTab === 'nasa' ? 'text-[#1E5128]' : 'text-gray-400 hover:text-gray-600'
-          }`}
-        >
-          <Satellite className={`w-5 h-5 ${currentTab === 'nasa' ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="text-[10px] font-bold mt-0.5 leading-none whitespace-nowrap">
-            {isBn ? 'স্যাটেলাইট' : 'Satellite'}
-          </span>
-        </button>
-
-        {/* Profile */}
-        <button
-          id="nav-profile-btn"
-          type="button"
-          onClick={() => onSelectTab('profile')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 px-0.5 min-h-[44px] transition-all duration-150 active:scale-90 cursor-pointer ${
-            currentTab === 'profile' ? 'text-[#1E5128]' : 'text-gray-400 hover:text-gray-600'
-          }`}
-        >
-          {userPhotoUrl ? (
-            <div className={`w-5 h-5 rounded-full overflow-hidden border ${
-              currentTab === 'profile' ? 'border-[#1E5128] ring-1 ring-[#1E5128]' : 'border-gray-300'
-            }`}>
-              <img src={userPhotoUrl} alt="Profile" className="w-full h-full object-cover" />
-            </div>
-          ) : (
-            <User className={`w-5 h-5 ${currentTab === 'profile' ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          )}
-          <span className="text-[10px] font-bold mt-0.5 leading-none whitespace-nowrap">
-            {isBn ? 'প্রোফাইল' : 'Profile'}
-          </span>
-        </button>
-      </div>
-    </nav>
+    <div className="lg:hidden fixed bottom-3 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none pb-safe">
+      <nav
+        aria-label="Mobile Bottom Dock"
+        className="pointer-events-auto glass-dock rounded-full p-1.5 flex items-center gap-1.5 shadow-2xl"
+      >
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = currentTab === item.id;
+          return (
+            <button
+              key={item.id}
+              id={`nav-${item.id}-btn`}
+              type="button"
+              onClick={() => onSelectTab(item.id)}
+              aria-label={item.label}
+              title={item.label}
+              className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer relative ${
+                isActive
+                  ? 'bg-[#0B5334] dark:bg-white/24 text-white shadow-[0_6px_18px_rgba(0,0,0,0.3)] ring-1 ring-white/30'
+                  : 'bg-slate-900/5 dark:bg-white/8 text-slate-700 dark:text-white/75 hover:bg-slate-900/12 dark:hover:bg-white/15 hover:text-slate-950 dark:hover:text-white'
+              }`}
+            >
+              {item.id === 'profile' && userPhotoUrl ? (
+                <img
+                  src={userPhotoUrl}
+                  alt={item.label}
+                  className={`w-7 h-7 rounded-full object-cover ${
+                    isActive ? 'ring-2 ring-[#BFE84C]' : ''
+                  }`}
+                />
+              ) : (
+                <Icon className="w-[18px] h-[18px]" />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+    </div>
   );
 };

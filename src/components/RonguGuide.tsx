@@ -10,7 +10,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Language } from '../types';
-import { RonguAvatar, RonguController, loadRonguModule } from './RonguAvatar';
+import {
+  RonguAvatar,
+  RonguController,
+  loadRonguModule,
+  publishRonguPortrait,
+} from './RonguAvatar';
 
 export interface RonguTourStep {
   id: string;
@@ -426,6 +431,15 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
         ctrl.setTablet('home', { title: 'Krishi Guide' });
         ctrl.gesture('wave');
         setIsWebGLReady(true);
+        window.requestAnimationFrame(() => {
+          if (disposed || !canvasRef.current) return;
+          const rect = canvasRef.current.getBoundingClientRect();
+          if (rect.width > 10 && rect.height > 10) {
+            try {
+              publishRonguPortrait(ctrl.portrait(96));
+            } catch {}
+          }
+        });
 
         unsubs.push(
           ctrl.on('carry-start', () => {
@@ -849,42 +863,21 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
       )}
 
       {/* 3. PERSISTENT FREE-ROAMING 3D RONGU DOCK (PASS-THROUGH CANVAS + DRAG-CARRY ANYWHERE) */}
-      <div
-        style={{
-          display: shouldHideCanvas ? 'none' : 'block',
-          width: dockW,
-          height: dockH,
-          transform: `translate3d(${activeDockPos.x.toFixed(1)}px, ${activeDockPos.y.toFixed(1)}px, 0)`,
-          transition: isDragging
-            ? 'none'
-            : 'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        className={`fixed top-0 left-0 pointer-events-none select-none ${
-          isOpen ? 'z-[74]' : 'z-[38]'
-        }`}
-      >
-        {!isWebGLReady && !webglFailed && (
-          <div className="absolute inset-0 flex items-end justify-center pointer-events-none">
-            <RonguAvatar
-              alt={isBn ? 'রঙ্গু' : 'Rongu'}
-              animate
-              className="w-24 sm:w-32 h-auto opacity-85"
-            />
-          </div>
-        )}
-
-        {webglFailed ? (
-          <div className="w-full h-full flex items-end justify-center pointer-events-auto">
-            <RonguAvatar
-              alt={isBn ? 'রঙ্গু' : 'Rongu'}
-              animate
-              showShadow
-              interactive
-              reactionKey={isOpen ? stepIndex : 'free'}
-              className="w-24 sm:w-32 h-auto"
-            />
-          </div>
-        ) : (
+      {!webglFailed && (
+        <div
+          style={{
+            display: shouldHideCanvas ? 'none' : 'block',
+            width: dockW,
+            height: dockH,
+            transform: `translate3d(${activeDockPos.x.toFixed(1)}px, ${activeDockPos.y.toFixed(1)}px, 0)`,
+            transition: isDragging
+              ? 'none'
+              : 'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          className={`fixed top-0 left-0 pointer-events-none select-none ${
+            isOpen ? 'z-[74]' : 'z-[38]'
+          }`}
+        >
           <canvas
             ref={canvasRef}
             aria-label={isBn ? 'রঙ্গু - মুক্ত কৃষি সহচর' : 'Rongu - Free Companion'}
@@ -892,8 +885,8 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
               isWebGLReady ? 'opacity-100' : 'opacity-0'
             }`}
           />
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 4. SUMMON PILL WHEN USER HIDES RONGU */}
       {isHidden && !isOpen && !isSuppressed && (

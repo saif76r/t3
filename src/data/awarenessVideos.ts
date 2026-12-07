@@ -17,7 +17,7 @@ export const MONTHLY_AWARENESS_VIDEOS: AwarenessVideoItem[] = [
     id: '2026-12-potato-late-blight',
     monthBn: 'ডিসেম্বর ২০২৬',
     monthEn: 'December 2026',
-    titleBn: 'আলুর নাবি ধসা (নাবিৎসা) রোগ: আগে চিনুন, দ্রুত ব্যবস্থা নিন',
+    titleBn: 'আলুর নাবি ধসা (নাবিধ্বসা) রোগ: আগে চিনুন, দ্রুত ব্যবস্থা নিন',
     titleEn: 'Potato Late Blight: Identify Early & Act Quickly',
     summaryBn:
       'শীতের কুয়াশা ও ঠান্ডা আর্দ্র আবহাওয়ায় পাতায় পানি ভেজা বা বাদামি-কালো দাগ দেখলে জমিতে পানি জমতে দেবেন না এবং পরামর্শ অনুযায়ী অনুমোদিত ছত্রাকনাশক ব্যবহার করুন।',

@@ -64,7 +64,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveCrop(null)}
-            className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white transition-colors cursor-pointer backdrop-blur-md border border-white/20"
+            className="p-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white transition-colors cursor-pointer border border-white/25"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -72,7 +72,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
             <div className="flex items-center space-x-2">
               <h2 className="text-lg font-black truncate">{isBn ? activeCrop.nameBn : activeCrop.nameEn}</h2>
               {activeCrop.category && (
-                <span className="text-[10px] bg-white/15 backdrop-blur-md border border-white/20 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap">
+                <span className="text-[10px] bg-white/15 backdrop-blur-md border border-white/25 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap">
                   {isBn ? (activeCrop.categoryBn || activeCrop.category) : activeCrop.category}
                 </span>
               )}
@@ -82,7 +82,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
         </div>
 
         {/* Hero Crop Photo */}
-        <div className="relative rounded-3xl overflow-hidden h-52 sm:h-64 bg-slate-900 border border-white/60 dark:border-white/15 shadow-lg">
+        <div className="relative rounded-3xl overflow-hidden h-52 sm:h-64 bg-slate-900 border border-slate-200 dark:border-emerald-500/20 shadow-lg">
           <img
             src={activeCrop.image}
             alt={activeCrop.nameEn}
@@ -96,7 +96,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
               <span className="glass-hero-emerald text-white text-xs font-bold px-3 py-1 rounded-full shadow">
                 {isBn ? 'উপযুক্ত মৌসুম: ' : 'Best Season: '} {activeCrop.bestSeason}
               </span>
-              <span className="bg-slate-950/60 backdrop-blur-md text-emerald-200 text-xs font-semibold px-2.5 py-1 rounded-full border border-white/20">
+              <span className="bg-black/45 backdrop-blur-md text-emerald-200 text-xs font-semibold px-2.5 py-1 rounded-full border border-white/20">
                 {isBn ? 'BARI/BRRI নির্দেশিত' : 'BARI / BRRI Standard'}
               </span>
             </div>
@@ -112,31 +112,31 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {activeCrop.cultivationTime.aus && (
-              <div className="bg-emerald-500/10 backdrop-blur-md p-3 rounded-2xl border border-emerald-300/50 dark:border-emerald-400/30">
+              <div className="bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-md p-3 rounded-2xl border border-emerald-200/80 dark:border-emerald-400/25">
                 <span className="text-xs font-bold text-[#1E5128] dark:text-emerald-300 block">{isBn ? 'আউশ / গ্রীষ্মকাল' : 'Aus / Summer'}</span>
                 <span className="text-xs font-medium text-slate-700 dark:text-slate-200">{activeCrop.cultivationTime.aus}</span>
               </div>
             )}
             {activeCrop.cultivationTime.aman && (
-              <div className="bg-green-500/10 backdrop-blur-md p-3 rounded-2xl border border-green-300/50 dark:border-green-400/30">
+              <div className="bg-green-50/75 dark:bg-emerald-500/12 backdrop-blur-md p-3 rounded-2xl border border-green-200/80 dark:border-emerald-400/25">
                 <span className="text-xs font-bold text-[#1E5128] dark:text-emerald-300 block">{isBn ? 'রোপা আমন / বর্ষাকাল' : 'Aman / Monsoon'}</span>
                 <span className="text-xs font-medium text-slate-700 dark:text-slate-200">{activeCrop.cultivationTime.aman}</span>
               </div>
             )}
             {activeCrop.cultivationTime.boro && (
-              <div className="bg-teal-500/10 backdrop-blur-md p-3 rounded-2xl border border-teal-300/50 dark:border-teal-400/30">
+              <div className="bg-teal-50/75 dark:bg-teal-500/12 backdrop-blur-md p-3 rounded-2xl border border-teal-200/80 dark:border-teal-400/25">
                 <span className="text-xs font-bold text-[#1E5128] dark:text-teal-300 block">{isBn ? 'বোরো ও রবি মৌসুম' : 'Boro & Rabi Season'}</span>
                 <span className="text-xs font-medium text-slate-700 dark:text-slate-200">{activeCrop.cultivationTime.boro}</span>
               </div>
             )}
             {activeCrop.cultivationTime.rabi && !activeCrop.cultivationTime.boro && (
-              <div className="bg-amber-500/10 backdrop-blur-md p-3 rounded-2xl border border-amber-300/50 dark:border-amber-400/30">
+              <div className="bg-amber-50/75 dark:bg-amber-500/12 backdrop-blur-md p-3 rounded-2xl border border-amber-200/80 dark:border-amber-400/25">
                 <span className="text-xs font-bold text-amber-900 dark:text-amber-300 block">{isBn ? 'রবি (শীতকাল)' : 'Rabi Season'}</span>
                 <span className="text-xs font-medium text-slate-700 dark:text-slate-200">{activeCrop.cultivationTime.rabi}</span>
               </div>
             )}
             {activeCrop.cultivationTime.kharif && (
-              <div className="bg-lime-500/10 backdrop-blur-md p-3 rounded-2xl border border-lime-300/50 dark:border-lime-400/30">
+              <div className="bg-lime-50/75 dark:bg-lime-500/12 backdrop-blur-md p-3 rounded-2xl border border-lime-200/80 dark:border-lime-400/25">
                 <span className="text-xs font-bold text-lime-900 dark:text-lime-300 block">{isBn ? 'খরিপ মৌসুম' : 'Kharif Season'}</span>
                 <span className="text-xs font-medium text-slate-700 dark:text-slate-200">{activeCrop.cultivationTime.kharif}</span>
               </div>
@@ -168,11 +168,11 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
             <Droplet className="w-4 h-4 text-[#1E5128] dark:text-emerald-400" />
             <span>{isBn ? 'সারের মাত্রা ও সেচ ব্যবস্থাপনা' : 'Fertilizer & Irrigation Protocol'}</span>
           </h3>
-          <div className="p-3.5 bg-amber-500/10 backdrop-blur-md border border-amber-300/60 dark:border-amber-400/30 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-slate-100">
+          <div className="p-3.5 bg-amber-50/75 dark:bg-amber-500/12 backdrop-blur-md border border-amber-200/80 dark:border-amber-400/25 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-slate-100">
             <strong className="block text-amber-950 dark:text-amber-300 mb-1">{isBn ? 'সারের সুপারিশ (বিঘা/একর প্রতি): ' : 'Fertilizer Doses (per Acre): '}</strong>
             <p className="text-slate-800 dark:text-slate-200">{activeCrop.fertilizer}</p>
           </div>
-          <div className="p-3.5 bg-sky-500/10 backdrop-blur-md border border-sky-300/60 dark:border-sky-400/30 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-slate-100">
+          <div className="p-3.5 bg-sky-50/75 dark:bg-sky-500/12 backdrop-blur-md border border-sky-200/80 dark:border-sky-400/25 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-slate-100">
             <strong className="block text-sky-950 dark:text-sky-300 mb-1">{isBn ? 'সেচ ও পানি নিষ্কাশন নিয়ম: ' : 'Irrigation & Drainage: '}</strong>
             <p className="text-slate-800 dark:text-slate-200">{activeCrop.waterManagement}</p>
           </div>
@@ -186,7 +186,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-            <div className="p-3.5 rounded-2xl bg-rose-500/10 backdrop-blur-md border border-rose-300/55 dark:border-rose-400/30">
+            <div className="p-3.5 rounded-2xl bg-rose-50/75 dark:bg-rose-500/12 backdrop-blur-md border border-rose-200/80 dark:border-rose-400/25">
               <span className="font-bold text-rose-950 dark:text-rose-300 block mb-1.5">{isBn ? 'প্রধান ক্ষতিকর পোকা' : 'Harmful Pests'}</span>
               <ul className="list-disc list-inside text-slate-800 dark:text-slate-200 space-y-1">
                 {activeCrop.pests.map((p, idx) => (
@@ -195,7 +195,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
               </ul>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-orange-500/10 backdrop-blur-md border border-orange-300/55 dark:border-orange-400/30">
+            <div className="p-3.5 rounded-2xl bg-orange-50/75 dark:bg-orange-500/12 backdrop-blur-md border border-orange-200/80 dark:border-orange-400/25">
               <span className="font-bold text-orange-950 dark:text-orange-300 block mb-1.5">{isBn ? 'প্রধান রোগ ও ছত্রাক' : 'Common Diseases'}</span>
               <ul className="list-disc list-inside text-slate-800 dark:text-slate-200 space-y-1">
                 {activeCrop.diseases.map((d, idx) => (
@@ -207,7 +207,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
 
           {/* Integrated Prevention Tips */}
           {activeCrop.prevention && activeCrop.prevention.length > 0 && (
-            <div className="p-3.5 rounded-2xl bg-emerald-500/10 backdrop-blur-md border border-emerald-300/60 dark:border-emerald-400/30 mt-2">
+            <div className="p-3.5 rounded-2xl bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-md border border-emerald-200/80 dark:border-emerald-400/25 mt-2">
               <span className="font-bold text-emerald-950 dark:text-emerald-300 block mb-1.5 flex items-center gap-1.5 text-xs sm:text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>{isBn ? 'সমন্বিত রোগ ও পোকা দমন টিপস (IPM):' : 'Integrated Pest Management (IPM) Tips:'}</span>
@@ -240,11 +240,11 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
               <span>{isBn ? 'ফসল কর্তন ও সংরক্ষণ (Harvesting & Storage)' : 'Harvesting & Storage Protocol'}</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-              <div className="p-3.5 rounded-2xl bg-amber-500/10 backdrop-blur-md border border-amber-300/50 dark:border-amber-400/30">
+              <div className="p-3.5 rounded-2xl bg-amber-50/75 dark:bg-amber-500/12 backdrop-blur-md border border-amber-200/80 dark:border-amber-400/25">
                 <strong className="block text-amber-950 dark:text-amber-300 mb-1">{isBn ? 'ফসল তোলার সঠিক সময়:' : 'Optimal Harvest Time:'}</strong>
                 <p className="text-slate-700 dark:text-slate-200 leading-relaxed">{activeCrop.harvesting}</p>
               </div>
-              <div className="p-3.5 rounded-2xl bg-teal-500/10 backdrop-blur-md border border-teal-300/50 dark:border-teal-400/30">
+              <div className="p-3.5 rounded-2xl bg-teal-50/75 dark:bg-teal-500/12 backdrop-blur-md border border-teal-200/80 dark:border-teal-400/25">
                 <strong className="block text-teal-950 dark:text-teal-300 mb-1">{isBn ? 'সংরক্ষণ ও গুদামজাতকরণ:' : 'Storage & Processing:'}</strong>
                 <p className="text-slate-700 dark:text-slate-200 leading-relaxed">{activeCrop.storage}</p>
               </div>
@@ -263,7 +263,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white transition-colors cursor-pointer backdrop-blur-md border border-white/20"
+          className="p-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white transition-colors cursor-pointer border border-white/25"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -299,7 +299,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 isSelected 
                   ? 'glass-hero-emerald text-white shadow-sm' 
-                  : 'bg-white/75 dark:bg-white/10 backdrop-blur-md text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/15 hover:bg-white dark:hover:bg-white/15'
+                  : 'glass-panel-subtle text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/12'
               }`}
             >
               {isBn ? cat.labelBn : cat.labelEn}
@@ -328,10 +328,10 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
           <div
             key={crop.id}
             onClick={() => setActiveCrop(crop)}
-            className="glass-panel rounded-2xl p-3.5 hover:bg-white/90 dark:hover:bg-white/12 hover:-translate-y-0.5 hover:border-emerald-300/80 dark:hover:border-emerald-400/40 transition-all cursor-pointer flex items-center space-x-3.5 group"
+            className="glass-panel rounded-2xl p-3.5 hover:bg-white/85 dark:hover:bg-white/10 hover:-translate-y-0.5 hover:border-emerald-400 dark:hover:border-emerald-400/50 transition-all cursor-pointer flex items-center space-x-3.5 group"
           >
             {/* Authentic Crop Photo Thumbnail */}
-            <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0 border border-white/80 dark:border-white/15 shadow-inner relative">
+            <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0 border border-slate-200 dark:border-emerald-500/25 shadow-inner relative">
               <img
                 src={crop.image}
                 alt={crop.nameEn}
@@ -341,7 +341,7 @@ export const CropInfoView: React.FC<CropInfoViewProps> = ({
                 }}
               />
               {crop.category && (
-                <span className="absolute top-1 left-1 bg-slate-950/65 backdrop-blur-md text-[9px] text-white font-bold px-1.5 py-0.5 rounded">
+                <span className="absolute top-1 left-1 bg-black/50 backdrop-blur-md text-[9px] text-white font-bold px-1.5 py-0.5 rounded">
                   {isBn ? (crop.categoryBn || crop.category) : crop.category}
                 </span>
               )}

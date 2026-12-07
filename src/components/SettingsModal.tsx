@@ -11,12 +11,14 @@ import {
   Info,
   Sun,
   Moon,
+  Clock,
 } from 'lucide-react';
 import { Language } from '../types';
 import { BANGLADESH_DISTRICTS, getDistrictNameBn } from '../data/bangladeshAgriData';
 import { requestBrowserPushPermission } from '../utils/agronomicEngine';
+import { isLocalNightTime } from '../utils/weatherTheme';
 
-export type AppTheme = 'light' | 'dark';
+export type AppTheme = 'auto' | 'light' | 'dark';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -48,11 +50,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [localTheme, setLocalTheme] = useState<AppTheme>(() => {
     if (theme) return theme;
     try {
-      const saved = localStorage.getItem('krishi_theme_v3');
-      if (saved === 'dark' || saved === 'light') return saved;
-      return document.documentElement.classList.contains('dark') ? 'dark' : 'dark';
+      const saved = localStorage.getItem('krishi_theme_v4');
+      if (saved === 'auto' || saved === 'dark' || saved === 'light') return saved;
+      return 'auto';
     } catch {
-      return 'dark';
+      return 'auto';
     }
   });
 
@@ -69,12 +71,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   if (!isOpen) return null;
 
   const activeTheme = theme ?? localTheme;
+  const resolvedDark =
+    activeTheme === 'dark' ? true : activeTheme === 'light' ? false : isLocalNightTime();
 
   const handleSelectTheme = (nextTheme: AppTheme) => {
     setLocalTheme(nextTheme);
+    const shouldDark =
+      nextTheme === 'dark' ? true : nextTheme === 'light' ? false : isLocalNightTime();
     try {
-      document.documentElement.classList.toggle('dark', nextTheme === 'dark');
-      localStorage.setItem('krishi_theme_v3', nextTheme);
+      document.documentElement.classList.toggle('dark', shouldDark);
+      localStorage.setItem('krishi_theme_v4', nextTheme);
     } catch (e) {
       console.warn(e);
     }
@@ -93,17 +99,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-slate-950/55 backdrop-blur-md animate-in fade-in duration-200 pt-safe pb-safe">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200 pt-safe pb-safe">
       <div
         className="w-full max-w-md glass-modal rounded-3xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="glass-hero-emerald text-white p-4 sm:p-5 flex items-center justify-between relative overflow-hidden">
-          <div className="absolute -right-6 -top-6 w-24 h-24 bg-emerald-400/25 rounded-full blur-xl pointer-events-none" />
-
           <div className="flex items-center space-x-2.5 relative z-10">
-            <div className="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center backdrop-blur-sm">
+            <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center">
               <Settings className="w-5 h-5 text-[#D8E9A8]" />
             </div>
             <div>
@@ -128,52 +132,86 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Scrollable Body */}
         <div className="p-4 sm:p-5 space-y-5 overflow-y-auto">
-          {/* SECTION 0: APPEARANCE / DARK MODE TOGGLE */}
+          {/* SECTION 0: APPEARANCE / DAY-NIGHT SUN & MOON THEME TOGGLE */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5 uppercase tracking-wide">
-                {activeTheme === 'dark' ? (
-                  <Moon className="w-4 h-4 text-emerald-400" />
+                {resolvedDark ? (
+                  <Moon className="w-4 h-4 text-amber-200" />
                 ) : (
-                  <Sun className="w-4 h-4 text-amber-600" />
+                  <Sun className="w-4 h-4 text-amber-500" />
                 )}
-                <span>{isBn ? 'থিম ও ডার্ক মোড (Dark Mode)' : 'Appearance & Dark Mode'}</span>
+                <span>{isBn ? 'দিন-রাত ও চাঁদ-সূর্য থিম' : 'Day Sun & Night Moon Theme'}</span>
               </label>
               <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                {activeTheme === 'dark'
+                {activeTheme === 'auto'
                   ? isBn
-                    ? 'ডার্ক মোড চালু'
-                    : 'Dark Active'
+                    ? resolvedDark
+                      ? 'স্বয়ংক্রিয় (রাত)'
+                      : 'স্বয়ংক্রিয় (দিন)'
+                    : resolvedDark
+                    ? 'Auto (Night)'
+                    : 'Auto (Day)'
+                  : activeTheme === 'dark'
+                  ? isBn
+                    ? 'রাত (চাঁদ)'
+                    : 'Night (Moon)'
                   : isBn
-                  ? 'লাইট মোড চালু'
-                  : 'Light Active'}
+                  ? 'দিন (সূর্য)'
+                  : 'Day (Sun)'}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                id="theme-option-auto"
+                type="button"
+                onClick={() => handleSelectTheme('auto')}
+                className={`p-2.5 rounded-2xl border transition-all flex flex-col items-start text-left relative cursor-pointer ${
+                  activeTheme === 'auto'
+                    ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-500/20 shadow-sm ring-2 ring-emerald-500/25'
+                    : 'glass-panel-subtle hover:bg-white/75 dark:hover:bg-white/10'
+                }`}
+              >
+                {activeTheme === 'auto' && (
+                  <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </span>
+                )}
+                <div className="w-7 h-7 rounded-xl bg-emerald-100/80 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-400/35 flex items-center justify-center mb-1.5 text-emerald-700 dark:text-emerald-300">
+                  <Clock className="w-3.5 h-3.5" />
+                </div>
+                <span className="text-xs font-black text-slate-900 dark:text-slate-100">
+                  {isBn ? 'অটো' : 'Auto'}
+                </span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5 leading-tight">
+                  {isBn ? 'সময় অনুযায়ী দিন-রাত' : 'Syncs Day/Night'}
+                </span>
+              </button>
+
               <button
                 id="theme-option-light"
                 type="button"
                 onClick={() => handleSelectTheme('light')}
-                className={`p-3 rounded-2xl border transition-all flex flex-col items-start text-left relative cursor-pointer ${
+                className={`p-2.5 rounded-2xl border transition-all flex flex-col items-start text-left relative cursor-pointer ${
                   activeTheme === 'light'
-                    ? 'border-emerald-600 bg-emerald-500/14 backdrop-blur-md shadow-sm ring-2 ring-emerald-500/25'
+                    ? 'border-emerald-600 bg-emerald-50/80 dark:bg-emerald-500/20 shadow-sm ring-2 ring-emerald-500/25'
                     : 'glass-panel-subtle hover:bg-white/75 dark:hover:bg-white/10'
                 }`}
               >
                 {activeTheme === 'light' && (
-                  <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-xs">
-                    <Check className="w-3 h-3 stroke-[3]" />
+                  <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-xs">
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
                   </span>
                 )}
-                <div className="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-300/60 flex items-center justify-center mb-1.5 text-amber-600 dark:text-amber-300">
-                  <Sun className="w-4 h-4" />
+                <div className="w-7 h-7 rounded-xl bg-amber-100/80 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-400/35 flex items-center justify-center mb-1.5 text-amber-600 dark:text-amber-300">
+                  <Sun className="w-3.5 h-3.5" />
                 </div>
-                <span className="text-sm font-black text-slate-900 dark:text-slate-100">
-                  {isBn ? 'লাইট গ্লাস' : 'Light Glass'}
+                <span className="text-xs font-black text-slate-900 dark:text-slate-100">
+                  {isBn ? 'দিন (সূর্য)' : 'Day (Sun)'}
                 </span>
-                <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                  {isBn ? 'দিনের উজ্জ্বল গ্লাস ভিউ' : 'Bright frosted daylight'}
+                <span className="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5 leading-tight">
+                  {isBn ? 'রৌদ্রোজ্জ্বল ফসলের মাঠ' : 'Sunny crop field'}
                 </span>
               </button>
 
@@ -181,25 +219,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 id="theme-option-dark"
                 type="button"
                 onClick={() => handleSelectTheme('dark')}
-                className={`p-3 rounded-2xl border transition-all flex flex-col items-start text-left relative cursor-pointer ${
+                className={`p-2.5 rounded-2xl border transition-all flex flex-col items-start text-left relative cursor-pointer ${
                   activeTheme === 'dark'
-                    ? 'border-emerald-400 bg-emerald-500/18 backdrop-blur-md shadow-sm ring-2 ring-emerald-400/25'
+                    ? 'border-emerald-400 bg-emerald-50/80 dark:bg-emerald-500/20 shadow-sm ring-2 ring-emerald-400/25'
                     : 'glass-panel-subtle hover:bg-white/75 dark:hover:bg-white/10'
                 }`}
               >
                 {activeTheme === 'dark' && (
-                  <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow-xs">
-                    <Check className="w-3 h-3 stroke-[3]" />
+                  <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shadow-xs">
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
                   </span>
                 )}
-                <div className="w-8 h-8 rounded-xl bg-slate-900/80 border border-emerald-400/35 flex items-center justify-center mb-1.5 text-emerald-300">
-                  <Moon className="w-4 h-4" />
+                <div className="w-7 h-7 rounded-xl bg-slate-900/80 border border-emerald-400/35 flex items-center justify-center mb-1.5 text-amber-200">
+                  <Moon className="w-3.5 h-3.5" />
                 </div>
-                <span className="text-sm font-black text-slate-900 dark:text-slate-100">
-                  {isBn ? 'ডার্ক মোড' : 'Dark Glass'}
+                <span className="text-xs font-black text-slate-900 dark:text-slate-100">
+                  {isBn ? 'রাত (চাঁদ)' : 'Night (Moon)'}
                 </span>
-                <span className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                  {isBn ? 'রাতের আরামদায়ক ডার্ক গ্লাস' : 'Obsidian frosted night'}
+                <span className="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5 leading-tight">
+                  {isBn ? 'চাঁদের আলো ও ফসল' : 'Moonlit crop field'}
                 </span>
               </button>
             </div>
@@ -229,8 +267,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={() => onChangeLanguage('bn')}
                 className={`p-3 rounded-2xl border transition-all flex flex-col items-start text-left relative cursor-pointer ${
                   language === 'bn'
-                    ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/12 dark:bg-emerald-500/18 backdrop-blur-md shadow-sm ring-2 ring-emerald-500/20'
-                    : 'glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/10'
+                    ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-50/80 dark:bg-emerald-500/20 shadow-sm ring-2 ring-emerald-500/20'
+                    : 'glass-panel-subtle hover:bg-white/75 dark:hover:bg-white/10'
                 }`}
               >
                 {language === 'bn' && (
@@ -250,8 +288,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={() => onChangeLanguage('en')}
                 className={`p-3 rounded-2xl border transition-all flex flex-col items-start text-left relative cursor-pointer ${
                   language === 'en'
-                    ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/12 dark:bg-emerald-500/18 backdrop-blur-md shadow-sm ring-2 ring-emerald-500/20'
-                    : 'glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/10'
+                    ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-50/80 dark:bg-emerald-500/20 shadow-sm ring-2 ring-emerald-500/20'
+                    : 'glass-panel-subtle hover:bg-white/75 dark:hover:bg-white/10'
                 }`}
               >
                 {language === 'en' && (
@@ -350,7 +388,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Quick Notice */}
-          <div className="p-3 bg-amber-500/10 dark:bg-amber-500/15 backdrop-blur-md border border-amber-300/60 dark:border-amber-400/30 rounded-2xl flex items-start space-x-2 text-[11px] text-amber-900 dark:text-amber-200">
+          <div className="p-3 bg-amber-50/80 dark:bg-amber-500/12 backdrop-blur-md border border-amber-200/80 dark:border-amber-400/30 rounded-2xl flex items-start space-x-2 text-[11px] text-amber-900 dark:text-amber-200">
             <Info className="w-4 h-4 text-amber-700 dark:text-amber-300 flex-shrink-0 mt-0.5" />
             <span>
               {isBn
@@ -361,7 +399,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-white/50 dark:bg-slate-950/50 backdrop-blur-md border-t border-white/70 dark:border-white/15 flex items-center justify-end space-x-2">
+        <div className="p-4 bg-white/50 dark:bg-white/[0.04] border-t border-slate-200/70 dark:border-white/15 flex items-center justify-end space-x-2">
           <button
             type="button"
             onClick={onClose}

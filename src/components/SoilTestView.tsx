@@ -217,7 +217,7 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white transition-colors cursor-pointer backdrop-blur-md border border-white/20"
+            className="p-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white transition-colors cursor-pointer border border-white/25"
             title={isBn ? 'পেছনে যান' : 'Back'}
           >
             <ArrowLeft className="w-5 h-5" />
@@ -234,7 +234,7 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
       </div>
 
       {/* 1. Sample Soil Testing Method Card */}
-      <div className="glass-panel rounded-3xl p-4 sm:p-5 border border-emerald-300/60 dark:border-emerald-400/25 bg-emerald-500/8">
+      <div className="glass-panel rounded-3xl p-4 sm:p-5 border border-emerald-200 dark:border-emerald-700/60">
         <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mb-3 tracking-tight">
           {isBn ? 'নমুনা মাটি পরীক্ষা পদ্ধতি' : 'Soil Sampling & Testing Method'}
         </h2>
@@ -288,8 +288,8 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
                 onClick={() => setSelectedSoilId(item.id)}
                 className={`glass-panel rounded-3xl p-4 sm:p-5 transition-all duration-200 cursor-pointer ${
                   isSelected 
-                    ? 'border-2 border-[#1E5128] dark:border-emerald-400 ring-2 ring-emerald-400/35 bg-white/85 dark:bg-emerald-500/15' 
-                    : 'hover:bg-white/85 dark:hover:bg-white/12 hover:border-emerald-300/70 dark:hover:border-emerald-400/40'
+                    ? 'border-2 border-[#1E5128] dark:border-emerald-400 ring-2 ring-emerald-400/35 bg-emerald-50/70 dark:bg-emerald-500/12' 
+                    : 'hover:bg-white/85 dark:hover:bg-white/10 hover:border-emerald-300 dark:hover:border-emerald-400/40'
                 }`}
               >
                 {/* Top Row: Title + Badge */}
@@ -302,12 +302,12 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
                   </h4>
                   
                   {/* Status Badge */}
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full backdrop-blur-sm border whitespace-nowrap ${
+                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
                     item.badgeType === 'best'
-                      ? 'bg-emerald-500/15 text-[#1E5128] dark:text-emerald-200 border-emerald-300/60 dark:border-emerald-400/35'
+                      ? 'bg-emerald-100/80 dark:bg-emerald-500/20 text-[#1E5128] dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-400/30'
                       : item.badgeType === 'good'
-                      ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200 border-sky-300/60 dark:border-sky-400/35'
-                      : 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border-amber-300/60 dark:border-amber-400/35'
+                      ? 'bg-sky-100/80 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 border-sky-200/80 dark:border-sky-400/30'
+                      : 'bg-amber-100/80 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 border-amber-200/80 dark:border-amber-400/30'
                   }`}>
                     {isBn ? item.badgeBn : item.badgeEn}
                   </span>
@@ -319,7 +319,7 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
                 </p>
 
                 {/* Subtle Divider */}
-                <div className="border-t border-slate-200/60 dark:border-white/10 my-2.5" />
+                <div className="border-t border-slate-200/70 dark:border-white/15 my-2.5" />
 
                 {/* Bottom Row: Suitable Crops + pH */}
                 <div className="flex items-center justify-between text-xs">
@@ -329,20 +329,20 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
                       {isBn ? item.suitableBn : item.suitableEn}
                     </span>
                   </div>
-                  <div className="flex-shrink-0 font-semibold text-slate-800 dark:text-slate-100 bg-white/75 dark:bg-white/10 px-2.5 py-0.5 rounded-lg border border-white/80 dark:border-white/15 font-mono-tabular">
+                  <div className="flex-shrink-0 font-semibold text-slate-800 dark:text-slate-100 glass-panel-subtle px-2.5 py-0.5 rounded-lg font-mono-tabular">
                     <span className="text-slate-500 dark:text-slate-400 font-normal">pH: </span>{item.ph}
                   </div>
                 </div>
 
                 {/* Expanded Detailed Action Plan if Selected */}
                 {isSelected && (
-                  <div className="mt-3.5 pt-3.5 border-t border-emerald-200/60 dark:border-emerald-400/25 bg-emerald-500/8 backdrop-blur-md -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 p-4 sm:p-5 rounded-b-3xl space-y-3">
+                  <div className="mt-3.5 pt-3.5 border-t border-emerald-200/70 dark:border-emerald-400/25 bg-emerald-50/65 dark:bg-emerald-500/10 backdrop-blur-md -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 p-4 sm:p-5 rounded-b-3xl space-y-3">
                     <div className="flex items-center justify-between flex-wrap gap-1.5">
                       <span className="text-xs font-bold text-[#1E5128] dark:text-emerald-300 uppercase tracking-wider flex items-center gap-1">
                         <FlaskConical className="w-3.5 h-3.5 text-[#1E5128] dark:text-emerald-400" />
                         <span>{isBn ? 'সার ও পুষ্টি ব্যবস্থাপনা' : 'Fertilizer & Nutrition Plan'}</span>
                       </span>
-                      <span className="text-[11px] font-semibold text-emerald-900 dark:text-emerald-200 bg-emerald-500/15 border border-emerald-300/60 dark:border-emerald-400/35 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold text-emerald-900 dark:text-emerald-200 bg-emerald-100/80 dark:bg-emerald-500/20 border border-emerald-200/80 dark:border-emerald-400/30 px-2.5 py-0.5 rounded-full">
                         {isBn ? `জৈব পদার্থ: ${item.organicMatterBn}` : `Organic Matter: ${item.organicMatterEn}`}
                       </span>
                     </div>
@@ -394,7 +394,7 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
           <button
             type="button"
             onClick={() => setShowMoreSoils(!showMoreSoils)}
-            className="inline-flex items-center space-x-1 text-xs font-bold text-[#1E5128] dark:text-emerald-300 hover:bg-white/90 dark:hover:bg-white/15 bg-white/75 dark:bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/80 dark:border-white/15 shadow-xs transition-all cursor-pointer"
+            className="inline-flex items-center space-x-1 text-xs font-bold text-[#1E5128] dark:text-emerald-300 hover:bg-white/85 dark:hover:bg-white/12 glass-panel-subtle px-4 py-2 rounded-full shadow-xs transition-all cursor-pointer"
           >
             <span>
               {showMoreSoils 

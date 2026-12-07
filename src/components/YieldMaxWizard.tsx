@@ -435,7 +435,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
         <button
           type="button"
           onClick={step > 1 && step !== 4 ? () => setStep(step === 5 ? 3 : step - 1) : onBack}
-          className="w-10 h-10 rounded-full bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-white/80 dark:border-white/20 backdrop-blur-md active:scale-95 flex items-center justify-center text-slate-800 dark:text-white transition-all cursor-pointer shadow-xs"
+          className="w-10 h-10 rounded-full bg-slate-100/80 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 active:scale-95 flex items-center justify-center text-slate-800 dark:text-white transition-all cursor-pointer shadow-xs"
           aria-label="Back"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -462,7 +462,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                       ? 'glass-hero-emerald text-white ring-4 ring-emerald-500/20 shadow-md'
                       : isDone
                       ? 'bg-[#0B5334] text-white shadow-xs'
-                      : 'bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-slate-500 dark:text-slate-400'
+                      : 'bg-slate-100/80 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {fmtNum(s.num)}
@@ -493,7 +493,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       {step === 1 && (
         <div className="space-y-4">
           {/* Card 1: Crop & Variety Selection */}
-          <div className="glass-panel-subtle bg-emerald-500/8 border border-emerald-300/50 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <h2 className="text-base font-black text-slate-900 dark:text-white">
               {isBn ? 'ফসল নির্বাচন করুন' : 'Select Crop'}
             </h2>
@@ -502,7 +502,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                 {isBn ? 'ফসল নির্বাচন করুন' : 'Choose Crop'}
               </span>
-              <span className="bg-emerald-500/15 text-[#0B5334] dark:text-emerald-200 border border-emerald-300/60 dark:border-emerald-400/35 text-[11px] font-bold px-2.5 py-0.5 rounded-full font-mono-tabular">
+              <span className="bg-emerald-100/85 dark:bg-emerald-500/20 text-[#0B5334] dark:text-emerald-200 border border-emerald-300 dark:border-emerald-400/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full font-mono-tabular">
                 {isBn ? `${toBnDigits(CROP_CONFIGS.length)}টি ফসল` : `${CROP_CONFIGS.length} Crops`}
               </span>
             </div>
@@ -533,7 +533,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
             <select
               value={currentVariety.id}
               onChange={(e) => setVarietyId(e.target.value)}
-              className="w-full glass-input border-2 border-[#0D7A4F]/70 dark:border-emerald-400/60 rounded-xl px-3.5 py-3 text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer"
+              className="w-full glass-input border-2 border-[#0D7A4F] dark:border-emerald-500/70 rounded-xl px-3.5 py-3 text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer"
             >
               {currentCrop.varieties.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -542,7 +542,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               ))}
             </select>
 
-            <div className="bg-emerald-500/10 backdrop-blur-md border border-emerald-300/55 dark:border-emerald-400/30 rounded-xl p-3 flex items-start gap-2 text-xs text-[#0B5334] dark:text-emerald-200 leading-relaxed">
+            <div className="bg-white/80 dark:bg-white/[0.06] backdrop-blur-sm border border-emerald-200 dark:border-white/15 rounded-xl p-3 flex items-start gap-2 text-xs text-[#0B5334] dark:text-emerald-200 leading-relaxed">
               <Sprout className="w-4 h-4 text-[#10B981] dark:text-emerald-400 flex-shrink-0 mt-0.5" />
               <span>
                 {isBn
@@ -553,7 +553,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
           </div>
 
           {/* Card 2: Season Selector */}
-          <div className="glass-panel-subtle bg-emerald-500/8 border border-emerald-300/50 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white text-center">
               {isBn ? 'আপনি যে মৌসুমে চাষ করছেন' : 'Select Cultivation Season'}
             </h3>
@@ -569,7 +569,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                     className={`rounded-2xl p-2.5 text-center transition-all cursor-pointer flex flex-col items-center ${
                       selected
                         ? 'bg-white/95 dark:bg-emerald-500/20 border-2 border-[#10B981] dark:border-emerald-400 shadow-md'
-                        : 'bg-white/55 dark:bg-white/10 border border-white/70 dark:border-white/15 hover:bg-white/85 dark:hover:bg-white/15'
+                        : 'bg-white/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
                     }`}
                   >
                     <img
@@ -609,7 +609,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               {isBn ? 'জমির তথ্য দিন' : 'Provide Land Information'}
             </h2>
 
-            <div className="glass-panel-subtle bg-emerald-500/8 border border-emerald-300/55 dark:border-emerald-400/25 rounded-2xl p-4 flex items-center">
+            <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 flex items-center">
               <div className="flex-1 pr-3">
                 <label className="block text-xs text-slate-500 dark:text-slate-400 font-semibold mb-1">
                   {isBn ? 'জমির পরিমাণ' : 'Land Area'}
@@ -624,7 +624,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                 />
               </div>
 
-              <div className="w-px h-10 bg-slate-300/70 dark:bg-white/15 mx-2" />
+              <div className="w-px h-10 bg-slate-300 dark:bg-emerald-500/25 mx-2" />
 
               <div className="w-[44%] pl-2 flex items-center justify-between">
                 <select
@@ -660,12 +660,12 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
           </div>
 
           {/* DAE Soil pH Report Card */}
-          <div className="glass-panel-subtle bg-emerald-500/8 border border-emerald-300/55 dark:border-emerald-400/25 rounded-2xl p-4 space-y-3">
+          <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {isBn ? 'কৃষি অধিদপ্তরের মাটির pH রিপোর্ট' : 'DAE Soil pH Report'}
               </h3>
-              <span className="border border-emerald-300/70 dark:border-emerald-400/35 bg-white/80 dark:bg-white/10 text-[#0D7A4F] dark:text-emerald-300 text-[11px] font-bold px-2.5 py-0.5 rounded-md flex-shrink-0">
+              <span className="border border-emerald-300 dark:border-emerald-400/30 bg-white/85 dark:bg-emerald-500/20 text-[#0D7A4F] dark:text-emerald-300 text-[11px] font-bold px-2.5 py-0.5 rounded-md flex-shrink-0">
                 {isBn ? 'ঐচ্ছিক' : 'Optional'}
               </span>
             </div>
@@ -683,7 +683,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                 className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   !hasPhReport
                     ? 'glass-hero-emerald text-white shadow-xs'
-                    : 'bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:bg-white dark:hover:bg-white/15'
+                    : 'bg-white/80 dark:bg-white/[0.07] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
                 }`}
               >
                 {isBn ? 'এখনো রিপোর্ট নেই' : 'No Report Yet'}
@@ -694,7 +694,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                 className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   hasPhReport
                     ? 'glass-hero-emerald text-white shadow-xs'
-                    : 'bg-white/75 dark:bg-white/10 border border-white/80 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:bg-white dark:hover:bg-white/15'
+                    : 'bg-white/80 dark:bg-white/[0.07] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
                 }`}
               >
                 {isBn ? 'pH মান আছে (বসান)' : 'Have pH Value'}
@@ -727,7 +727,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="py-3.5 bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/18 border border-white/80 dark:border-white/20 backdrop-blur-md text-slate-800 dark:text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer shadow-xs"
+              className="py-3.5 bg-slate-100/80 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{isBn ? 'পেছনে' : 'Back'}</span>
@@ -764,7 +764,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
                 {isBn ? `বীজের পরিমাণ (প্রতি ${results.unitLabelBn})` : `Seed Quantity (Per ${results.unitLabelEn})`}
               </label>
-              <span className="bg-emerald-500/15 text-[#0B5334] dark:text-emerald-200 border border-emerald-300/60 dark:border-emerald-400/35 text-[11px] font-bold px-2.5 py-0.5 rounded-full font-mono-tabular">
+              <span className="bg-emerald-50/85 dark:bg-emerald-500/15 text-[#0B5334] dark:text-emerald-200 border border-emerald-200 dark:border-emerald-400/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full font-mono-tabular">
                 {isBn ? `আদর্শ: ${toBnDigits(results.idealSeedRange)} কেজি` : `Ideal: ${results.idealSeedRange} kg`}
               </span>
             </div>
@@ -849,7 +849,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="py-3.5 bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/18 border border-white/80 dark:border-white/20 backdrop-blur-md text-slate-800 dark:text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer shadow-xs"
+              className="py-3.5 bg-slate-100/80 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>{isBn ? 'পেছনে' : 'Back'}</span>
@@ -931,7 +931,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-300/60 dark:border-emerald-400/35 text-[#0B5334] dark:text-emerald-200 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer backdrop-blur-md whitespace-nowrap"
+              className="bg-emerald-50/85 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-400/30 text-[#0B5334] dark:text-emerald-200 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{isBn ? 'পুনরায় পরীক্ষা' : 'Recalculate'}</span>
@@ -939,7 +939,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
           </div>
 
           {/* Score + Credit Score Arc Gauge Card */}
-          <div className="glass-panel-subtle bg-emerald-500/8 border border-emerald-300/55 dark:border-emerald-400/25 rounded-2xl p-4 grid grid-cols-12 gap-3 items-center">
+          <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 grid grid-cols-12 gap-3 items-center">
             <div className="col-span-5 space-y-1">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
                 {isBn ? 'স্কোর' : 'Score'}
@@ -961,7 +961,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               </p>
             </div>
 
-            <div className="col-span-7 bg-white/80 dark:bg-slate-900/65 backdrop-blur-md rounded-2xl p-3 border border-white/80 dark:border-white/15 shadow-xs text-center">
+            <div className="col-span-7 bg-white/80 dark:bg-white/[0.06] backdrop-blur-sm rounded-2xl p-3 border border-slate-200 dark:border-white/15 shadow-xs text-center">
               <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">
                 {isBn ? 'ক্রেডিট স্কোর' : 'Agri Score'}
               </span>
@@ -1009,7 +1009,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                 <circle cx="90" cy="82" r="6" fill="#065F46" />
               </svg>
 
-              <div className="inline-block bg-emerald-500/15 text-[#0B5334] dark:text-emerald-200 border border-emerald-300/60 dark:border-emerald-400/35 text-xs font-bold px-4 py-0.5 rounded-full">
+              <div className="inline-block bg-emerald-50/85 dark:bg-emerald-500/15 text-[#0B5334] dark:text-emerald-200 border border-emerald-200 dark:border-emerald-400/30 text-xs font-bold px-4 py-0.5 rounded-full">
                 {results.score >= 71
                   ? isBn ? 'ভাল' : 'Good'
                   : results.score >= 36
@@ -1036,7 +1036,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
 
           {/* Current vs Max Potential Yield 2-Col Cards */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="glass-panel-subtle bg-emerald-500/8 border border-emerald-300/55 dark:border-emerald-400/25 rounded-2xl p-3.5">
+            <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-3.5">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                 {isBn ? 'বর্তমান সম্ভাব্য ফলন' : 'Current Est. Yield'}
               </span>
@@ -1050,7 +1050,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               </div>
             </div>
 
-            <div className="glass-panel-subtle bg-emerald-500/8 border border-emerald-300/55 dark:border-emerald-400/25 rounded-2xl p-3.5">
+            <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-3.5">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                 {isBn ? 'সর্বোচ্চ সম্ভাব্য ফলন' : 'Max Potential Yield'}
               </span>
@@ -1065,8 +1065,8 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
             </div>
           </div>
 
-          {/* Potential Added Profit Gradient Banner */}
-          <div className="bg-emerald-500/15 backdrop-blur-md border border-emerald-400/60 dark:border-emerald-400/35 rounded-2xl p-4 flex items-center justify-between gap-2 shadow-xs">
+          {/* Potential Added Profit Banner */}
+          <div className="bg-emerald-50/80 dark:bg-emerald-500/15 backdrop-blur-sm border border-emerald-300 dark:border-emerald-400/30 rounded-2xl p-4 flex items-center justify-between gap-2 shadow-xs">
             <div>
               <h3 className="text-sm font-black text-slate-900 dark:text-white">
                 {isBn ? 'সম্ভাব্য অতিরিক্ত লাভ' : 'Potential Added Profit'}
@@ -1104,7 +1104,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               ].map((task, idx) => (
                 <div
                   key={idx}
-                  className="bg-emerald-500/10 backdrop-blur-sm border border-emerald-300/50 dark:border-emerald-400/25 rounded-xl p-2.5 flex items-start gap-2 text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug"
+                  className="bg-emerald-50/75 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-400/25 rounded-xl p-2.5 flex items-start gap-2 text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug"
                 >
                   <CheckCircle2 className="w-4 h-4 text-[#10B981] dark:text-emerald-400 flex-shrink-0 mt-0.5" />
                   <span>{task}</span>
@@ -1114,7 +1114,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
           </div>
 
           {/* Alerts Card */}
-          <div className="bg-amber-500/10 backdrop-blur-md border border-amber-300/60 dark:border-amber-400/30 rounded-2xl p-4 space-y-2">
+          <div className="bg-amber-50/80 dark:bg-amber-500/12 backdrop-blur-sm border border-amber-200 dark:border-amber-400/30 rounded-2xl p-4 space-y-2">
             <div className="flex items-center gap-1.5 text-sm font-black text-amber-950 dark:text-amber-300">
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
               <span>{isBn ? 'জরুরি সতর্কতা (Alerts)' : 'Urgent Alerts'}</span>
@@ -1162,9 +1162,9 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
             </div>
 
             <div className="space-y-2.5">
-              <div className="bg-white/65 dark:bg-white/8 backdrop-blur-md border border-white/80 dark:border-white/15 rounded-xl p-3.5 space-y-1.5">
+              <div className="bg-slate-50/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 rounded-xl p-3.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="bg-sky-500/15 text-sky-900 dark:text-sky-200 text-[11px] font-bold px-2.5 py-0.5 rounded-md">
+                  <span className="bg-sky-100/85 dark:bg-sky-500/20 text-sky-900 dark:text-sky-200 text-[11px] font-bold px-2.5 py-0.5 rounded-md">
                     {isBn ? 'সার ব্যবস্থাপনা' : 'Fertilizer Mgmt'}
                   </span>
                   <span className="text-xs font-black text-slate-900 dark:text-white">
@@ -1178,9 +1178,9 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                 </p>
               </div>
 
-              <div className="bg-white/65 dark:bg-white/8 backdrop-blur-md border border-white/80 dark:border-white/15 rounded-xl p-3.5 space-y-1.5">
+              <div className="bg-slate-50/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 rounded-xl p-3.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-md">
+                  <span className="bg-emerald-100/85 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-md">
                     {isBn ? 'চারা রোপণ' : 'Planting Spacing'}
                   </span>
                   <span className="text-xs font-black text-slate-900 dark:text-white">
@@ -1194,9 +1194,9 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                 </p>
               </div>
 
-              <div className="bg-white/65 dark:bg-white/8 backdrop-blur-md border border-white/80 dark:border-white/15 rounded-xl p-3.5 space-y-1.5">
+              <div className="bg-slate-50/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 rounded-xl p-3.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="bg-teal-500/15 text-teal-900 dark:text-teal-200 text-[11px] font-bold px-2.5 py-0.5 rounded-md">
+                  <span className="bg-teal-100/85 dark:bg-teal-500/20 text-teal-900 dark:text-teal-200 text-[11px] font-bold px-2.5 py-0.5 rounded-md">
                     {isBn ? 'পোকামাকড় দমন' : 'Pest Control'}
                   </span>
                   <span className="text-xs font-black text-slate-900 dark:text-white">
@@ -1217,7 +1217,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
             <button
               type="button"
               onClick={handleDownloadReport}
-              className="py-3.5 bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/18 border border-white/80 dark:border-white/20 backdrop-blur-md text-slate-800 dark:text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer shadow-xs"
+              className="py-3.5 bg-slate-100/80 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-1.5 text-sm cursor-pointer shadow-xs"
             >
               <Download className="w-4 h-4" />
               <span>{isBn ? 'রিপোর্ট ডাউনলোড' : 'Download Report'}</span>

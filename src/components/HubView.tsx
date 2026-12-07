@@ -173,10 +173,10 @@ export const HubView: React.FC<HubViewProps> = ({
                 onSelectService(item.id);
               }
             }}
-            className="glass-panel p-4 rounded-2xl hover:bg-white/65 dark:hover:bg-white/12 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-between group"
+            className="glass-panel p-4 rounded-2xl hover:bg-white/85 dark:hover:bg-white/10 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-between group"
           >
             <div className="flex items-center space-x-3.5 min-w-0">
-              <div className="w-12 h-12 rounded-2xl bg-white/45 dark:bg-white/10 backdrop-blur-md flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 transition-transform border border-white/75 dark:border-white/20 overflow-hidden">
+              <div className="w-12 h-12 rounded-2xl bg-slate-900/5 dark:bg-white/10 flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 transition-transform border border-slate-900/10 dark:border-white/15 overflow-hidden">
                 {item.icon}
               </div>
               <div className="min-w-0">
@@ -198,7 +198,7 @@ export const HubView: React.FC<HubViewProps> = ({
       <div
         id="bottom-settings-language-card"
         onClick={() => setIsSettingsOpen(true)}
-        className="glass-panel p-4 rounded-2xl border border-emerald-400/35 hover:bg-white/90 dark:hover:bg-white/12 hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between group"
+        className="glass-panel p-4 rounded-2xl border border-emerald-400/35 hover:bg-white/85 dark:hover:bg-white/10 hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between group"
       >
         <div className="flex items-center space-x-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl glass-hero-emerald flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">

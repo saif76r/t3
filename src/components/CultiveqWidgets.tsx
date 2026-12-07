@@ -11,6 +11,7 @@ import {
   Sun,
   ArrowUpRight,
   Trash2,
+  Heart,
 } from 'lucide-react';
 import { Language, FarmerUser } from '../types';
 import { AgronomicDailyCard, getCropImage } from '../utils/agronomicEngine';
@@ -106,7 +107,7 @@ export const TodaysAiSuggestionCard: React.FC<TodaysAiSuggestionCardProps> = ({
           onClick={() => onOpenChat()}
           title={isBn ? 'এআই কৃষিবিদের সাথে কথা বলুন' : 'Ask AI Agronomist'}
           aria-label={isBn ? 'এআই কৃষিবিদের সাথে কথা বলুন' : 'Ask AI Agronomist'}
-          className="w-9 h-9 rounded-full bg-emerald-950/10 dark:bg-white/12 hover:bg-emerald-950/20 dark:hover:bg-white/22 border border-slate-900/10 dark:border-white/20 flex items-center justify-center text-slate-800 dark:text-white transition-all active:scale-95 cursor-pointer shrink-0"
+          className="w-9 h-9 rounded-full bg-emerald-500/12 dark:bg-white/10 hover:bg-emerald-500/20 dark:hover:bg-white/18 backdrop-blur-md border border-emerald-500/20 dark:border-white/15 flex items-center justify-center text-slate-800 dark:text-white transition-all active:scale-95 cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
         </button>
@@ -120,10 +121,10 @@ export const TodaysAiSuggestionCard: React.FC<TodaysAiSuggestionCardProps> = ({
               key={item.id}
               type="button"
               onClick={item.onClick}
-              className="w-full glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/14 active:scale-[0.99] rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 text-left transition-all duration-200 cursor-pointer group"
+              className="w-full glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/12 active:scale-[0.99] rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 text-left transition-all duration-200 cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-emerald-900/10 dark:bg-white/12 border border-emerald-900/10 dark:border-white/20 flex items-center justify-center text-[#0B5334] dark:text-[#D8E9A8] shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-full bg-emerald-500/12 dark:bg-white/10 border border-emerald-500/20 dark:border-white/15 flex items-center justify-center text-[#0B5334] dark:text-[#D8E9A8] shrink-0 group-hover:scale-105 transition-transform">
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0">
@@ -224,7 +225,7 @@ export const MyCultivationHubCard: React.FC<MyCultivationHubCardProps> = ({
             type="button"
             onClick={onOpenHub}
             title={isBn ? 'সব কৃষি সেবা দেখুন' : 'View all services'}
-            className="w-9 h-9 rounded-full bg-emerald-950/10 dark:bg-white/12 hover:bg-emerald-950/20 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/20 flex items-center justify-center text-[#0B5334] dark:text-[#D8E9A8] transition-all cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-full bg-emerald-500/12 dark:bg-white/10 hover:bg-emerald-500/20 dark:hover:bg-white/18 backdrop-blur-md border border-emerald-500/20 dark:border-white/15 flex items-center justify-center text-[#0B5334] dark:text-[#D8E9A8] transition-all cursor-pointer shrink-0"
           >
             <Sprout className="w-4 h-4" />
           </button>
@@ -236,9 +237,9 @@ export const MyCultivationHubCard: React.FC<MyCultivationHubCardProps> = ({
               key={plot.id}
               type="button"
               onClick={() => onSelectCrop(plot.cropId)}
-              className="w-full glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/14 active:scale-[0.99] rounded-2xl p-3 flex items-center gap-3.5 text-left transition-all cursor-pointer group"
+              className="w-full glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/12 active:scale-[0.99] rounded-2xl p-3 flex items-center gap-3.5 text-left transition-all cursor-pointer group"
             >
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 border border-white/50 dark:border-white/15 bg-emerald-950/30">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 border border-white/60 dark:border-white/15 bg-emerald-950">
                 <img
                   src={plot.image}
                   alt={plot.title}
@@ -270,7 +271,7 @@ export const MyCultivationHubCard: React.FC<MyCultivationHubCardProps> = ({
       <button
         type="button"
         onClick={onOpenHub}
-        className="w-full py-2.5 px-4 rounded-2xl bg-emerald-950/10 dark:bg-white/10 hover:bg-emerald-950/18 dark:hover:bg-white/18 border border-slate-900/12 dark:border-white/20 text-xs font-extrabold text-slate-900 dark:text-white tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99] whitespace-nowrap"
+        className="w-full py-2.5 px-4 rounded-2xl bg-emerald-500/12 dark:bg-white/10 hover:bg-emerald-500/20 dark:hover:bg-white/16 backdrop-blur-md border border-emerald-500/20 dark:border-white/15 text-xs font-extrabold text-slate-900 dark:text-white tracking-wide flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99] whitespace-nowrap"
       >
         <span>{isBn ? 'সকল ফসল ও কৃষি টুলস দেখুন' : 'OPEN ALL CROPS & SERVICES'}</span>
         <ArrowUpRight className="w-4 h-4 text-[#0B5334] dark:text-[#BFE84C]" />
@@ -419,7 +420,7 @@ export const TodayActivitiesCard: React.FC<TodayActivitiesCardProps> = ({
                 className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
                   task.done
                     ? 'bg-[#0B5334] dark:bg-[#BFE84C] border-[#0B5334] dark:border-[#BFE84C] text-white dark:text-slate-950'
-                    : 'border-slate-400 dark:border-white/35 bg-white/40 dark:bg-white/5'
+                    : 'border-slate-400 dark:border-white/30 bg-white/60 dark:bg-white/5'
                 }`}
               >
                 {task.done && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -534,7 +535,7 @@ export const CropHealthTimelineCard: React.FC<CropHealthTimelineCardProps> = ({
         </div>
 
         {/* Interactive Crop Switcher */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-emerald-950/10 dark:bg-white/10 border border-slate-900/10 dark:border-white/15">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900/5 dark:bg-white/8 backdrop-blur-md border border-slate-900/10 dark:border-white/12">
           {CROP_TIMELINES.map((item, idx) => (
             <button
               key={item.id}
@@ -624,7 +625,7 @@ export const CropHealthTimelineCard: React.FC<CropHealthTimelineCardProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('yield')}
-          className="glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/14 rounded-2xl p-3 text-left transition-all cursor-pointer group"
+          className="glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/12 rounded-2xl p-3 text-left transition-all cursor-pointer group"
         >
           <p className="text-[11px] font-bold text-slate-600 dark:text-emerald-100/70 truncate">
             {isBn ? 'ফলন ও কর্তন লক্ষ্য' : 'HARVEST PROGRESS'}
@@ -640,7 +641,7 @@ export const CropHealthTimelineCard: React.FC<CropHealthTimelineCardProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('supplies')}
-          className="glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/14 rounded-2xl p-3 text-left transition-all cursor-pointer group"
+          className="glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/12 rounded-2xl p-3 text-left transition-all cursor-pointer group"
         >
           <p className="text-[11px] font-bold text-slate-600 dark:text-emerald-100/70 truncate">
             {isBn ? 'খরচ ও লাভ হিসাব' : 'SOWING & PROFIT'}
@@ -872,3 +873,226 @@ export const WeatherAnalysisInsightCard: React.FC<WeatherAnalysisInsightCardProp
     </section>
   );
 };
+
+/* -------------------------------------------------------------------------- */
+/* 6. MY FIELDS SHOWCASE CARD (Center Screen "My Fields" + Category Filter)   */
+/* -------------------------------------------------------------------------- */
+export type FieldCategory = 'all' | 'fruit' | 'grain' | 'orchards' | 'vegetables';
+
+interface FieldCropShowcaseItem {
+  id: string;
+  category: Exclude<FieldCategory, 'all'>;
+  image: string;
+  titleBn: string;
+  titleEn: string;
+  descBn: string;
+  descEn: string;
+}
+
+const SHOWCASE_CROPS: FieldCropShowcaseItem[] = [
+  {
+    id: 'rice',
+    category: 'grain',
+    image: '/images/crop_rice.jpg',
+    titleBn: 'সুস্থ ধান চাষ গাইড',
+    titleEn: 'Grow Healthy Rice',
+    descBn: 'বোরো ও আমন ধানের বীজতলা, সেচ ও সুষম সার ব্যবস্থাপনা।',
+    descEn: 'Learn to transplant, irrigate, and protect paddy fields.',
+  },
+  {
+    id: 'tomato',
+    category: 'vegetables',
+    image: '/images/crop_tomato.jpg',
+    titleBn: 'টমেটো ও সবজি যত্ন',
+    titleEn: 'Grow Fresh Tomatoes',
+    descBn: 'রোগমুক্ত চারা রোপণ, খুঁটি দেওয়া ও ফল পচা প্রতিরোধ করুন।',
+    descEn: 'Learn to plant, stake, and harvest ripe tomatoes.',
+  },
+  {
+    id: 'wheat',
+    category: 'grain',
+    image: '/images/crop_wheat.jpg',
+    titleBn: 'বারি গম উৎপাদন',
+    titleEn: 'Grow Golden Wheat',
+    descBn: 'শীতকালীন গমের ব্লাস্ট প্রতিরোধ ও সময়মতো সেচ পরামর্শ।',
+    descEn: 'Optimal winter sowing, irrigation, and rust prevention.',
+  },
+  {
+    id: 'mango',
+    category: 'orchards',
+    image: '/images/crop_mango.jpg',
+    titleBn: 'আম বাগান পরিচর্যা',
+    titleEn: 'Sweet Mango Orchard',
+    descBn: 'মুকুল আসা, ফ্রুট ব্যাগিং ও অ্যানথ্রাকনোজ দমন পদ্ধতি।',
+    descEn: 'Manage flowering, fruit bagging, and orchard care.',
+  },
+  {
+    id: 'potato',
+    category: 'vegetables',
+    image: '/images/crop_potato.jpg',
+    titleBn: 'গোল আলু চাষাবাদ',
+    titleEn: 'Grow Crispy Potatoes',
+    descBn: 'মড়ক রোগ (লেট ব্লাইট) থেকে আলু রক্ষায় আগাম সতর্কতা।',
+    descEn: 'Soil hilling, moisture control, and late blight defense.',
+  },
+  {
+    id: 'chili',
+    category: 'fruit',
+    image: '/images/crop_chili.jpg',
+    titleBn: 'উচ্চফলনশীল মরিচ',
+    titleEn: 'Grow Spicy Chili',
+    descBn: 'পাতা কোঁকড়ানো ভাইরাস ও থ্রিপস পোকা দমনে জৈব সমাধান।',
+    descEn: 'Prevent leaf curl virus and boost continuous harvest.',
+  },
+];
+
+interface MyFieldsShowcaseCardProps {
+  language: Language;
+  onSelectCrop: (cropId: string) => void;
+  onSeeAll: () => void;
+}
+
+export const MyFieldsShowcaseCard: React.FC<MyFieldsShowcaseCardProps> = ({
+  language,
+  onSelectCrop,
+  onSeeAll,
+}) => {
+  const isBn = language === 'bn';
+  const [activeCategory, setActiveCategory] = useState<FieldCategory>('all');
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('krishi_favorite_crops');
+      return saved ? JSON.parse(saved) : ['rice'];
+    } catch {
+      return ['rice'];
+    }
+  });
+
+  const toggleFavorite = (e: React.MouseEvent, cropId: string) => {
+    e.stopPropagation();
+    setFavorites((prev) => {
+      const next = prev.includes(cropId)
+        ? prev.filter((id) => id !== cropId)
+        : [...prev, cropId];
+      try {
+        localStorage.setItem('krishi_favorite_crops', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const categories: { id: FieldCategory; labelBn: string; labelEn: string }[] = [
+    { id: 'all', labelBn: 'সব', labelEn: 'All' },
+    { id: 'fruit', labelBn: 'ফল ও মরিচ', labelEn: 'Fruit' },
+    { id: 'grain', labelBn: 'শস্য', labelEn: 'Grain' },
+    { id: 'orchards', labelBn: 'বাগান', labelEn: 'Orchards' },
+    { id: 'vegetables', labelBn: 'সবজি', labelEn: 'Vegetables' },
+  ];
+
+  const filteredCrops = useMemo(() => {
+    if (activeCategory === 'all') return SHOWCASE_CROPS;
+    return SHOWCASE_CROPS.filter((c) => c.category === activeCategory);
+  }, [activeCategory]);
+
+  return (
+    <section className="space-y-3.5">
+      {/* Section Header */}
+      <div className="flex items-center justify-between gap-3 px-1">
+        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          {isBn ? 'আমার ফসলের মাঠ' : 'My Fields'}
+        </h2>
+        <button
+          type="button"
+          onClick={onSeeAll}
+          className="text-xs sm:text-sm font-bold text-slate-600 dark:text-[#BFE84C] hover:text-[#0B5334] dark:hover:underline transition-colors cursor-pointer whitespace-nowrap"
+        >
+          {isBn ? 'সব দেখুন' : 'See All'}
+        </button>
+      </div>
+
+      {/* Interactive Category Filter Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        {categories.map((cat) => {
+          const isActive = activeCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setActiveCategory(cat.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 min-h-[38px] ${
+                isActive
+                  ? 'bg-slate-900 dark:bg-[#8AC926] text-white dark:text-slate-950 shadow-sm'
+                  : 'glass-panel-subtle text-slate-700 dark:text-white/85 hover:bg-white/80 dark:hover:bg-white/12'
+              }`}
+            >
+              {isBn ? cat.labelBn : cat.labelEn}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Horizontal / Responsive Crop Showcase Cards (Matches Center Screen Cards) */}
+      <div className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory sm:grid sm:grid-cols-2 sm:overflow-visible">
+        {filteredCrops.map((crop) => {
+          const isFav = favorites.includes(crop.id);
+          return (
+            <div
+              key={crop.id}
+              onClick={() => onSelectCrop(crop.id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectCrop(crop.id);
+                }
+              }}
+              className="snap-start shrink-0 w-[240px] sm:w-auto rounded-[28px] glass-panel p-3 hover:-translate-y-0.5 transition-all cursor-pointer group flex flex-col justify-between"
+            >
+              <div>
+                <div className="relative rounded-[20px] overflow-hidden aspect-[4/3] bg-emerald-950">
+                  <img
+                    src={crop.image}
+                    alt={isBn ? crop.titleBn : crop.titleEn}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => toggleFavorite(e, crop.id)}
+                    aria-label={isBn ? 'পছন্দের তালিকায় রাখুন' : 'Toggle favorite'}
+                    className={`absolute top-2.5 right-2.5 w-9 h-9 rounded-full border backdrop-blur-md flex items-center justify-center transition-all cursor-pointer ${
+                      isFav
+                        ? 'bg-rose-500/85 border-rose-300/70 text-white shadow-md'
+                        : 'bg-black/30 border-white/25 text-white hover:bg-black/45'
+                    }`}
+                  >
+                    <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
+                  </button>
+                </div>
+
+                <div className="pt-3 px-1">
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                    {isBn ? crop.titleBn : crop.titleEn}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-emerald-100/75 mt-1 line-clamp-2 leading-relaxed">
+                    {isBn ? crop.descBn : crop.descEn}
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-3 px-1 flex items-center justify-end">
+                <span className="w-10 h-10 rounded-full bg-slate-900 dark:bg-[#8AC926] text-white dark:text-slate-950 flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+

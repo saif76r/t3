@@ -494,7 +494,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               <button
                 type="button"
                 onClick={onBack}
-                className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white mr-1 backdrop-blur-md border border-white/20 transition-all cursor-pointer"
+                className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 backdrop-blur-md text-white mr-1 border border-white/25 transition-all cursor-pointer"
                 title={isBn ? 'পেছনে যান' : 'Back'}
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -516,7 +516,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
       </div>
 
       {/* Part & Crop Selection Controls Bar */}
-      <div className="bg-white/45 dark:bg-white/5 backdrop-blur-md border-b border-white/60 dark:border-white/10 px-4 py-3.5 space-y-2.5">
+      <div className="bg-slate-50/55 dark:bg-black/20 backdrop-blur-md border-b border-slate-200 dark:border-white/10 px-4 py-3.5 space-y-2.5">
         {/* Plant Part Selector (Leaf vs Fruit vs Stem) */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 mr-1 flex items-center space-x-1">
@@ -538,7 +538,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               className={`px-3 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedPlantPart === p.id
                   ? 'glass-hero-emerald text-white shadow-sm font-bold'
-                  : 'bg-white/75 dark:bg-white/10 backdrop-blur-md text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/15 hover:bg-white dark:hover:bg-white/15'
+                  : 'bg-white/80 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
               }`}
             >
               {isBn ? p.nameBn : p.nameEn}
@@ -578,8 +578,8 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               }}
               className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCrop === c.id
-                  ? 'bg-emerald-500/20 text-emerald-950 dark:text-emerald-200 border border-emerald-400/70 dark:border-emerald-400/45 backdrop-blur-md font-bold shadow-xs'
-                  : 'bg-white/70 dark:bg-white/10 backdrop-blur-sm text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/15 hover:bg-white dark:hover:bg-white/15'
+                  ? 'bg-emerald-100/85 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-200 border border-emerald-400 dark:border-emerald-400/50 font-bold shadow-xs'
+                  : 'bg-white/80 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
               }`}
             >
               {isBn ? c.nameBn : c.nameEn}
@@ -597,7 +597,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
             <div 
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleDropFile}
-              className="border-2 border-dashed border-emerald-400/75 dark:border-emerald-400/45 bg-emerald-500/10 backdrop-blur-md rounded-2xl p-5 sm:p-6 text-center transition-all duration-200 flex flex-col items-center justify-center min-h-[210px] hover:bg-emerald-500/15"
+              className="border-2 border-dashed border-emerald-400/80 dark:border-emerald-400/45 bg-emerald-50/65 dark:bg-emerald-500/10 backdrop-blur-sm rounded-2xl p-5 sm:p-6 text-center transition-all duration-200 flex flex-col items-center justify-center min-h-[210px] hover:bg-emerald-100/75 dark:hover:bg-emerald-500/15"
             >
               {/* Hidden gallery/file upload input (no capture attribute so file manager/gallery opens cleanly) */}
               <input 
@@ -617,7 +617,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                 className="hidden"
               />
               
-              <div className="w-14 h-14 rounded-2xl bg-white/85 dark:bg-white/12 backdrop-blur-md shadow-md text-[#1E5128] dark:text-emerald-300 flex items-center justify-center mb-3 border border-white dark:border-white/20">
+              <div className="w-14 h-14 rounded-2xl bg-white/85 dark:bg-white/10 backdrop-blur-md shadow-md text-[#1E5128] dark:text-emerald-300 flex items-center justify-center mb-3 border border-emerald-200 dark:border-white/15">
                 <Camera className="w-7 h-7 text-[#4E9F3D] dark:text-emerald-400" />
               </div>
 
@@ -643,7 +643,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/80 dark:bg-white/12 hover:bg-white dark:hover:bg-white/20 text-[#1E5128] dark:text-emerald-200 text-xs sm:text-sm font-bold border border-white dark:border-white/20 backdrop-blur-md shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/85 dark:bg-white/10 hover:bg-slate-50 dark:hover:bg-white/15 backdrop-blur-md text-[#1E5128] dark:text-emerald-200 text-xs sm:text-sm font-bold border border-emerald-200 dark:border-white/15 shadow-sm transition-all cursor-pointer whitespace-nowrap"
                 >
                   <Upload className="w-4 h-4 flex-shrink-0" />
                   <span>{isBn ? 'ছবি আপলোড' : 'Upload Photo'}</span>
@@ -651,12 +651,12 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               </div>
 
               {cameraError && (
-                <p className="text-[11px] text-amber-900 dark:text-amber-200 bg-amber-500/15 backdrop-blur-md border border-amber-300/70 dark:border-amber-400/40 rounded-xl px-3 py-1.5 mt-3 max-w-sm">
+                <p className="text-[11px] text-amber-900 dark:text-amber-200 bg-amber-50/85 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-400/35 rounded-xl px-3 py-1.5 mt-3 max-w-sm">
                   {cameraError}
                 </p>
               )}
 
-              <span className="text-[10px] text-slate-600 dark:text-slate-300 mt-3 bg-white/70 dark:bg-white/10 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/80 dark:border-white/15">
+              <span className="text-[10px] text-slate-600 dark:text-slate-300 mt-3 bg-white/80 dark:bg-white/10 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-white/15">
                 {isBn ? 'সব ধরণের ফসল ও ফল উপযোগী • JPG, PNG — সর্বোচ্চ ১০ মেগাবাইট' : 'Supports all crops & fruits • JPG, PNG — Max 10MB'}
               </span>
             </div>
@@ -686,7 +686,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                   <button
                     type="button"
                     onClick={() => loadSampleImage('/images/leaf_sample.jpg', 'Rice', 'leaf')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/80 dark:bg-white/10 hover:bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 text-xs font-semibold rounded-lg border border-emerald-300/70 dark:border-emerald-400/35 shadow-2xs transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/85 dark:bg-emerald-500/15 hover:bg-emerald-50 dark:hover:bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 text-xs font-semibold rounded-lg border border-emerald-200 dark:border-emerald-400/30 shadow-2xs transition-colors cursor-pointer"
                   >
                     <span>🌾</span>
                     <span>{isBn ? 'ধানের পাতা ব্লাস্ট নমুনা' : 'Rice Blast Leaf'}</span>
@@ -694,7 +694,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                   <button
                     type="button"
                     onClick={() => loadSampleImage('/images/sample_disease.jpg', 'Tomato', 'fruit')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/80 dark:bg-white/10 hover:bg-amber-500/15 text-amber-900 dark:text-amber-200 text-xs font-semibold rounded-lg border border-amber-300/70 dark:border-amber-400/35 shadow-2xs transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/85 dark:bg-amber-500/15 hover:bg-amber-50 dark:hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 text-xs font-semibold rounded-lg border border-amber-200 dark:border-amber-400/30 shadow-2xs transition-colors cursor-pointer"
                   >
                     <span>🍎</span>
                     <span>{isBn ? 'টমেটো ফল পচা নমুনা' : 'Tomato Fruit Rot'}</span>
@@ -705,7 +705,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
 
             {/* Error Message if any */}
             {errorMessage && (
-              <div className="bg-rose-500/15 backdrop-blur-md border border-rose-300/70 dark:border-rose-400/40 text-rose-800 dark:text-rose-200 px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between">
+              <div className="bg-rose-50/85 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 text-rose-800 dark:text-rose-200 px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between">
                 <span>{errorMessage}</span>
                 <button
                   type="button"
@@ -719,7 +719,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
           </div>
 
           {/* Right: Live Camera Viewfinder, Leaf Photo Preview, or Clean Awaiting State */}
-          <div ref={cameraPreviewRef} className="relative rounded-2xl overflow-hidden bg-slate-950/90 backdrop-blur-md min-h-[240px] sm:min-h-[320px] max-h-[380px] flex items-center justify-center border border-white/40 shadow-inner">
+          <div ref={cameraPreviewRef} className="relative rounded-2xl overflow-hidden bg-slate-950 min-h-[240px] sm:min-h-[320px] max-h-[380px] flex items-center justify-center border border-slate-700 shadow-inner">
             {isCameraOpen ? (
               <div className="relative w-full h-full min-h-[260px] sm:min-h-[320px] flex items-center justify-center bg-black">
                 <video
@@ -732,7 +732,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
 
                 {/* Top Camera Controls */}
                 <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/70 text-emerald-300 text-[11px] font-bold border border-emerald-400/30 backdrop-blur-sm">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/92 text-emerald-300 text-[11px] font-bold border border-emerald-400/40">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                     {isBn ? 'লাইভ ক্যামেরা চালু' : 'Live Camera'}
                   </span>
@@ -740,7 +740,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                     <button
                       type="button"
                       onClick={() => openCamera(cameraFacing === 'environment' ? 'user' : 'environment')}
-                      className="p-1.5 rounded-lg bg-black/70 hover:bg-black/90 text-white border border-white/20 backdrop-blur-sm cursor-pointer"
+                      className="p-1.5 rounded-lg bg-slate-950/92 hover:bg-black text-white border border-slate-600 cursor-pointer"
                       title={isBn ? 'ক্যামেরা পরিবর্তন করুন' : 'Switch Camera'}
                     >
                       <SwitchCamera className="w-4 h-4" />
@@ -748,7 +748,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                     <button
                       type="button"
                       onClick={closeCamera}
-                      className="p-1.5 rounded-lg bg-black/70 hover:bg-red-600 text-white border border-white/20 backdrop-blur-sm cursor-pointer"
+                      className="p-1.5 rounded-lg bg-slate-950/92 hover:bg-red-600 text-white border border-slate-600 cursor-pointer"
                       title={isBn ? 'বন্ধ করুন' : 'Close Camera'}
                     >
                       <X className="w-4 h-4" />
@@ -886,7 +886,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                     {!isScanning && hasAnyBoxes && (
                       <>
                         {showBoundingBox && (
-                          <div className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-950/80 text-emerald-200 text-[10px] font-bold border border-emerald-400/40 backdrop-blur-sm shadow-sm">
+                          <div className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#071D13]/95 text-emerald-200 text-[10px] font-bold border border-emerald-400/40 shadow-sm">
                             <BoxSelect className="w-3 h-3 text-amber-300" />
                             <span>
                               {hasAnnotatedImage
@@ -902,7 +902,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowBoundingBox((prev) => !prev)}
-                          className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/90 text-white text-[11px] font-bold border border-white/20 backdrop-blur-sm shadow-md transition-colors cursor-pointer"
+                          className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/92 hover:bg-black text-white text-[11px] font-bold border border-slate-600 shadow-md transition-colors cursor-pointer"
                         >
                           <BoxSelect className="w-3.5 h-3.5 text-amber-300" />
                           <span>
@@ -922,8 +922,8 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                     {isScanning && (
                       <div className="absolute inset-0 pointer-events-none">
                         <div className="w-full h-1 bg-cyan-400 shadow-[0_0_15px_#22d3ee] animate-laser-scan absolute" />
-                        <div className="absolute inset-0 bg-cyan-500/10 backdrop-blur-[1px] flex items-center justify-center p-4">
-                          <div className="bg-black/85 text-white px-4 py-3 rounded-xl text-xs font-bold flex flex-col items-center space-y-2 border border-cyan-400/50 shadow-2xl max-w-[280px] text-center">
+                        <div className="absolute inset-0 bg-slate-950/45 flex items-center justify-center p-4">
+                          <div className="bg-slate-950 text-white px-4 py-3 rounded-xl text-xs font-bold flex flex-col items-center space-y-2 border border-cyan-400/50 shadow-2xl max-w-[280px] text-center">
                             <div className="flex items-center space-x-2">
                               <Loader2 className="w-4 h-4 text-cyan-400 animate-spin" />
                               <span>{scanStage}</span>
@@ -940,7 +940,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                     )}
 
                     {!isScanning && diagnostic && (
-                      <div className="absolute bottom-2 left-2 right-2 bg-slate-950/75 backdrop-blur-md text-white px-3 py-1.5 rounded-xl text-[11px] font-medium flex items-center justify-between border border-white/15">
+                      <div className="absolute bottom-2 left-2 right-2 bg-slate-950/92 text-white px-3 py-1.5 rounded-xl text-[11px] font-medium flex items-center justify-between border border-slate-700">
                         <div className="flex items-center space-x-1.5 min-w-0 mr-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                           <span className="font-semibold truncate">
@@ -950,7 +950,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                           </span>
                         </div>
                         {typeof diagnostic?.aiEngines?.ensembleConfidence === 'number' && diagnostic.aiEngines.ensembleConfidence > 0 && (
-                          <span className="font-mono-tabular text-[10px] font-bold text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/40 whitespace-nowrap flex-shrink-0">
+                          <span className="font-mono-tabular text-[10px] font-bold text-amber-300 bg-amber-950 px-2 py-0.5 rounded-full border border-amber-500/40 whitespace-nowrap flex-shrink-0">
                             {diagnostic.aiEngines.ensembleConfidence}% Confidence
                           </span>
                         )}
@@ -965,7 +965,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 className="flex flex-col items-center justify-center text-center p-6 text-gray-400 cursor-pointer hover:text-gray-300 transition-colors"
               >
-                <div className="w-16 h-16 rounded-2xl bg-slate-800/80 border border-white/15 backdrop-blur-md flex items-center justify-center mb-3 shadow-inner">
+                <div className="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mb-3 shadow-inner">
                   <ImageIcon className="w-8 h-8 text-slate-400" />
                 </div>
                 <p className="text-xs font-semibold text-slate-200">
@@ -981,10 +981,10 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
 
         {/* Diagnosis Results Display */}
         {diagnostic && (
-          <div className="mt-6 space-y-4 border-t border-white/60 dark:border-white/15 pt-5">
+          <div className="mt-6 space-y-4 border-t border-slate-200 dark:border-emerald-500/20 pt-5">
             {/* Warning if image is not a recognized plant specimen */}
             {diagnostic.isCropSpecimen === false && (
-              <div className="bg-amber-500/12 backdrop-blur-md border border-amber-300/70 dark:border-amber-400/40 rounded-2xl p-4 text-amber-950 dark:text-amber-200 flex items-start space-x-3">
+              <div className="bg-amber-50/85 dark:bg-amber-500/15 backdrop-blur-sm border border-amber-200 dark:border-amber-400/35 rounded-2xl p-4 text-amber-950 dark:text-amber-200 flex items-start space-x-3">
                 <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm">
@@ -1001,10 +1001,10 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
 
             {/* 1. Possible Disease Title Badge */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border backdrop-blur-md font-bold text-sm ${
+              <div className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border font-bold text-sm ${
                 diagnostic.severity === 'None'
-                  ? 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border-emerald-300/70 dark:border-emerald-400/40'
-                  : 'bg-rose-500/15 text-rose-800 dark:text-rose-200 border-rose-300/70 dark:border-rose-400/40'
+                  ? 'bg-emerald-50/85 dark:bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-400/35'
+                  : 'bg-rose-50/85 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-400/35'
               }`}>
                 {diagnostic.severity === 'None' ? (
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -1024,14 +1024,14 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 {/* Crop Badge */}
                 {(diagnostic.cropDetected || diagnostic.cropDetectedBn) && (
-                  <div className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 border border-emerald-300/60 dark:border-emerald-400/35 backdrop-blur-md">
+                  <div className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50/85 dark:bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-400/30">
                     🌾 {isBn ? (diagnostic.cropDetectedBn || diagnostic.cropDetected) : (diagnostic.cropDetected || diagnostic.cropDetectedBn)}
                   </div>
                 )}
 
                 {/* Plant Part Badge (Leaf vs Fruit vs Stem) */}
                 {(diagnostic.plantPartDetected || diagnostic.plantPartDetectedBn) && (
-                  <div className="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-500/12 text-purple-950 dark:text-purple-200 border border-purple-300/60 dark:border-purple-400/35 backdrop-blur-md flex items-center space-x-1">
+                  <div className="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-50/85 dark:bg-purple-500/15 text-purple-950 dark:text-purple-200 border border-purple-200 dark:border-purple-400/30 flex items-center space-x-1">
                     <span>{diagnostic.plantPartDetected === 'Fruit' ? '🍎' : '🍃'}</span>
                     <span>
                       {isBn 
@@ -1042,7 +1042,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                 )}
 
                 {/* Severity Badge */}
-                <div className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-950 dark:text-amber-200 border border-amber-300/60 dark:border-amber-400/35 backdrop-blur-md">
+                <div className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50/85 dark:bg-amber-500/15 text-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-400/30">
                   {isBn ? 'তীব্রতা: ' : 'Severity: '} 
                   {isBn 
                     ? (diagnostic.severity === 'High' ? 'উচ্চ' : diagnostic.severity === 'Moderate' ? 'মাঝারি' : diagnostic.severity === 'Moderate to High' ? 'মাঝারি থেকে উচ্চ' : diagnostic.severity === 'Low' ? 'কম' : diagnostic.severity === 'None' ? 'নেই' : diagnostic.severity)
@@ -1063,8 +1063,8 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               </div>
             )}
 
-            {/* 2. Disease Description (Frosted Purple Glass Box) */}
-            <div className="bg-purple-500/10 backdrop-blur-md border border-purple-300/55 dark:border-purple-400/35 rounded-2xl p-4 text-slate-900 dark:text-slate-100 shadow-xs">
+            {/* 2. Disease Description */}
+            <div className="bg-purple-50/80 dark:bg-purple-500/12 backdrop-blur-sm border border-purple-200 dark:border-purple-400/30 rounded-2xl p-4 text-slate-900 dark:text-slate-100 shadow-xs">
               <h4 className="text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1">
                 {isBn ? 'রোগের বিবরণ:' : 'Disease Description:'}
               </h4>
@@ -1073,8 +1073,8 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               </p>
             </div>
 
-            {/* 3. Symptoms Card (Frosted Amber Glass Box) */}
-            <div className="bg-amber-500/10 backdrop-blur-md border border-amber-300/60 dark:border-amber-400/35 rounded-2xl p-4 text-slate-900 dark:text-slate-100 shadow-xs">
+            {/* 3. Symptoms Card */}
+            <div className="bg-amber-50/80 dark:bg-amber-500/12 backdrop-blur-sm border border-amber-200 dark:border-amber-400/30 rounded-2xl p-4 text-slate-900 dark:text-slate-100 shadow-xs">
               <h4 className="text-xs font-bold text-amber-950 dark:text-amber-300 uppercase tracking-wider mb-2 flex items-center space-x-1">
                 <Layers className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
                 <span>{isBn ? 'প্রধান লক্ষণসমূহ:' : 'Key Symptoms:'}</span>
@@ -1113,7 +1113,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                   className={`text-[11px] sm:text-xs py-2 px-1 sm:px-2 rounded-xl font-bold transition-all flex items-center justify-center text-center whitespace-nowrap cursor-pointer ${
                     activeSolutionTab === 'chemical'
                       ? 'glass-hero-emerald text-white shadow-sm'
-                      : 'bg-white/75 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/15 hover:bg-white dark:hover:bg-white/15'
+                      : 'bg-white/80 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
                   }`}
                 >
                   <FlaskConical className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
@@ -1125,7 +1125,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                   className={`text-[11px] sm:text-xs py-2 px-1 sm:px-2 rounded-xl font-bold transition-all flex items-center justify-center text-center whitespace-nowrap cursor-pointer ${
                     activeSolutionTab === 'organic'
                       ? 'glass-hero-emerald text-white shadow-sm'
-                      : 'bg-white/75 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/15 hover:bg-white dark:hover:bg-white/15'
+                      : 'bg-white/80 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
                   }`}
                 >
                   <Leaf className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
@@ -1137,7 +1137,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                   className={`text-[11px] sm:text-xs py-2 px-1 sm:px-2 rounded-xl font-bold transition-all flex items-center justify-center text-center whitespace-nowrap cursor-pointer ${
                     activeSolutionTab === 'prevention'
                       ? 'glass-hero-emerald text-white shadow-sm'
-                      : 'bg-white/75 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/15 hover:bg-white dark:hover:bg-white/15'
+                      : 'bg-white/80 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
                   }`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
@@ -1146,7 +1146,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               </div>
 
               {/* Tab Content Box */}
-              <div className="bg-emerald-500/10 backdrop-blur-md border border-emerald-300/60 dark:border-emerald-400/35 rounded-xl p-3.5 text-slate-900 dark:text-slate-100">
+              <div className="bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-sm border border-emerald-200 dark:border-emerald-400/25 rounded-xl p-3.5 text-slate-900 dark:text-slate-100">
                 {activeSolutionTab === 'chemical' && (
                   <div className="space-y-2">
                     <div className="font-bold text-xs sm:text-sm text-emerald-950 dark:text-emerald-200 flex items-center space-x-1">

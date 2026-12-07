@@ -15,14 +15,22 @@ import {
   Grid,
   Calculator,
   Bot,
-  X
+  X,
+  Bell,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { Language, NotificationItem, FarmerUser } from './types';
 import { MONTHLY_AWARENESS_VIDEOS } from './data/awarenessVideos';
 import { INITIAL_NOTIFICATIONS, getDistrictNameBn } from './data/bangladeshAgriData';
 import { getLiveDateDisplay } from './data/weatherData';
 import { useLiveWeather, useLiveGpsLocation } from './utils/weatherClient';
-import { resolveWeatherVisualTheme } from './utils/weatherTheme';
+import {
+  resolveWeatherVisualTheme,
+  isLocalNightTime,
+  daySunnyCropImg,
+  nightMoonCropImg,
+} from './utils/weatherTheme';
 import { 
   getRealtimeAgronomicUpdates, 
   generateDailyWeatherNotifications, 
@@ -47,8 +55,10 @@ import { SettingsModal, AppTheme } from './components/SettingsModal';
 import { LoginScreen } from './components/LoginScreen';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { DynamicIconPic } from './components/DynamicIconPic';
+import { MyFieldAerialCard } from './components/MyFieldAerialCard';
 import {
   TodaysAiSuggestionCard,
+  MyFieldsShowcaseCard,
   MyCultivationHubCard,
   TodayActivitiesCard,
   CropHealthTimelineCard,
@@ -89,21 +99,39 @@ export function App() {
 
   const [theme, setTheme] = useState<AppTheme>(() => {
     try {
-      const saved = localStorage.getItem('krishi_theme_v3');
-      return saved === 'light' ? 'light' : 'dark';
+      const saved = localStorage.getItem('krishi_theme_v4');
+      if (saved === 'auto' || saved === 'light' || saved === 'dark') return saved;
+      return 'auto';
     } catch {
-      return 'dark';
+      return 'auto';
     }
   });
 
+  const [autoIsNight, setAutoIsNight] = useState<boolean>(() => isLocalNightTime());
+
+  useEffect(() => {
+    if (theme !== 'auto') return;
+    setAutoIsNight(isLocalNightTime());
+    const id = window.setInterval(() => {
+      setAutoIsNight(isLocalNightTime());
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [theme]);
+
+  const isNight = theme === 'dark' ? true : theme === 'light' ? false : autoIsNight;
+
   useEffect(() => {
     try {
-      document.documentElement.classList.toggle('dark', theme === 'dark');
-      localStorage.setItem('krishi_theme_v3', theme);
+      document.documentElement.classList.toggle('dark', isNight);
+      localStorage.setItem('krishi_theme_v4', theme);
     } catch (e) {
       console.warn(e);
     }
-  }, [theme]);
+  }, [theme, isNight]);
+
+  const handleToggleDayNight = useCallback(() => {
+    setTheme(isNight ? 'light' : 'dark');
+  }, [isNight]);
 
   const {
     gpsMode,
@@ -158,7 +186,7 @@ export function App() {
   // Chat Drawer & AI Presence First-Message State
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [chatTopic, setChatTopic] = useState<string | null>(null);
-  const [showAiPresenceBubble, setShowAiPresenceBubble] = useState<boolean>(true);
+  const [showAiPresenceBubble, setShowAiPresenceBubble] = useState<boolean>(false);
 
   // Notifications State with local storage persistence and daily weather updates
   const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
@@ -360,6 +388,8 @@ export function App() {
         <WelcomeScreen
           language={language}
           onSelectLanguage={handleLanguageChange}
+          isNight={isNight}
+          onToggleDayNight={handleToggleDayNight}
           onNext={() => {
             try {
               localStorage.setItem('krishi_welcome_completed', 'true');
@@ -378,6 +408,8 @@ export function App() {
         onToggleLanguage={() => handleLanguageChange(language === 'bn' ? 'en' : 'bn')}
         onBackToLanguageSelect={() => setHasCompletedWelcome(false)}
         onLoginSuccess={handleLoginSuccess}
+        isNight={isNight}
+        onToggleDayNight={handleToggleDayNight}
       />
     );
   }
@@ -393,6 +425,7 @@ export function App() {
     rainChance: currentWeather.rainChance,
     cloudCover: liveWeather?.current?.cloudCover,
     temp: currentWeather.temp,
+    isNightOverride: isNight,
   });
 
   const desktopSidebarItems = [
@@ -416,15 +449,23 @@ export function App() {
       libraries={['marker']}
     >
     <div className="min-h-screen w-full relative overflow-x-hidden text-[#0F172A] dark:text-slate-100 flex flex-col selection:bg-[#4E9F3D] selection:text-white">
-      {/* Live Weather-Reactive Scenic Crop-Field & Misty Hills Backdrop */}
+      {/* Full-UI Day (Sun + Crop Field) & Night (Moon + Crop Field) Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <img
-          src={weatherTheme.sceneImage}
+          src={isNight ? nightMoonCropImg : daySunnyCropImg}
           alt=""
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center scale-[1.03] blur-[2px] opacity-80 dark:opacity-90 transition-all duration-700"
+          className={`w-full h-full object-cover object-center transition-opacity duration-700 ${
+            isNight ? 'opacity-78' : 'opacity-75'
+          }`}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/35 via-emerald-50/45 to-emerald-100/65 dark:from-[#061A11]/55 dark:via-[#082217]/48 dark:to-[#04120C]/82" />
+        <div
+          className={`absolute inset-0 transition-colors duration-700 ${
+            isNight
+              ? 'bg-gradient-to-b from-[#04101D]/45 via-[#051B14]/35 to-[#03100A]/62'
+              : 'bg-gradient-to-b from-sky-100/45 via-emerald-50/32 to-emerald-100/55'
+          }`}
+        />
       </div>
       {isMapsQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
@@ -456,6 +497,8 @@ export function App() {
         activeDistrict={effectiveDistrict}
         onClickDistrict={() => setCurrentTab('nasa')}
         isFirebaseConnected={isFirebaseConnected}
+        isNight={isNight}
+        onToggleDayNight={handleToggleDayNight}
       />
 
       {/* Responsive Desktop Shell: Sticky Left Glass Sidebar + Main Glass Bento Workspace */}
@@ -467,7 +510,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setCurrentTab('profile')}
-              className="w-full text-left p-3 rounded-2xl glass-panel-subtle hover:bg-white/65 dark:hover:bg-white/10 flex items-center gap-3 transition-all cursor-pointer"
+              className="w-full text-left p-3 rounded-2xl glass-panel-subtle hover:bg-white/75 dark:hover:bg-white/10 flex items-center gap-3 transition-all cursor-pointer"
             >
               <div className="w-10 h-10 rounded-full bg-[#0B5334] text-white flex items-center justify-center flex-shrink-0 overflow-hidden ring-2 ring-emerald-600/20 dark:ring-emerald-400/30">
                 {currentUser.photoUrl ? (
@@ -506,7 +549,7 @@ export function App() {
                     className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'glass-hero-emerald text-white shadow-md'
-                        : 'text-slate-800 dark:text-slate-200 hover:bg-white/45 dark:hover:bg-white/10 hover:text-[#0B5334] dark:hover:text-emerald-300'
+                        : 'text-slate-800 dark:text-slate-200 hover:bg-white/65 dark:hover:bg-white/10 hover:text-[#0B5334] dark:hover:text-emerald-300'
                     }`}
                   >
                     <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#D8E9A8]' : 'text-slate-600 dark:text-slate-400'}`} />
@@ -551,83 +594,38 @@ export function App() {
           {/* VIEW: HOME */}
           {currentTab === 'home' && (
             <div className="space-y-5">
-              {/* Atmospheric Greeting & Location Bar */}
-              <header className="px-1 pt-0.5 flex items-center justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate leading-tight drop-shadow-xs">
-                    {isBn ? `স্বাগতম, ${currentUser.name}` : `Welcome, ${currentUser.name}`}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-emerald-100/80 font-medium mt-0.5 truncate">
-                    {liveDate.fullDateFormatted} ·{' '}
-                    <span className="font-bold text-[#0B5334] dark:text-[#BFE84C]">
-                      {isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}
-                    </span>{' '}
-                    · {isBn ? weatherTheme.atmosphereLabelBn : weatherTheme.atmosphereLabelEn}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setCurrentTab('scan')}
-                    className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full glass-hero-emerald hover:brightness-110 active:scale-95 text-white text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
-                  >
-                    <Scan className="w-4 h-4 text-[#BFE84C]" />
-                    <span>{isBn ? 'পাতার রোগ স্ক্যান' : 'Scan Crop'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setCurrentTab('profile')}
-                    title={isBn ? 'প্রোফাইল দেখতে ক্লিক করুন' : 'View farmer profile'}
-                    className="lg:hidden w-10 h-10 rounded-full bg-[#0B5334] text-white flex items-center justify-center shrink-0 shadow-md overflow-hidden cursor-pointer ring-2 ring-white/40"
-                  >
-                    {currentUser.photoUrl ? (
-                      <img
-                        src={currentUser.photoUrl}
-                        alt={currentUser.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <User className="w-5 h-5 text-white" />
-                    )}
-                  </button>
-                </div>
-              </header>
-
               {/* Desktop Two-Column Bento Workspace */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* Primary Left Column (7 cols on Desktop) */}
+                {/* Primary Left Column (7 cols on Desktop — Center Screen Mockup Motif) */}
                 <div className="lg:col-span-7 space-y-5">
-                  {/* Cultiveq Atmospheric Weather Hero Card */}
+                  {/* Rounded Sunset Paddy-Field Hero Card (Matches Center Screen Top Card) */}
                   <div
                     id="hero-todays-weather-widget"
-                    onClick={() => setCurrentTab('nasa')}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setCurrentTab('nasa');
-                      }
-                    }}
-                    title={isBn ? 'সম্পূর্ণ ৭ দিনের আবহাওয়া ও স্যাটেলাইট তথ্য দেখুন' : 'View Satellite Climate & 7-day forecast'}
-                    className="group w-full text-left rounded-3xl text-white p-5 sm:p-6 transition-all duration-300 cursor-pointer relative overflow-hidden hover:-translate-y-0.5 active:scale-[0.995] border border-white/25 shadow-[0_22px_50px_-18px_rgba(4,20,13,0.65)]"
+                    className="group w-full text-left rounded-[30px] text-white p-5 sm:p-6 transition-all duration-300 relative overflow-hidden border border-white/25 shadow-[0_24px_56px_-18px_rgba(4,28,16,0.45)]"
                   >
-                    {/* Live Time-of-Day & Weather Scenic Field */}
+                    {/* Day Sun / Night Moon Crop Field Hero Image */}
                     <img
-                      src={weatherTheme.sceneImage}
-                      alt={isBn ? weatherTheme.sceneAltBn : weatherTheme.sceneAltEn}
+                      src={
+                        weatherTheme.mode === 'rainy' || weatherTheme.mode === 'storm'
+                          ? weatherTheme.sceneImage
+                          : isNight
+                          ? nightMoonCropImg
+                          : daySunnyCropImg
+                      }
+                      alt={
+                        isNight
+                          ? isBn
+                            ? 'রাতের চাঁদ ও সবুজ ফসলের ক্ষেত'
+                            : 'Moonlit night sky over green crop field'
+                          : isBn
+                          ? 'দিনের সূর্য ও সবুজ ফসলের ক্ষেত'
+                          : 'Bright sun over green crop field'
+                      }
                       referrerPolicy="no-referrer"
                       className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01] group-hover:scale-105 transition-transform duration-700 ease-out pointer-events-none"
                     />
                     <div
-                      className={`absolute inset-0 pointer-events-none ${weatherTheme.scrimClass}`}
-                      aria-hidden="true"
-                    />
-                    <div
-                      className="absolute inset-0 bg-gradient-to-t from-[#05180F]/78 via-[#072116]/22 to-[#05180F]/38 pointer-events-none"
+                      className="absolute inset-0 bg-gradient-to-b from-black/38 via-black/12 to-black/58 pointer-events-none"
                       aria-hidden="true"
                     />
 
@@ -644,131 +642,142 @@ export function App() {
                     )}
 
                     <div className="relative z-10 space-y-5">
-                      {/* Top Location & Forecast Link */}
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <div className="flex items-center gap-1.5 min-w-0 text-white/90 font-semibold">
-                          <MapPin className="w-3.5 h-3.5 shrink-0 text-[#BFE84C]" />
-                          <span className="truncate">
-                            {isGpsWeather && gpsLocation
-                              ? isBn
-                                ? gpsLocation.placeNameBn
-                                : gpsLocation.placeNameEn
-                              : isBn
-                              ? `${getDistrictNameBn(effectiveDistrict)}, বাংলাদেশ`
-                              : `${effectiveDistrict}, Bangladesh`}
-                          </span>
-                        </div>
+                      {/* Top Row inside Hero Card: Avatar + Greeting + Bell */}
+                      <div className="flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setCurrentTab('profile')}
+                          className="flex items-center gap-3 min-w-0 text-left cursor-pointer group/prof"
+                        >
+                          <div className="w-11 h-11 rounded-full bg-[#0B5334] border-2 border-white/75 shadow-md overflow-hidden flex items-center justify-center shrink-0">
+                            {currentUser.photoUrl ? (
+                              <img
+                                src={currentUser.photoUrl}
+                                alt={currentUser.name}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <User className="w-5 h-5 text-white" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs text-white/85 font-medium leading-tight">
+                              {isBn ? 'হ্যালো' : 'Hi'} 👋
+                            </p>
+                            <p className="text-sm sm:text-base font-extrabold text-white truncate">
+                              {currentUser.name}
+                            </p>
+                          </div>
+                        </button>
 
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D8E9A8] whitespace-nowrap shrink-0">
-                          <span>{isBn ? '৭ দিনের পূর্বাভাস' : '7-Day Forecast'}</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                        </span>
-                      </div>
-
-                      {/* Center Screen Split: Huge Temperature Left + Compact Weather Glass Tile Right */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <div className="flex items-baseline gap-2">
-                            <span className="text-5xl sm:text-6xl font-light font-mono-tabular tracking-tight text-white leading-none drop-shadow-sm">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setCurrentTab('nasa')}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/26 hover:bg-black/38 backdrop-blur-md border border-white/25 text-xs font-bold text-white transition-colors cursor-pointer"
+                            title={isBn ? 'আবহাওয়া ও স্যাটেলাইট দেখুন' : 'View Climate & Satellite'}
+                          >
+                            {isNight ? (
+                              <Moon className="w-3.5 h-3.5 text-amber-200 shrink-0" />
+                            ) : (
+                              <Sun className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                            )}
+                            <span className="font-mono-tabular">
                               {isWeatherLoading && !isWeatherLive
                                 ? '--°C'
                                 : isBn
                                 ? `${toBnDigits(currentWeather.temp)}°C`
                                 : `${currentWeather.temp}°C`}
                             </span>
-                            {isWeatherLoading && !isWeatherLive && (
-                              <Loader2 className="w-4 h-4 animate-spin text-[#BFE84C]" />
-                            )}
-                          </div>
-                          <p className="text-sm font-bold text-white/95 mt-1.5 truncate">
-                            {isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
-                          </p>
-                        </div>
+                            <span className="hidden sm:inline text-white/80">
+                              · {isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}
+                            </span>
+                          </button>
 
-                        {/* Compact Frosted Weather Capsule (Matches Center Screenshot Top-Right) */}
-                        <div className="rounded-2xl bg-black/28 backdrop-blur-xl border border-white/20 px-4 py-3 flex items-center gap-3.5 self-start sm:self-auto">
-                          <img
-                            src={currentWeather.iconSrc}
-                            alt={currentWeather.conditionEn}
-                            referrerPolicy="no-referrer"
-                            className="w-10 h-10 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.4)] shrink-0"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/icons/weather/partly-cloudy.svg';
-                            }}
-                          />
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-white whitespace-nowrap">
-                              {isBn
-                                ? `বৃষ্টির ঝুঁকি ${toBnDigits(currentWeather.rainChance)}%`
-                                : `Rain Chance ${currentWeather.rainChance}%`}
-                            </p>
-                            <p className="text-[11px] font-mono-tabular text-white/80 mt-0.5 whitespace-nowrap">
-                              {(() => {
-                                const maxT = liveWeather?.forecast7d?.[0]?.tempMax ?? currentWeather.temp + 2;
-                                const minT = liveWeather?.forecast7d?.[0]?.tempMin ?? Math.max(12, currentWeather.temp - 4);
-                                return isBn
-                                  ? `↑ ${toBnDigits(Math.round(maxT))}°   ↓ ${toBnDigits(Math.round(minT))}°`
-                                  : `↑ ${Math.round(maxT)}°   ↓ ${Math.round(minT)}°`;
-                              })()}
-                            </p>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsNotificationsOpen(true)}
+                            aria-label="Notifications"
+                            className="relative w-10 h-10 rounded-full bg-black/26 hover:bg-black/38 backdrop-blur-md border border-white/25 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+                          >
+                            <Bell className="w-4 h-4" />
+                            {unreadNotificationsCount > 0 && (
+                              <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#8AC926] text-[10px] font-black font-mono-tabular text-slate-950">
+                                {unreadNotificationsCount}
+                              </span>
+                            )}
+                          </button>
                         </div>
                       </div>
 
-                      {/* Hairline-Divided 4-Metric Telemetry Strip */}
-                      <div className="pt-3.5 border-t border-white/18 grid grid-cols-4 gap-2 sm:gap-4">
+                      {/* Main Welcome Headline inside Hero Card */}
+                      <div className="space-y-1">
+                        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight text-balance drop-shadow-sm">
+                          {isBn ? 'স্বাগতম স্মার্ট কৃষি গাইডে' : 'Welcome to Krishi Guide'}
+                        </h1>
+                        <p className="text-xs sm:text-sm text-emerald-100/90 font-medium drop-shadow-sm">
+                          {liveDate.fullDateFormatted} · {isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
+                        </p>
+                      </div>
+
+                      {/* Bottom Frosted 3-Column KPI Strip (Area | Yield | Plant Age) */}
+                      <div
+                        onClick={() => setCurrentTab('nasa')}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setCurrentTab('nasa');
+                          }
+                        }}
+                        className="rounded-2xl bg-black/26 hover:bg-black/36 backdrop-blur-xl border border-white/22 p-3.5 grid grid-cols-3 gap-2 sm:gap-4 transition-colors cursor-pointer"
+                      >
                         <div className="min-w-0">
                           <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'আর্দ্রতা' : 'Humidity'}
+                            {isBn ? 'আবাদি জমি' : 'Area'}
                           </span>
-                          <span className="block text-sm sm:text-base font-bold font-mono-tabular text-white mt-0.5">
-                            {isWeatherLoading && !isWeatherLive
-                              ? '--%'
-                              : isBn
-                              ? `${toBnDigits(currentWeather.humidity)}%`
-                              : `${currentWeather.humidity}%`}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0 border-l border-white/15 pl-2.5 sm:pl-4">
-                          <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'বৃষ্টিপাত' : 'Rain'}
-                          </span>
-                          <span className="block text-sm sm:text-base font-bold font-mono-tabular text-sky-200 mt-0.5 whitespace-nowrap">
-                            {isBn
-                              ? `${toBnDigits(Math.round(liveWeather?.forecast7d?.[0]?.rainMm ?? 0))} মিমি`
-                              : `${Math.round(liveWeather?.forecast7d?.[0]?.rainMm ?? 0)} mm`}
+                          <span className="block text-sm sm:text-base font-extrabold font-mono-tabular text-white mt-0.5 truncate">
+                            {(() => {
+                              const landVal = currentUser.landSize || '2.5';
+                              return isBn ? `${toBnDigits(landVal)} একর` : `${landVal} ac`;
+                            })()}
                           </span>
                         </div>
 
-                        <div className="min-w-0 border-l border-white/15 pl-2.5 sm:pl-4">
+                        <div className="min-w-0 border-l border-white/15 pl-3">
                           <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'বাতাস' : 'Wind'}
+                            {isBn ? 'সম্ভাব্য ফলন' : 'Yield'}
                           </span>
-                          <span className="block text-sm sm:text-base font-bold font-mono-tabular text-white mt-0.5 whitespace-nowrap">
-                            {isBn ? `${toBnDigits(currentWeather.windSpeed)} কিমি` : `${currentWeather.windSpeed} km/h`}
+                          <span className="block text-sm sm:text-base font-extrabold font-mono-tabular text-[#BFE84C] mt-0.5 truncate">
+                            {(() => {
+                              const tons = ((parseFloat(currentUser.landSize) || 2.5) * 1.9).toFixed(1);
+                              return isBn ? `${toBnDigits(tons)} টন` : `${tons} Tons`;
+                            })()}
                           </span>
                         </div>
 
-                        <div className="min-w-0 border-l border-white/15 pl-2.5 sm:pl-4">
+                        <div className="min-w-0 border-l border-white/15 pl-3">
                           <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'মাঠের অবস্থা' : 'Field'}
+                            {isBn ? 'গাছের বয়স' : 'Plant Age'}
                           </span>
-                          <span className="block text-sm sm:text-base font-bold text-[#BFE84C] mt-0.5 truncate">
-                            {currentWeather.rainChance >= 50
-                              ? isBn
-                                ? 'সতর্ক'
-                                : 'Hold'
-                              : isBn
-                              ? 'অনুকূল'
-                              : 'Optimal'}
+                          <span className="block text-sm sm:text-base font-extrabold font-mono-tabular text-white mt-0.5 truncate">
+                            {isBn ? `${toBnDigits(44)} দিন` : '44 Days'}
                           </span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Today's AI Suggestion (3 Frosted Rows matching Center Screenshot) */}
+                  {/* My Fields Category Filter + Photo Cards (Matches Center Screen) */}
+                  <MyFieldsShowcaseCard
+                    language={language}
+                    onSelectCrop={handleNavigateToCrop}
+                    onSeeAll={() => setCurrentTab('crops')}
+                  />
+
+                  {/* Today's AI Suggestion */}
                   <TodaysAiSuggestionCard
                     language={language}
                     weather={currentWeather}
@@ -780,7 +789,7 @@ export function App() {
                     }}
                   />
 
-                  {/* My Cultivation Hub (Real Crop Thumbnails & Seasonal Care) */}
+                  {/* My Cultivation Hub */}
                   <MyCultivationHubCard
                     language={language}
                     currentUser={currentUser}
@@ -826,9 +835,9 @@ export function App() {
                           key={svc.id}
                           type="button"
                           onClick={() => setCurrentTab(svc.id)}
-                          className="p-3 glass-panel hover:bg-white/80 dark:hover:bg-white/14 hover:-translate-y-0.5 active:scale-[0.98] rounded-2xl text-center flex flex-col items-center justify-center transition-all group cursor-pointer"
+                          className="p-3 glass-panel hover:bg-white/85 dark:hover:bg-white/10 hover:-translate-y-0.5 active:scale-[0.98] rounded-2xl text-center flex flex-col items-center justify-center transition-all group cursor-pointer"
                         >
-                          <div className="w-10 h-10 rounded-full bg-white/60 dark:bg-white/12 border border-white/75 dark:border-white/20 flex items-center justify-center mb-1.5 overflow-hidden group-hover:scale-105 transition-transform">
+                          <div className="w-10 h-10 rounded-full bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 flex items-center justify-center mb-1.5 overflow-hidden group-hover:scale-105 transition-transform">
                             <DynamicIconPic
                               name={svc.pic}
                               alt={svc.en}
@@ -844,8 +853,17 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Right Column (5 cols on Desktop) */}
+                {/* Right Column (5 cols on Desktop — Right Screen Aerial Field Motif) */}
                 <div className="lg:col-span-5 space-y-5">
+                  {/* Interactive Aerial Crop Field Twin (Matches Right Screen Mockup) */}
+                  <MyFieldAerialCard
+                    language={language}
+                    district={effectiveDistrict}
+                    weather={currentWeather}
+                    onSelectCrop={handleNavigateToCrop}
+                    onOpenSatelliteMap={() => setCurrentTab('nasa')}
+                  />
+
                   {/* Today Activities Interactive Checklist */}
                   <TodayActivitiesCard language={language} weather={currentWeather} />
 
@@ -880,7 +898,7 @@ export function App() {
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover object-center opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-r from-[#061813]/92 via-[#07211A]/82 to-[#092926]/65" />
+                      <div className="absolute inset-0 bg-gradient-to-r from-[#061813]/72 via-[#07211A]/62 to-[#092926]/55" />
                     </div>
 
                     <div className="relative z-10 flex items-center justify-between w-full gap-3">
@@ -895,7 +913,7 @@ export function App() {
                           <h3 className="font-extrabold text-sm text-white tracking-tight truncate mt-0.5">
                             {isBn ? 'স্যাটেলাইট আর্থ কনসোল' : 'Satellite Observation Console'}
                           </h3>
-                          <p className="text-xs text-emerald-100/75 truncate">
+                          <p className="text-xs text-emerald-100/80 truncate">
                             {isBn
                               ? `${getDistrictNameBn(effectiveDistrict)} জেলার স্যাটেলাইট ঝুঁকি ও ফসল মান`
                               : `Live telemetry & crop suitability for ${effectiveDistrict}`}
@@ -903,7 +921,7 @@ export function App() {
                         </div>
                       </div>
 
-                      <div className="w-8 h-8 rounded-full bg-white/12 border border-white/20 text-white flex items-center justify-center shrink-0 group-hover:bg-[#BFE84C] group-hover:text-slate-950 transition-all">
+                      <div className="w-8 h-8 rounded-full bg-white/12 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shrink-0 group-hover:bg-[#BFE84C] group-hover:text-slate-950 transition-all">
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -913,7 +931,7 @@ export function App() {
                   <div
                     id="supplies-profit-calculator-banner"
                     onClick={() => setCurrentTab('supplies')}
-                    className="glass-panel rounded-2xl p-4 hover:bg-white/80 dark:hover:bg-white/14 transition-all cursor-pointer flex items-center justify-between group gap-3"
+                    className="glass-panel rounded-2xl p-4 hover:bg-white/85 dark:hover:bg-white/10 transition-all cursor-pointer flex items-center justify-between group gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-10 h-10 rounded-full glass-hero-emerald text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -1102,7 +1120,7 @@ export function App() {
 
       {/* FLOATING AI FIRST-MESSAGE PRESENCE BUBBLE + LAUNCHER (Bottom-Right) */}
       <div className="fixed bottom-[78px] sm:bottom-20 lg:bottom-6 right-3 sm:right-6 z-30 flex flex-col items-end gap-2.5 max-w-[300px] sm:max-w-[330px]">
-        {showAiPresenceBubble && !isChatOpen && (
+        {showAiPresenceBubble && currentTab === 'home' && !isChatOpen && (
           <div className="glass-panel rounded-2xl p-3.5 shadow-[0_14px_34px_-10px_rgba(11,83,52,0.32)] border border-emerald-400/40 relative animate-in fade-in slide-in-from-bottom-2 duration-300">
             <button
               type="button"

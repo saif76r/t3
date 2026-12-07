@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, Globe, MapPin, Bot, Settings } from 'lucide-react';
+import { Bell, Globe, MapPin, Bot, Settings, Sun, Moon } from 'lucide-react';
 import { Language } from '../types';
 import { getDistrictNameBn } from '../data/bangladeshAgriData';
 
@@ -13,6 +13,8 @@ interface NavbarProps {
   activeDistrict?: string;
   onClickDistrict?: () => void;
   isFirebaseConnected?: boolean;
+  isNight?: boolean;
+  onToggleDayNight?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -24,15 +26,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenChat,
   activeDistrict,
   onClickDistrict,
+  isNight = false,
+  onToggleDayNight,
 }) => {
   const isBn = language === 'bn';
 
   return (
-    <header className="sticky top-0 z-40 bg-white/62 dark:bg-[#071D13]/56 backdrop-blur-2xl saturate-150 text-slate-900 dark:text-white border-b border-white/55 dark:border-white/14 shadow-[0_8px_32px_-12px_rgba(6,35,21,0.28)] pt-safe">
+    <header className="sticky top-0 z-40 bg-white/72 dark:bg-[#071D13]/62 backdrop-blur-xl text-slate-900 dark:text-white border-b border-white/60 dark:border-white/12 shadow-[0_8px_28px_-12px_rgba(6,35,21,0.22)] pt-safe">
       <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-4">
         {/* Zone 1: Brand Mark */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 shadow-md overflow-hidden flex items-center justify-center shrink-0 ring-2 ring-[#0B5334]/25 dark:ring-[#BFE84C]/50">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-md overflow-hidden flex items-center justify-center shrink-0 ring-2 ring-[#0B5334]/25 dark:ring-[#BFE84C]/50">
             <img
               src="/logo.png"
               alt="Krishi Guide Logo"
@@ -61,13 +65,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Zone 2 & 3: District + Circular Frosted Actions */}
+        {/* Zone 2 & 3: District + Frosted Glass Action Pills */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {activeDistrict && (
             <button
               type="button"
               onClick={onClickDistrict}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/8 dark:bg-white/10 hover:bg-emerald-950/14 dark:hover:bg-white/18 backdrop-blur-md border border-slate-900/10 dark:border-white/18 text-xs font-semibold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 text-xs font-semibold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title={isBn ? 'মানচিত্রে জেলা পরিবর্তন করুন' : 'Change district on map'}
             >
               <MapPin className="w-3.5 h-3.5 text-[#0B5334] dark:text-[#BFE84C] shrink-0" />
@@ -75,11 +79,36 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
+          {onToggleDayNight && (
+            <button
+              id="navbar-day-night-toggle-btn"
+              type="button"
+              onClick={onToggleDayNight}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title={
+                isNight
+                  ? isBn
+                    ? 'দিনের সূর্য থিমে যান'
+                    : 'Switch to Daytime Sun theme'
+                  : isBn
+                  ? 'রাতের চাঁদ থিমে যান'
+                  : 'Switch to Nighttime Moon theme'
+              }
+            >
+              {isNight ? (
+                <Moon className="w-3.5 h-3.5 text-amber-200 shrink-0" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              )}
+              <span className="hidden xs:inline">{isNight ? (isBn ? 'রাত' : 'Night') : isBn ? 'দিন' : 'Day'}</span>
+            </button>
+          )}
+
           {onToggleLanguage && (
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-950/8 dark:bg-white/10 hover:bg-emerald-950/14 dark:hover:bg-white/18 backdrop-blur-md border border-slate-900/10 dark:border-white/18 text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title={isBn ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন'}
             >
               <Globe className="w-3.5 h-3.5 text-[#0B5334] dark:text-[#BFE84C]" />
@@ -103,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="navbar-settings-btn"
               type="button"
               onClick={onOpenSettings}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-950/8 dark:bg-white/10 hover:bg-emerald-950/16 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/18 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 transition-colors flex items-center justify-center cursor-pointer shrink-0"
               aria-label={isBn ? 'সেটিংস ও থিম' : 'Settings & Theme'}
               title={isBn ? 'সেটিংস ও থিম' : 'Settings & Theme'}
             >
@@ -115,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="navbar-notifications-btn"
             type="button"
             onClick={onOpenNotifications}
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-950/8 dark:bg-white/10 hover:bg-emerald-950/16 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/18 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 transition-colors flex items-center justify-center cursor-pointer shrink-0"
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-slate-800 dark:text-white" />

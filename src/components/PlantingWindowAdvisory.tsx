@@ -147,8 +147,8 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
             alt="Paddy Field Atmosphere"
             className="w-full h-full object-cover object-center scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-[#062412]/88 to-[#0b2f18]/82" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-emerald-500/15 backdrop-blur-[1px]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#04140C]/95 via-[#062412]/90 to-[#0b2f18]/85" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#04140C]/85 via-transparent to-emerald-950/30" />
         </div>
 
         <div className="relative z-10">
@@ -157,7 +157,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
               id="planting-back-btn"
               type="button"
               onClick={onBack}
-              className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/35 text-white transition-colors flex items-center justify-center cursor-pointer border border-white/20 backdrop-blur-xs"
+              className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 backdrop-blur-md text-white transition-colors flex items-center justify-center cursor-pointer border border-white/25"
               aria-label="Back"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -224,11 +224,11 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
         </div>
 
         {/* Selected Crop info note */}
-        <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-200 bg-emerald-500/10 backdrop-blur-md p-2.5 rounded-xl border border-emerald-300/50 dark:border-emerald-400/30 gap-2">
+        <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-200 bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-sm p-2.5 rounded-xl border border-emerald-200/80 dark:border-emerald-400/25 gap-2">
           <span className="font-semibold text-emerald-950 dark:text-emerald-200">
             {isBn ? `উদাহরণ জাত: ${advisory.varietyExamplesBn}` : `Example varieties: ${advisory.varietyExamplesEn}`}
           </span>
-          <span className="text-[10px] bg-white/80 dark:bg-white/10 px-2 py-0.5 rounded-md font-bold text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-400/30 whitespace-nowrap">
+          <span className="text-[10px] bg-white/80 dark:bg-emerald-500/20 px-2 py-0.5 rounded-md font-bold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-400/30 whitespace-nowrap">
             {isBn ? 'বিআরআরআই (BRRI)' : 'BRRI Standard'}
           </span>
         </div>
@@ -237,13 +237,13 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
       {/* CORE SHIFT HIGHLIGHT CARDS (Phone-first Metrics) */}
       <div className="grid grid-cols-2 gap-3">
         {/* Metric 1: Rain Onset Shift */}
-        <div className="glass-panel bg-amber-500/10 p-3.5 sm:p-4 rounded-3xl border border-amber-300/65 dark:border-amber-400/30 relative overflow-hidden">
+        <div className="bg-amber-50/75 dark:bg-amber-500/12 backdrop-blur-md p-3.5 sm:p-4 rounded-3xl border border-amber-200/80 dark:border-amber-400/25 relative overflow-hidden shadow-sm">
           <div className="flex items-center justify-between gap-1">
             <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-950 dark:text-amber-200 flex items-center gap-1">
               <CloudRain className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 flex-shrink-0" />
               <span>{isBn ? 'কার্যকর বৃষ্টিপাত শিফট' : 'Usable Rain Shift'}</span>
             </span>
-            <span className="font-mono-tabular text-[9px] bg-amber-500/20 text-amber-950 dark:text-amber-200 font-bold px-1.5 py-0.5 rounded whitespace-nowrap">
+            <span className="font-mono-tabular text-[9px] bg-amber-100/80 dark:bg-amber-500/20 text-amber-950 dark:text-amber-200 font-bold px-1.5 py-0.5 rounded whitespace-nowrap border border-amber-200 dark:border-amber-400/30">
               2001 → 2026
             </span>
           </div>
@@ -266,13 +266,13 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
         </div>
 
         {/* Metric 2: GDD Accumulation Shift */}
-        <div className="glass-panel bg-emerald-500/10 p-3.5 sm:p-4 rounded-3xl border border-emerald-300/65 dark:border-emerald-400/30 relative overflow-hidden">
+        <div className="bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-md p-3.5 sm:p-4 rounded-3xl border border-emerald-200/80 dark:border-emerald-400/25 relative overflow-hidden shadow-sm">
           <div className="flex items-center justify-between gap-1">
             <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-emerald-950 dark:text-emerald-200 flex items-center gap-1">
               <Thermometer className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
               <span>{isBn ? 'তাপ সূচক (GDD) শিফট' : 'GDD Accumulation'}</span>
             </span>
-            <span className="font-mono-tabular text-[9px] bg-emerald-500/20 text-emerald-950 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded whitespace-nowrap">
+            <span className="font-mono-tabular text-[9px] bg-emerald-100/80 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-200 font-bold px-1.5 py-0.5 rounded whitespace-nowrap border border-emerald-200 dark:border-emerald-400/30">
               Base 10°C
             </span>
           </div>
@@ -296,7 +296,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
             <Calendar className="w-4 h-4 text-[#1E5128] dark:text-emerald-400" />
             <span>{isBn ? 'গতানুগতিক বনাম সংশোধিত রোপণ সময়সীমা' : 'Traditional vs Revised Window'}</span>
           </h2>
-          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-500/12 px-2.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30 whitespace-nowrap">
+          <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-100/80 dark:bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-400/30 whitespace-nowrap">
             {isBn ? 'জলবায়ু সমন্বিত' : 'Climate Adjusted'}
           </span>
         </div>
@@ -320,7 +320,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
           </div>
 
           {/* Revised Window (Recommended) */}
-          <div className="p-3.5 rounded-2xl bg-emerald-500/12 backdrop-blur-md border-2 border-emerald-500/75 dark:border-emerald-400/60 relative shadow-xs">
+          <div className="p-3.5 rounded-2xl bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-md border-2 border-emerald-500 dark:border-emerald-400/60 relative shadow-xs">
             <div className="flex items-center justify-between text-emerald-900 dark:text-emerald-200 mb-1">
               <span className="text-[11px] font-black uppercase flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -362,13 +362,13 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
               {isBn ? brriProtocol.zoneTraitBn : brriProtocol.zoneTraitEn}
             </p>
           </div>
-          <span className="text-[10px] font-bold bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30 flex-shrink-0 whitespace-nowrap">
+          <span className="text-[10px] font-bold bg-emerald-100/80 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-400/30 flex-shrink-0 whitespace-nowrap">
             BRRI Adhunik Dhaner Chash
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 text-xs">
-          <div className="p-3 rounded-2xl bg-emerald-500/10 backdrop-blur-md border border-emerald-300/45 dark:border-emerald-400/25">
+          <div className="p-3 rounded-2xl bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-md border border-emerald-200/80 dark:border-emerald-400/25">
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase block">
               {isBn ? 'চারার আদর্শ বয়স' : 'Seedling Age'}
             </span>
@@ -376,7 +376,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
               {isBn ? brriProtocol.seedlingAgeBn : brriProtocol.seedlingAgeEn}
             </span>
           </div>
-          <div className="p-3 rounded-2xl bg-emerald-500/10 backdrop-blur-md border border-emerald-300/45 dark:border-emerald-400/25">
+          <div className="p-3 rounded-2xl bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-md border border-emerald-200/80 dark:border-emerald-400/25">
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase block">
               {isBn ? 'রোপণ দূরত্ব ও গোছা' : 'Hill Spacing'}
             </span>
@@ -404,7 +404,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
           </div>
         </div>
 
-        <div className="p-3 rounded-2xl bg-sky-500/10 backdrop-blur-md border border-sky-300/60 dark:border-sky-400/30 text-[11px] text-sky-950 dark:text-sky-200 font-medium flex items-start gap-2">
+        <div className="p-3 rounded-2xl bg-sky-50/75 dark:bg-sky-500/12 backdrop-blur-md border border-sky-200/80 dark:border-sky-400/25 text-[11px] text-sky-950 dark:text-sky-200 font-medium flex items-start gap-2">
           <Compass className="w-4 h-4 text-sky-700 dark:text-sky-400 flex-shrink-0 mt-0.5" />
           <span>
             <strong className="font-bold">{isBn ? 'ব্রি সেচ ব্যবস্থাপনা (AWD): ' : 'BRRI Water Rule (AWD): '}</strong>
@@ -429,12 +429,12 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
           </div>
 
           {/* Interactive filter toggle */}
-          <div className="flex items-center bg-white/70 dark:bg-white/10 backdrop-blur-md border border-white/80 dark:border-white/15 p-0.5 rounded-xl text-[10px] font-bold">
+          <div className="flex items-center glass-panel-subtle p-0.5 rounded-xl text-[10px] font-bold">
             <button
               type="button"
               onClick={() => setActiveDistributionTab('both')}
               className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                activeDistributionTab === 'both' ? 'bg-white dark:bg-emerald-500/25 text-slate-900 dark:text-emerald-200 shadow-xs' : 'text-slate-500 dark:text-slate-300'
+                activeDistributionTab === 'both' ? 'glass-hero-emerald text-white shadow-xs' : 'text-slate-500 dark:text-slate-300'
               }`}
             >
               {isBn ? 'উভয় বক্ররেখা' : 'Both Curves'}
@@ -586,7 +586,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
           <h3 className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase">{isBn ? 'বৈজ্ঞানিক প্রমাণসমূহ:' : 'Scientific Evidence:'}</h3>
           {(isBn ? advisory.evidencePointsBn : advisory.evidencePointsEn).map((ev, i) => (
             <div key={i} className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-200 glass-panel-subtle p-3 rounded-2xl">
-              <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border border-emerald-300/60 dark:border-emerald-400/35 flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5 font-mono-tabular">
+              <span className="w-5 h-5 rounded-full bg-emerald-100/80 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-400/30 flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5 font-mono-tabular">
                 {toBnDigits(i + 1)}
               </span>
               <p className="leading-snug">{ev}</p>
@@ -619,7 +619,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
           </div>
 
           {/* THE VERDICT SENTENCE (HUGE, HIGH-CONTRAST, ACTIONABLE) */}
-          <div className="bg-black/40 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-emerald-400/50 shadow-inner">
+          <div className="bg-[#081C0E] p-4 sm:p-5 rounded-2xl border border-emerald-400/60 shadow-inner">
             <p className="text-base sm:text-lg font-black text-white leading-relaxed drop-shadow-sm">
               {isBn ? advisory.farmerVerdictBn : advisory.farmerVerdictEn}
             </p>
@@ -632,7 +632,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
             </div>
             <div className="grid grid-cols-1 gap-2">
               {(isBn ? advisory.actionChecklistBn : advisory.actionChecklistEn).map((action, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-emerald-50 bg-white/10 backdrop-blur-xs p-2.5 rounded-xl border border-white/10">
+                <div key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-emerald-50 bg-[#12371D] p-2.5 rounded-xl border border-emerald-500/30">
                   <CheckCircle2 className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
                   <span className="leading-snug font-medium">{action}</span>
                 </div>
@@ -669,7 +669,7 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
                   setTimeout(() => setCopiedVerdict(false), 2500);
                 }
               }}
-              className="w-full sm:w-auto py-3 px-4 bg-white/15 hover:bg-white/25 active:scale-95 text-white font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 border border-white/25 cursor-pointer"
+              className="w-full sm:w-auto py-3 px-4 bg-[#144425] hover:bg-[#19562F] active:scale-95 text-white font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 border border-emerald-400/35 cursor-pointer"
             >
               <Share2 className="w-4 h-4" />
               <span>

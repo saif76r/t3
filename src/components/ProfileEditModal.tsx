@@ -183,7 +183,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/45 backdrop-blur-md overflow-y-auto pt-safe pb-safe">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm overflow-y-auto pt-safe pb-safe">
       <div 
         className="relative w-full max-w-lg glass-modal rounded-3xl overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
@@ -210,14 +210,14 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
         <form onSubmit={handleSave} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
           {/* Error & Success Alerts */}
           {errorMessage && (
-            <div className="p-3 bg-red-500/10 dark:bg-red-500/15 backdrop-blur-md border border-red-300/60 dark:border-rose-400/35 text-red-800 dark:text-rose-200 text-xs rounded-2xl flex items-center space-x-2">
+            <div className="p-3 bg-red-50/80 dark:bg-rose-500/15 backdrop-blur-md border border-red-200/80 dark:border-rose-400/35 text-red-800 dark:text-rose-200 text-xs rounded-2xl flex items-center space-x-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {saveSuccess && (
-            <div className="p-3 bg-emerald-500/15 backdrop-blur-md border border-emerald-300/60 dark:border-emerald-400/35 text-emerald-900 dark:text-emerald-200 text-xs rounded-2xl flex items-center space-x-2 font-bold">
+            <div className="p-3 bg-emerald-50/80 dark:bg-emerald-500/15 backdrop-blur-md border border-emerald-300/80 dark:border-emerald-400/35 text-emerald-900 dark:text-emerald-200 text-xs rounded-2xl flex items-center space-x-2 font-bold">
               <Check className="w-4 h-4 flex-shrink-0 text-emerald-700 dark:text-emerald-300" />
               <span>{isBn ? 'প্রোফাইল সফলভাবে আপডেট করা হয়েছে!' : 'Profile updated successfully!'}</span>
             </div>
@@ -295,8 +295,8 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
                     onClick={() => setPhotoUrl(av.url)}
                     className={`p-1.5 rounded-xl border flex flex-col items-center transition-all cursor-pointer ${
                       photoUrl === av.url
-                        ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-500/15 ring-2 ring-emerald-500/30'
-                        : 'bg-white/60 dark:bg-white/5 border-white/80 dark:border-white/15 hover:bg-white/90 dark:hover:bg-white/12'
+                        ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-50/80 dark:bg-emerald-500/20 ring-2 ring-emerald-500/30'
+                        : 'glass-panel-subtle hover:bg-white/75 dark:hover:bg-white/10'
                     }`}
                   >
                     <img

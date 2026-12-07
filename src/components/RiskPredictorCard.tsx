@@ -233,8 +233,8 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
     const lower = riskStr.toLowerCase();
     if (lower.includes('high') || lower.includes('উচ্চ') || lower.includes('severe')) {
       return {
-        badgeColor: 'bg-red-500/15 text-red-800 dark:text-red-200 border-red-300/60 dark:border-red-400/35',
-        cardBg: 'from-red-50/80 to-orange-50/75 dark:from-red-500/15 dark:to-orange-500/10 border-red-200/80 dark:border-red-400/35',
+        badgeColor: 'bg-red-100/80 dark:bg-red-500/20 text-red-800 dark:text-red-200 border-red-300 dark:border-red-400/40 backdrop-blur-sm',
+        cardBg: 'from-red-50/80 to-orange-50/75 dark:from-red-500/18 dark:to-orange-500/10 border-red-200/80 dark:border-red-400/35 backdrop-blur-md',
         icon: <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />,
         labelEn: 'Drought/Heat risk: High',
         labelBn: 'খরা/তাপ ঝুঁকি: উচ্চ',
@@ -249,8 +249,8 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
       lower.includes('মাঝারি')
     ) {
       return {
-        badgeColor: 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-300/60 dark:border-amber-400/35',
-        cardBg: 'from-amber-50/80 to-yellow-50/75 dark:from-amber-500/15 dark:to-yellow-500/10 border-amber-200/80 dark:border-amber-400/35',
+        badgeColor: 'bg-amber-100/80 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-400/40 backdrop-blur-sm',
+        cardBg: 'from-amber-50/80 to-yellow-50/75 dark:from-amber-500/18 dark:to-yellow-500/10 border-amber-200/80 dark:border-amber-400/35 backdrop-blur-md',
         icon: <AlertCircle className="w-6 h-6 text-amber-600 dark:text-amber-400" />,
         labelEn: 'Drought/Heat risk: Medium',
         labelBn: 'খরা/তাপ ঝুঁকি: মাঝারি',
@@ -259,8 +259,8 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
       };
     } else {
       return {
-        badgeColor: 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border-emerald-300/60 dark:border-emerald-400/35',
-        cardBg: 'from-emerald-50/80 to-teal-50/75 dark:from-emerald-500/15 dark:to-teal-500/10 border-emerald-200/80 dark:border-emerald-400/35',
+        badgeColor: 'bg-emerald-100/80 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-400/40 backdrop-blur-sm',
+        cardBg: 'from-emerald-50/80 to-teal-50/75 dark:from-emerald-500/18 dark:to-teal-500/10 border-emerald-200/80 dark:border-emerald-400/35 backdrop-blur-md',
         icon: <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />,
         labelEn: 'Drought/Heat risk: Low',
         labelBn: 'খরা/তাপ ঝুঁকি: কম',
@@ -300,7 +300,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
 
   return (
     <section className="glass-panel rounded-3xl overflow-hidden mb-6">
-      <div className="px-4 sm:px-5 py-3.5 border-b border-white/60 dark:border-white/15 flex items-center justify-between bg-emerald-500/10 backdrop-blur-md">
+      <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200/70 dark:border-emerald-400/20 flex items-center justify-between bg-emerald-50/70 dark:bg-emerald-500/10 backdrop-blur-md">
         <div className="flex items-center space-x-2">
           <TrendingUp className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
           <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
@@ -331,7 +331,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
           </div>
 
           <div className="glass-panel-subtle rounded-2xl p-2.5 flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-white/75 dark:bg-white/10 border border-white dark:border-white/15 flex items-center justify-center flex-shrink-0 shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-white/80 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-400/30 flex items-center justify-center flex-shrink-0 shadow-2xs">
               <Calendar className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
             </div>
             <div className="min-w-0 flex-1">
@@ -389,7 +389,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
         </button>
 
         {errorMsg && (
-          <div className="mt-3 p-3 bg-red-500/10 backdrop-blur-md border border-red-200/80 dark:border-red-400/35 rounded-xl text-red-800 dark:text-red-200 text-xs flex items-center justify-between gap-2 flex-wrap">
+          <div className="mt-3 p-3 bg-red-50/80 dark:bg-red-500/15 backdrop-blur-md border border-red-200/80 dark:border-red-400/35 rounded-xl text-red-800 dark:text-red-200 text-xs flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center space-x-2 min-w-0 flex-1">
               <Info className="w-4 h-4 flex-shrink-0 text-red-600 dark:text-red-400" />
               <span>{errorMsg}</span>
@@ -398,7 +398,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
               type="button"
               onClick={() => fetchPrediction(district, selectedDate)}
               disabled={loading}
-              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-red-100/80 dark:bg-red-500/20 hover:bg-red-200 dark:hover:bg-red-500/30 text-red-900 dark:text-red-100 font-bold transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-red-100/80 dark:bg-red-500/25 hover:bg-red-200 dark:hover:bg-red-500/35 text-red-900 dark:text-red-100 font-bold transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>{isBn ? 'পুনরায় চেষ্টা করুন' : 'Retry'}</span>
@@ -408,7 +408,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
       </form>
 
       {loading && !prediction && (
-        <div className="p-4 sm:p-5 border-t border-white/60 dark:border-white/15 bg-white/30 dark:bg-slate-900/40 backdrop-blur-sm space-y-3 animate-pulse">
+        <div className="p-4 sm:p-5 border-t border-slate-200/70 dark:border-emerald-400/20 bg-white/40 dark:bg-white/[0.03] space-y-3 animate-pulse">
           <div className="flex items-center space-x-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>
@@ -421,19 +421,19 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                 : 'Loading climate risk and crop suitability...'}
             </span>
           </div>
-          <div className="h-24 rounded-2xl bg-white/60 dark:bg-white/10" />
-          <div className="h-28 rounded-2xl bg-white/60 dark:bg-white/10" />
+          <div className="h-24 rounded-2xl bg-slate-100/80 dark:bg-white/10" />
+          <div className="h-28 rounded-2xl bg-slate-100/80 dark:bg-white/10" />
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-            <div className="h-14 rounded-2xl bg-white/60 dark:bg-white/10" />
-            <div className="h-14 rounded-2xl bg-white/60 dark:bg-white/10" />
-            <div className="h-14 rounded-2xl bg-white/60 dark:bg-white/10" />
-            <div className="h-14 rounded-2xl bg-white/60 dark:bg-white/10" />
+            <div className="h-14 rounded-2xl bg-slate-100/80 dark:bg-white/10" />
+            <div className="h-14 rounded-2xl bg-slate-100/80 dark:bg-white/10" />
+            <div className="h-14 rounded-2xl bg-slate-100/80 dark:bg-white/10" />
+            <div className="h-14 rounded-2xl bg-slate-100/80 dark:bg-white/10" />
           </div>
         </div>
       )}
 
       {prediction && riskInfo && (
-        <div className="p-4 sm:p-5 border-t border-white/60 dark:border-white/15 bg-white/25 dark:bg-transparent backdrop-blur-sm space-y-4">
+        <div className="p-4 sm:p-5 border-t border-slate-200/70 dark:border-emerald-400/20 bg-white/40 dark:bg-white/[0.03] space-y-4">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {isBn ? 'বিশ্লেষণ ফলাফল' : 'Prediction Results'} ({district.toUpperCase()}, {formatDisplayDate(selectedDate, isBn)})
@@ -456,7 +456,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
             )}
           </div>
 
-          <div className={`p-4 rounded-2xl border backdrop-blur-md bg-gradient-to-br ${riskInfo.cardBg} transition-all`}>
+          <div className={`p-4 rounded-2xl border bg-gradient-to-br ${riskInfo.cardBg} transition-all`}>
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div className="flex items-center space-x-2.5 min-w-0">
                 {riskInfo.icon}
@@ -479,7 +479,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
           </div>
 
           <div className="glass-panel-subtle rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
-            <div className="w-full sm:w-28 h-28 rounded-2xl overflow-hidden bg-white/80 dark:bg-white/10 flex-shrink-0 relative border border-white dark:border-white/15 shadow-sm">
+            <div className="w-full sm:w-28 h-28 rounded-2xl overflow-hidden bg-white/60 dark:bg-white/10 flex-shrink-0 relative border border-slate-200/70 dark:border-emerald-400/25 shadow-sm">
               <img
                 src={getCropImage(prediction.best_crop)}
                 alt="Recommended Crop"
@@ -488,7 +488,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                   (e.target as HTMLImageElement).src = '/images/crop_rice.jpg';
                 }}
               />
-              <span className="absolute bottom-1.5 right-1.5 bg-slate-950/75 backdrop-blur-sm text-white text-[9px] px-1.5 py-0.5 rounded-md font-bold">
+              <span className="absolute bottom-1.5 right-1.5 bg-black/55 backdrop-blur-md text-white text-[9px] px-1.5 py-0.5 rounded-md font-bold">
                 {isBn ? 'উপযুক্ত' : 'Best'}
               </span>
             </div>
@@ -520,7 +520,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateToCropGuide?.(getCropGuideId(prediction.best_crop))}
-                  className="text-xs font-bold text-emerald-900 dark:text-emerald-200 hover:text-emerald-950 dark:hover:text-white flex items-center space-x-1 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1.5 rounded-xl border border-emerald-400/40 transition-colors cursor-pointer whitespace-nowrap"
+                  className="text-xs font-bold text-emerald-900 dark:text-emerald-200 hover:text-emerald-950 dark:hover:text-white flex items-center space-x-1 bg-emerald-50/80 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 px-3 py-1.5 rounded-xl border border-emerald-200/80 dark:border-emerald-400/30 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>{isBn ? 'চাষপদ্ধতি দেখুন' : 'View Cultivation Guide'}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -530,7 +530,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                   onClick={() =>
                     onOpenChatWithTopic?.(`Give me cultivation and fertilizer tips for ${prediction.best_crop} in ${district}`)
                   }
-                  className="text-xs font-semibold text-slate-700 dark:text-slate-100 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1 bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/18 border border-white/90 dark:border-white/15 px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                  className="text-xs font-semibold text-slate-700 dark:text-slate-100 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1 bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-slate-200/80 dark:border-white/15 px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>{isBn ? 'এআই পরামর্শ' : 'Ask AI'}</span>
                 </button>
@@ -540,7 +540,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
             <div className="glass-panel-subtle p-3 rounded-2xl flex items-center space-x-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-sky-500/10 flex items-center justify-center flex-shrink-0 p-1 border border-sky-200/70 dark:border-sky-400/30 overflow-hidden">
+              <div className="w-9 h-9 rounded-xl bg-sky-50/80 dark:bg-sky-500/15 flex items-center justify-center flex-shrink-0 p-1 border border-sky-200/80 dark:border-sky-400/30 overflow-hidden">
                 <DynamicIconPic name="rain" alt="Rainfall" className="w-full h-full object-cover rounded-md" />
               </div>
               <div className="min-w-0">
@@ -561,7 +561,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
             </div>
 
             <div className="glass-panel-subtle p-3 rounded-2xl flex items-center space-x-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center flex-shrink-0 p-1 border border-amber-200/70 dark:border-amber-400/30 overflow-hidden">
+              <div className="w-9 h-9 rounded-xl bg-amber-50/80 dark:bg-amber-500/15 flex items-center justify-center flex-shrink-0 p-1 border border-amber-200/80 dark:border-amber-400/30 overflow-hidden">
                 <DynamicIconPic name="temperature" alt="Temperature" className="w-full h-full object-cover rounded-md" />
               </div>
               <div className="min-w-0">
@@ -582,7 +582,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
             </div>
 
             <div className="glass-panel-subtle p-3 rounded-2xl flex items-center space-x-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-cyan-500/15 flex items-center justify-center flex-shrink-0 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-400/30">
+              <div className="w-9 h-9 rounded-xl bg-cyan-50/80 dark:bg-cyan-500/15 flex items-center justify-center flex-shrink-0 text-cyan-700 dark:text-cyan-300 border border-cyan-200/80 dark:border-cyan-400/30">
                 <CloudRain className="w-4 h-4 text-cyan-700 dark:text-cyan-300" />
               </div>
               <div className="min-w-0">
@@ -603,7 +603,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
             </div>
 
             <div className="glass-panel-subtle p-3 rounded-2xl flex items-center space-x-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-rose-500/15 flex items-center justify-center flex-shrink-0 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-400/30">
+              <div className="w-9 h-9 rounded-xl bg-rose-50/80 dark:bg-rose-500/15 flex items-center justify-center flex-shrink-0 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-400/30">
                 <Thermometer className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               </div>
               <div className="min-w-0">

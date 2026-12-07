@@ -44,7 +44,7 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="p-2 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white transition-colors cursor-pointer backdrop-blur-md border border-white/20"
+          className="p-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white transition-colors cursor-pointer border border-white/25"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -98,7 +98,7 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 selectedCategory === cat
                   ? 'glass-hero-emerald text-white shadow-sm'
-                  : 'bg-white/75 dark:bg-white/10 backdrop-blur-md text-slate-700 dark:text-slate-200 border border-white/80 dark:border-white/15 hover:bg-white dark:hover:bg-white/15'
+                  : 'glass-panel-subtle text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/12'
               }`}
             >
               {cat === 'All' ? (isBn ? 'সব পণ্য' : 'All') : cat}
@@ -112,7 +112,7 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
         {filteredItems.map((item) => (
           <div
             key={item.id}
-            className="glass-panel rounded-2xl p-3.5 sm:p-4 flex items-center justify-between hover:bg-white/90 dark:hover:bg-white/12 hover:-translate-y-0.5 transition-all gap-2"
+            className="glass-panel rounded-2xl p-3.5 sm:p-4 flex items-center justify-between hover:bg-white/85 dark:hover:bg-white/10 hover:-translate-y-0.5 transition-all gap-2"
           >
             <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
               <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 flex-shrink-0 border border-white/80 dark:border-white/15 shadow-inner">

@@ -120,7 +120,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
             <div>
               <div className="flex items-center flex-wrap gap-2">
                 <h2 className="text-lg font-black text-white leading-tight">{displayName}</h2>
-                <span className="bg-white/15 backdrop-blur-sm border border-white/25 text-[10px] font-bold px-2.5 py-0.5 rounded-full text-emerald-100 flex items-center space-x-1">
+                <span className="bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-bold px-2.5 py-0.5 rounded-full text-emerald-100 flex items-center space-x-1">
                   <ShieldCheck className="w-3 h-3 text-[#D8E9A8]" />
                   <span>{isBn ? 'প্রগতিশীল কৃষক' : 'Verified Farmer'}</span>
                 </span>
@@ -141,7 +141,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
           <button
             type="button"
             onClick={() => setIsEditModalOpen(true)}
-            className="self-start sm:self-center px-3.5 py-1.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-[#D8E9A8]/40 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer whitespace-nowrap"
+            className="self-start sm:self-center px-3.5 py-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-md active:scale-95 text-white border border-white/25 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer whitespace-nowrap"
           >
             <Edit3 className="w-3.5 h-3.5 text-[#D8E9A8]" />
             <span>{isBn ? 'প্রোফাইল এডিট করুন' : 'Edit Profile'}</span>
@@ -150,7 +150,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
 
         {/* Farmer Bio / Farm Motto */}
         {displayBio && (
-          <p className="text-xs text-emerald-50/90 italic bg-black/15 backdrop-blur-sm px-3 py-2 rounded-xl mt-3 border border-white/15 relative z-10">
+          <p className="text-xs text-emerald-50/95 italic bg-black/22 backdrop-blur-md px-3 py-2 rounded-xl mt-3 border border-white/20 relative z-10">
             "{displayBio}"
           </p>
         )}
@@ -194,7 +194,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
 
         {/* 1. Satellite & Soil Vigor Metrics */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div className="p-3.5 bg-emerald-500/10 dark:bg-emerald-500/14 backdrop-blur-md border border-emerald-300/50 dark:border-emerald-400/25 rounded-2xl">
+          <div className="p-3.5 bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-md border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl">
             <div className="flex items-center justify-between text-xs text-emerald-900 dark:text-emerald-200 font-medium mb-1.5">
               <span className="flex items-center">
                 <Leaf className="w-3.5 h-3.5 mr-1 text-emerald-700 dark:text-emerald-400" />
@@ -202,7 +202,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
               </span>
               <span className="font-bold font-mono-tabular">{landData.ndvi}</span>
             </div>
-            <div className="w-full bg-emerald-200/70 dark:bg-emerald-950/60 h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-emerald-200/70 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
               <div 
                 className="bg-emerald-700 dark:bg-emerald-400 h-full rounded-full transition-all duration-500" 
                 style={{ width: `${Math.min(100, Math.round(landData.ndvi * 100))}%` }}
@@ -213,7 +213,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
             </span>
           </div>
 
-          <div className="p-3.5 bg-sky-500/10 dark:bg-sky-500/14 backdrop-blur-md border border-sky-300/50 dark:border-sky-400/25 rounded-2xl">
+          <div className="p-3.5 bg-sky-50/75 dark:bg-sky-500/12 backdrop-blur-md border border-sky-200/80 dark:border-sky-400/25 rounded-2xl">
             <div className="flex items-center justify-between text-xs text-sky-900 dark:text-sky-200 font-medium mb-1.5">
               <span className="flex items-center">
                 <Droplets className="w-3.5 h-3.5 mr-1 text-sky-700 dark:text-sky-400" />
@@ -223,7 +223,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
                 {isBn ? `${toBnDigits(landData.soilMoisture)}%` : `${landData.soilMoisture}%`}
               </span>
             </div>
-            <div className="w-full bg-sky-200/70 dark:bg-sky-950/60 h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-sky-200/70 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
               <div 
                 className="bg-sky-600 dark:bg-sky-400 h-full rounded-full transition-all duration-500" 
                 style={{ width: `${Math.min(100, landData.soilMoisture)}%` }}
@@ -234,7 +234,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
             </span>
           </div>
 
-          <div className="p-3.5 bg-amber-500/10 dark:bg-amber-500/14 backdrop-blur-md border border-amber-300/50 dark:border-amber-400/25 rounded-2xl">
+          <div className="p-3.5 bg-amber-50/75 dark:bg-amber-500/12 backdrop-blur-md border border-amber-200/80 dark:border-amber-400/25 rounded-2xl">
             <div className="flex items-center justify-between text-xs text-amber-900 dark:text-amber-200 font-medium mb-1.5">
               <span className="flex items-center">
                 <TrendingUp className="w-3.5 h-3.5 mr-1 text-amber-700 dark:text-amber-400" />
@@ -244,7 +244,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
                 {isBn ? landData.nitrogenBn : landData.nitrogenEn}
               </span>
             </div>
-            <div className="w-full bg-amber-200/70 dark:bg-amber-950/60 h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-amber-200/70 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
               <div className="bg-amber-600 dark:bg-amber-400 h-full rounded-full w-[80%]"></div>
             </div>
             <span className="text-[10px] text-amber-800 dark:text-amber-300 font-semibold block mt-1.5 truncate">
@@ -271,7 +271,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
         </div>
 
         {/* 3. Farm Financial & Yield Projection Summary */}
-        <div className="p-4 bg-gradient-to-r from-emerald-500/12 to-teal-500/12 dark:from-emerald-500/16 dark:to-teal-500/14 backdrop-blur-md border border-emerald-300/50 dark:border-emerald-400/25 rounded-2xl">
+        <div className="p-4 bg-emerald-50/75 dark:bg-emerald-500/12 backdrop-blur-md border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl">
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-bold text-emerald-950 dark:text-emerald-100 flex items-center">
               <Coins className="w-3.5 h-3.5 mr-1.5 text-emerald-700 dark:text-emerald-400" />
@@ -301,11 +301,11 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
           </div>
 
           {/* Quick Tool Navigation Buttons */}
-          <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-emerald-300/40 dark:border-emerald-400/20">
+          <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-emerald-200/70 dark:border-emerald-400/20">
             <button
               type="button"
               onClick={() => onNavigateToTab?.('supplies')}
-              className="py-2 px-2.5 glass-panel-subtle hover:bg-white/90 dark:hover:bg-white/12 text-emerald-900 dark:text-emerald-200 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer whitespace-nowrap"
+              className="py-2 px-2.5 glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/12 text-emerald-900 dark:text-emerald-200 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer whitespace-nowrap"
             >
               <Calculator className="w-3 h-3 text-emerald-700 dark:text-emerald-300" />
               <span>{isBn ? 'সার ও খরচ হিসাব' : 'Supplies Calculator'}</span>
@@ -313,7 +313,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigateToTab?.('market')}
-              className="py-2 px-2.5 glass-panel-subtle hover:bg-white/90 dark:hover:bg-white/12 text-emerald-900 dark:text-emerald-200 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer whitespace-nowrap"
+              className="py-2 px-2.5 glass-panel-subtle hover:bg-white/80 dark:hover:bg-white/12 text-emerald-900 dark:text-emerald-200 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer whitespace-nowrap"
             >
               <TrendingUp className="w-3 h-3 text-emerald-700 dark:text-emerald-300" />
               <span>{isBn ? 'লাইভ বাজারদর দেখুন' : 'Live Market Price'}</span>
@@ -322,7 +322,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
         </div>
 
         {/* 4. Official Agri Hotline 16123 & Extension */}
-        <div className="p-3.5 bg-amber-500/12 dark:bg-amber-500/16 backdrop-blur-md border border-amber-300/50 dark:border-amber-400/25 rounded-2xl flex items-center justify-between gap-2">
+        <div className="p-3.5 bg-amber-50/75 dark:bg-amber-500/12 backdrop-blur-md border border-amber-200/80 dark:border-amber-400/25 rounded-2xl flex items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5">
             <div className="w-9 h-9 rounded-full bg-amber-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs">
               <Phone className="w-4 h-4" />
@@ -369,7 +369,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
                 {displayLand} {isBn ? 'একর' : 'Acres'} — {primaryCropsList} | {displayDistrict}
               </span>
             </div>
-            <span className="font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-lg whitespace-nowrap">
+            <span className="font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-100/80 dark:bg-emerald-500/20 border border-emerald-200/80 dark:border-emerald-400/30 px-2.5 py-0.5 rounded-lg whitespace-nowrap">
               {isBn ? 'কুশি পর্যায়' : 'Tillering'}
             </span>
           </div>
@@ -383,7 +383,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
                 ০.৫ {isBn ? 'একর — গোল আলু ও সরিষা' : 'Acres — Potato & Mustard'} | {isBn ? 'রবি প্রস্তুতি' : 'Rabi Prep'}
               </span>
             </div>
-            <span className="font-bold text-amber-800 dark:text-amber-200 bg-amber-500/15 border border-amber-400/30 px-2.5 py-0.5 rounded-lg whitespace-nowrap">
+            <span className="font-bold text-amber-800 dark:text-amber-200 bg-amber-100/80 dark:bg-amber-500/20 border border-amber-200/80 dark:border-amber-400/30 px-2.5 py-0.5 rounded-lg whitespace-nowrap">
               {isBn ? 'জমি তৈরি' : 'Land Prep'}
             </span>
           </div>
@@ -404,7 +404,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
         <button
           type="button"
           onClick={onOpenSettings}
-          className="w-full py-2.5 glass-panel hover:bg-white/90 dark:hover:bg-white/12 active:scale-[0.99] text-slate-800 dark:text-slate-100 rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
+          className="w-full py-2.5 glass-panel hover:bg-white/85 dark:hover:bg-white/10 active:scale-[0.99] text-slate-800 dark:text-slate-100 rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
         >
           <Settings className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
           <span>{isBn ? 'অ্যাপ সেটিংস, ডার্ক মোড ও ভাষা' : 'Settings, Dark Mode & Language'}</span>
@@ -416,7 +416,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
         <button
           type="button"
           onClick={onLogout}
-          className="w-full py-2.5 bg-red-500/10 hover:bg-red-500/20 backdrop-blur-md active:scale-[0.99] text-red-700 dark:text-rose-300 border border-red-300/60 dark:border-rose-400/35 rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
+          className="w-full py-2.5 bg-red-50/80 dark:bg-rose-500/15 backdrop-blur-md hover:bg-red-100 dark:hover:bg-rose-500/25 active:scale-[0.99] text-red-700 dark:text-rose-200 border border-red-200/80 dark:border-rose-400/30 rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>{isBn ? 'লগআউট করুন' : 'Log Out'}</span>

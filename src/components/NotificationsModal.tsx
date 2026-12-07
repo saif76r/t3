@@ -77,7 +77,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/45 backdrop-blur-md pt-safe pb-safe">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm pt-safe pb-safe">
       <div className="glass-modal rounded-3xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-200">
         
         {/* Header */}
@@ -105,7 +105,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
         </div>
 
         {/* Live Weather Status Bar for Today */}
-        <div className="bg-emerald-500/10 dark:bg-emerald-500/12 backdrop-blur-md border-b border-white/60 dark:border-white/15 p-3 flex items-center justify-between">
+        <div className="bg-emerald-50/70 dark:bg-emerald-500/12 backdrop-blur-md border-b border-slate-200/70 dark:border-white/15 p-3 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
             <div className="w-9 h-9 rounded-xl p-1 shadow-xs border border-emerald-300/60 dark:border-emerald-400/30 flex items-center justify-center flex-shrink-0 bg-slate-900/90">
               <img
@@ -144,7 +144,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
         {/* Web Push Notification Trigger Banner */}
         {typeof window !== 'undefined' && 'Notification' in window && Notification.permission !== 'granted' && pushStatus !== 'granted' && (
-          <div className="px-3.5 py-2 bg-amber-500/12 dark:bg-amber-500/18 border-b border-amber-300/40 dark:border-amber-400/25 flex items-center justify-between text-xs">
+          <div className="px-3.5 py-2 bg-amber-50/75 dark:bg-amber-500/12 backdrop-blur-md border-b border-amber-200/70 dark:border-amber-400/25 flex items-center justify-between text-xs">
             <span className="text-[11px] text-amber-900 dark:text-amber-200 font-medium leading-tight">
               {isBn ? 'প্রতিদিন সকালে আবহাওয়ার সতর্কবার্তা পেতে চান?' : 'Get daily morning weather alerts?'}
             </span>
@@ -159,7 +159,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
         )}
 
         {/* Action bar */}
-        <div className="px-4 py-2 bg-white/40 dark:bg-white/5 border-b border-white/60 dark:border-white/15 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="px-4 py-2 bg-white/50 dark:bg-white/[0.04] border-b border-slate-200/70 dark:border-white/15 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span className="font-mono-tabular">{notifications.length} {isBn ? 'টি সক্রিয় বিজ্ঞপ্তি' : 'active alerts'}</span>
           <button
             type="button"
@@ -180,10 +180,10 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 onClose();
                 onOpenChatWithTopic?.(isBn ? item.titleBn : item.titleEn);
               }}
-              className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start space-x-3 hover:bg-white/85 dark:hover:bg-white/12 ${
+              className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start space-x-3 hover:bg-white/80 dark:hover:bg-white/10 ${
                 item.read
                   ? 'glass-panel-subtle text-slate-700 dark:text-slate-200'
-                  : 'bg-emerald-500/12 dark:bg-emerald-500/18 backdrop-blur-md border-emerald-400/50 dark:border-emerald-400/35 text-slate-900 dark:text-white shadow-sm'
+                  : 'bg-emerald-50/75 dark:bg-emerald-500/15 backdrop-blur-md border-emerald-300/80 dark:border-emerald-400/35 text-slate-900 dark:text-white shadow-sm'
               }`}
             >
               {(() => {

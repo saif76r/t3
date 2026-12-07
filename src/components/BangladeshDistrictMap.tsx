@@ -8,6 +8,7 @@ import {
   useAdvancedMarkerRef,
   useApiLoadingStatus,
   APILoadingStatus,
+  ColorScheme,
 } from '@vis.gl/react-google-maps';
 import {
   MapPin,
@@ -22,7 +23,7 @@ import {
   LocateFixed,
   Globe,
   Loader2,
-  AlertTriangle,
+  Map as MapIcon,
 } from 'lucide-react';
 import { Language } from '../types';
 import { BANGLADESH_DISTRICTS, getDistrictNameBn } from '../data/bangladeshAgriData';
@@ -45,6 +46,12 @@ type GoogleMapTypeId = 'hybrid' | 'satellite' | 'terrain' | 'roadmap';
 const BD_OVERVIEW_CENTER = { lat: 23.685, lng: 90.3563 };
 const BD_OVERVIEW_ZOOM = 7;
 const DISTRICT_FOCUS_ZOOM = 10;
+const BD_BOUNDS = {
+  north: 26.64,
+  south: 20.74,
+  east: 92.68,
+  west: 88.01,
+};
 
 const DISTRICT_DIVISION: Record<string, Exclude<DivisionId, 'All'>> = {
   // Dhaka Division (13)
@@ -142,10 +149,118 @@ const MAP_MODE_OPTIONS: {
   labelEn: string;
 }[] = [
   { id: 'hybrid', labelBn: 'লাইভ স্যাটেলাইট', labelEn: 'Hybrid' },
-  { id: 'satellite', labelBn: 'শুধু স্যাটেলাইট', labelEn: 'Satellite' },
+  { id: 'satellite', labelBn: 'স্যাটেলাইট', labelEn: 'Satellite' },
   { id: 'terrain', labelBn: 'ভূপ্রকৃতি', labelEn: 'Terrain' },
   { id: 'roadmap', labelBn: 'রোড ম্যাপ', labelEn: 'Map' },
 ];
+
+// Geographic outline of Bangladesh [lat, lon] projected identically to district markers
+const BD_BORDER_GEO: [number, number][] = [
+  [26.62, 88.42],
+  [26.46, 88.88],
+  [26.25, 89.05],
+  [26.32, 89.45],
+  [26.15, 89.84],
+  [25.68, 89.85],
+  [25.25, 89.88],
+  [25.18, 90.35],
+  [25.17, 90.95],
+  [25.19, 91.55],
+  [25.16, 92.18],
+  [24.94, 92.48],
+  [24.55, 92.22],
+  [24.22, 91.95],
+  [24.16, 91.52],
+  [23.75, 91.28],
+  [23.22, 91.38],
+  [23.16, 91.68],
+  [23.54, 92.12],
+  [23.62, 92.42],
+  [22.78, 92.45],
+  [22.25, 92.58],
+  [21.65, 92.42],
+  [21.18, 92.28],
+  [20.78, 92.32],
+  [21.02, 92.12],
+  [21.48, 91.92],
+  [22.15, 91.85],
+  [22.72, 91.48],
+  [22.78, 91.12],
+  [22.45, 90.85],
+  [22.02, 90.65],
+  [21.85, 90.18],
+  [21.72, 89.65],
+  [21.68, 89.15],
+  [22.18, 88.95],
+  [22.85, 88.92],
+  [23.45, 88.65],
+  [23.95, 88.58],
+  [24.35, 88.45],
+  [24.65, 88.06],
+  [24.98, 88.24],
+  [25.26, 88.58],
+  [25.65, 88.42],
+  [26.18, 88.24],
+];
+
+// Stylized major river paths [lat, lon]
+const BD_RIVERS_GEO: [number, number][][] = [
+  // Jamuna -> Padma -> Lower Meghna
+  [
+    [26.1, 89.72],
+    [25.4, 89.68],
+    [24.8, 89.76],
+    [24.1, 89.74],
+    [23.72, 89.84],
+    [23.38, 90.35],
+    [22.95, 90.65],
+    [22.32, 90.78],
+  ],
+  // Padma West (Ganges entry)
+  [
+    [24.48, 88.2],
+    [24.22, 88.75],
+    [23.95, 89.32],
+    [23.72, 89.84],
+  ],
+  // Upper Meghna / Surma
+  [
+    [24.95, 92.22],
+    [24.88, 91.75],
+    [24.42, 91.15],
+    [23.95, 90.92],
+    [23.45, 90.62],
+    [22.95, 90.65],
+  ],
+];
+
+const SVG_W = 500;
+const SVG_H = 560;
+const GEO_MIN_LAT = 20.55;
+const GEO_MAX_LAT = 26.82;
+const GEO_MIN_LON = 87.85;
+const GEO_MAX_LON = 92.85;
+
+function projectGeo(lat: number, lon: number): { x: number; y: number } {
+  const x = ((lon - GEO_MIN_LON) / (GEO_MAX_LON - GEO_MIN_LON)) * (SVG_W - 60) + 30;
+  const y = ((GEO_MAX_LAT - lat) / (GEO_MAX_LAT - GEO_MIN_LAT)) * (SVG_H - 60) + 30;
+  return { x, y };
+}
+
+const BD_BORDER_SVG_PATH =
+  BD_BORDER_GEO.map(([lat, lon], idx) => {
+    const { x, y } = projectGeo(lat, lon);
+    return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ') + ' Z';
+
+const BD_RIVER_SVG_PATHS = BD_RIVERS_GEO.map((pts) =>
+  pts
+    .map(([lat, lon], idx) => {
+      const { x, y } = projectGeo(lat, lon);
+      return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ')
+);
 
 interface DistrictNode {
   name: string;
@@ -174,6 +289,13 @@ const MapCameraSync: React.FC<MapCameraSyncProps> = ({
   const map = useMap(mapIdKey);
   const isFirstDistrictMount = useRef(true);
   const lastResetSeq = useRef(resetSeq);
+  const hasFittedInitialBounds = useRef(false);
+
+  useEffect(() => {
+    if (!map || hasFittedInitialBounds.current) return;
+    hasFittedInitialBounds.current = true;
+    map.fitBounds(BD_BOUNDS, { top: 52, right: 20, bottom: 52, left: 20 });
+  }, [map]);
 
   useEffect(() => {
     if (!map) return;
@@ -192,8 +314,7 @@ const MapCameraSync: React.FC<MapCameraSyncProps> = ({
     if (!map) return;
     if (lastResetSeq.current === resetSeq) return;
     lastResetSeq.current = resetSeq;
-    map.panTo(BD_OVERVIEW_CENTER);
-    map.setZoom(BD_OVERVIEW_ZOOM);
+    map.fitBounds(BD_BOUNDS, { top: 52, right: 20, bottom: 52, left: 20 });
   }, [map, resetSeq]);
 
   return null;
@@ -213,7 +334,10 @@ interface DistrictMarkerItemProps {
 const DistrictMarkerItem: React.FC<DistrictMarkerItemProps> = React.memo(
   ({ node, isSelected, isInfoOpen, isBn, isDark, liveTemp, onSelect, onCloseInfo }) => {
     const [markerRef, marker] = useAdvancedMarkerRef();
-    const land = useMemo(() => (isInfoOpen ? getDistrictLandData(node.name) : null), [isInfoOpen, node.name]);
+    const land = useMemo(
+      () => (isInfoOpen ? getDistrictLandData(node.name) : null),
+      [isInfoOpen, node.name]
+    );
 
     const handleClick = useCallback(() => {
       onSelect(node.name);
@@ -232,16 +356,12 @@ const DistrictMarkerItem: React.FC<DistrictMarkerItemProps> = React.memo(
             background={isSelected ? (isDark ? '#22D3EE' : '#0B5334') : node.color}
             borderColor="#FFFFFF"
             glyphColor={isSelected ? (isDark ? '#082F49' : '#D8E9A8') : '#FFFFFF'}
-            scale={isSelected ? 1.32 : 0.86}
+            scale={isSelected ? 1.3 : 0.85}
           />
         </AdvancedMarker>
 
         {isSelected && isInfoOpen && marker && land && (
-          <InfoWindow
-            anchor={marker}
-            maxWidth={250}
-            onCloseClick={onCloseInfo}
-          >
+          <InfoWindow anchor={marker} maxWidth={250} onCloseClick={onCloseInfo}>
             <div className="p-1 text-slate-900 min-w-[180px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-black text-sm text-[#0B5334]">
@@ -316,6 +436,32 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
   const [infoWindowDistrict, setInfoWindowDistrict] = useState<string | null>(null);
   const [focusSeq, setFocusSeq] = useState<number>(0);
   const [resetSeq, setResetSeq] = useState<number>(0);
+  const [isQuotaExceeded, setIsQuotaExceeded] = useState<boolean>(false);
+  const [hasDomMapError, setHasDomMapError] = useState<boolean>(false);
+  const [svgZoomed, setSvgZoomed] = useState<boolean>(false);
+  const [hoveredDistrict, setHoveredDistrict] = useState<string | null>(null);
+  const mapViewportRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onQuotaExceeded = () => setIsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+  }, []);
+
+  // Detect Google Maps inline error container (.gm-err-container) if an API key/quota error renders after load
+  useEffect(() => {
+    const el = mapViewportRef.current;
+    if (!el || typeof MutationObserver === 'undefined') return;
+    const checkErr = () => {
+      if (el.querySelector('.gm-err-container')) {
+        setHasDomMapError(true);
+      }
+    };
+    checkErr();
+    const observer = new MutationObserver(checkErr);
+    observer.observe(el, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   const toBnDigits = (val: number | string) =>
     String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
@@ -372,6 +518,7 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
       onSelectDistrict(districtName);
       setInfoWindowDistrict(districtName);
       setFocusSeq((s) => s + 1);
+      setSvgZoomed(true);
     },
     [onSelectDistrict]
   );
@@ -382,21 +529,75 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
 
   const handleResetOverview = () => {
     setInfoWindowDistrict(null);
+    setSvgZoomed(false);
     setResetSeq((s) => s + 1);
   };
 
   const handleFocusActive = () => {
     setInfoWindowDistrict(normalizedSelected);
+    setSvgZoomed(true);
     setFocusSeq((s) => s + 1);
   };
 
   const isMapFailed =
     !hasMapsApiKey ||
+    isQuotaExceeded ||
+    hasDomMapError ||
     apiStatus === APILoadingStatus.FAILED ||
     apiStatus === APILoadingStatus.AUTH_FAILURE;
+
   const isMapLoading =
+    !isMapFailed &&
     hasMapsApiKey &&
     (apiStatus === APILoadingStatus.LOADING || apiStatus === APILoadingStatus.NOT_LOADED);
+
+  // Dynamic SVG viewBox for smooth Focus / All BD on fallback Geo-Map
+  const svgViewBox = useMemo(() => {
+    if (!svgZoomed) return `0 0 ${SVG_W} ${SVG_H}`;
+    const pt = projectGeo(activeNode.lat, activeNode.lon);
+    const zoomW = 210;
+    const zoomH = 235;
+    const minX = Math.max(0, Math.min(SVG_W - zoomW, pt.x - zoomW / 2));
+    const minY = Math.max(0, Math.min(SVG_H - zoomH, pt.y - zoomH / 2));
+    return `${minX.toFixed(1)} ${minY.toFixed(1)} ${zoomW} ${zoomH}`;
+  }, [svgZoomed, activeNode]);
+
+  const svgBackdropTheme = useMemo(() => {
+    if (mapTypeId === 'roadmap') {
+      return isDark
+        ? {
+            bg: '#081526',
+            landFill: '#10243C',
+            landStroke: '#38BDF8',
+            riverStroke: '#0EA5E9',
+            gridStroke: 'rgba(148,163,184,0.12)',
+          }
+        : {
+            bg: '#E8F2EC',
+            landFill: '#D4EAE0',
+            landStroke: '#0B5334',
+            riverStroke: '#38BDF8',
+            gridStroke: 'rgba(15,23,42,0.08)',
+          };
+    }
+    if (mapTypeId === 'terrain') {
+      return {
+        bg: '#071B16',
+        landFill: '#12382C',
+        landStroke: '#6EE7B7',
+        riverStroke: '#38BDF8',
+        gridStroke: 'rgba(110,231,183,0.1)',
+      };
+    }
+    // hybrid / satellite orbital backdrop
+    return {
+      bg: '#040F1E',
+      landFill: '#0B282B',
+      landStroke: '#22D3EE',
+      riverStroke: '#0284C7',
+      gridStroke: 'rgba(34,211,238,0.1)',
+    };
+  }, [mapTypeId, isDark]);
 
   return (
     <div
@@ -407,14 +608,16 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
       {/* Header Bar */}
       <div
         className={`px-4 py-3.5 border-b flex items-center justify-between gap-2 ${
-          isDark ? 'border-cyan-400/20 bg-slate-950/35 backdrop-blur-md' : 'border-white/55 bg-white/25 backdrop-blur-md'
+          isDark
+            ? 'border-white/12 bg-white/[0.04]'
+            : 'border-slate-900/10 bg-white/40'
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
               isDark
-                ? 'bg-cyan-500/20 border border-cyan-400/40 text-cyan-300'
+                ? 'bg-cyan-400/15 border border-cyan-300/35 text-cyan-300'
                 : 'glass-hero-emerald text-[#D8E9A8]'
             }`}
           >
@@ -436,17 +639,17 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
               }`}
             >
               {isBn
-                ? 'Google Maps লাইভ স্যাটেলাইট ভিউ · যেকোনো জেলায় ক্লিক করে জুম করুন'
-                : 'Live Google Satellite imagery · Click any pin or pick district to inspect'}
+                ? 'যেকোনো জেলায় ক্লিক বা সার্চ করে জুম ও আবহাওয়া দেখুন'
+                : 'Click any district pin or search to inspect soil & weather'}
             </p>
           </div>
         </div>
 
         <div
-          className={`hidden sm:flex items-center gap-1.5 text-[11px] font-mono-tabular px-2.5 py-1 rounded-lg border flex-shrink-0 backdrop-blur-md ${
+          className={`hidden sm:flex items-center gap-1.5 text-[11px] font-mono-tabular px-2.5 py-1 rounded-lg border flex-shrink-0 ${
             isDark
-              ? 'bg-cyan-950/60 border-cyan-400/30 text-cyan-200'
-              : 'bg-emerald-500/16 border-white/65 text-[#0B5334]'
+              ? 'bg-white/8 border-cyan-400/30 text-cyan-200'
+              : 'bg-emerald-500/10 border-emerald-500/20 text-[#0B5334]'
           }`}
         >
           <Navigation className="w-3 h-3" />
@@ -456,14 +659,14 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
         </div>
       </div>
 
-      {/* Controls: Dropdown Selector + Search + Division Filter + Map Type Switcher */}
+      {/* Controls: Dropdown Selector + Search + Stacked Division Filter + Map Type Switcher */}
       <div className="p-3.5 sm:p-4 space-y-2.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {/* Direct District Dropdown */}
           <div
-            className={`flex items-center gap-2 px-3 py-2 rounded-xl border backdrop-blur-md ${
+            className={`flex items-center gap-2 px-3 py-2 rounded-xl border ${
               isDark
-                ? 'bg-slate-900/65 border-cyan-400/30 text-white'
+                ? 'bg-white/8 backdrop-blur-md border-white/15 text-white'
                 : 'glass-input text-slate-900'
             }`}
           >
@@ -493,9 +696,9 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
 
           {/* Live Search Input */}
           <div
-            className={`flex items-center gap-2 px-3 py-2 rounded-xl border backdrop-blur-md ${
+            className={`flex items-center gap-2 px-3 py-2 rounded-xl border ${
               isDark
-                ? 'bg-slate-900/65 border-white/15 text-white'
+                ? 'bg-white/8 backdrop-blur-md border-white/15 text-white'
                 : 'glass-input text-slate-900'
             }`}
           >
@@ -522,39 +725,43 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
           </div>
         </div>
 
-        {/* Division Filter Tabs + Live Map Layer Mode Selector */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-            {(Object.keys(DIVISION_META) as DivisionId[]).map((divId) => {
-              const meta = DIVISION_META[divId];
-              const active = activeDivision === divId;
-              return (
-                <button
-                  key={divId}
-                  type="button"
-                  onClick={() => setActiveDivision(divId)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer border backdrop-blur-md ${
-                    active
-                      ? isDark
-                        ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow-sm'
-                        : 'glass-hero-emerald text-white shadow-sm'
-                      : isDark
-                      ? 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/15'
-                      : 'bg-white/40 text-slate-700 border-white/65 hover:bg-white/65 hover:text-[#0B5334]'
-                  }`}
-                >
-                  {isBn ? meta.labelBn : meta.labelEn}
-                </button>
-              );
-            })}
-          </div>
+        {/* Row 1: Division Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={isBn ? 'বিভাগ ফিল্টার' : 'Division filter'}>
+          {(Object.keys(DIVISION_META) as DivisionId[]).map((divId) => {
+            const meta = DIVISION_META[divId];
+            const active = activeDivision === divId;
+            return (
+              <button
+                key={divId}
+                type="button"
+                onClick={() => setActiveDivision(divId)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer border ${
+                  active
+                    ? isDark
+                      ? 'bg-cyan-400 text-slate-950 border-cyan-300 shadow-sm'
+                      : 'glass-hero-emerald text-white shadow-sm'
+                    : isDark
+                    ? 'bg-white/8 text-slate-200 border-white/15 hover:bg-white/14'
+                    : 'bg-white/60 text-slate-700 border-slate-900/10 hover:bg-white/90 hover:text-[#0B5334]'
+                }`}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: active ? (isDark ? '#082F49' : '#D8E9A8') : meta.dotColor }}
+                />
+                <span>{isBn ? meta.labelBn : meta.labelEn}</span>
+              </button>
+            );
+          })}
+        </div>
 
-          {/* Google Maps Satellite / Hybrid / Terrain / Map Mode Pills */}
+        {/* Row 2: Map Layer Mode Switcher + Visible Pin Count */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div
-            className={`inline-flex items-center gap-1 p-1 rounded-xl border backdrop-blur-md self-start sm:self-auto shrink-0 ${
+            className={`inline-flex items-center gap-1 p-1 rounded-xl border overflow-x-auto no-scrollbar max-w-full ${
               isDark
-                ? 'bg-slate-900/75 border-cyan-400/25'
-                : 'bg-white/40 border-white/65'
+                ? 'bg-white/8 border-white/15'
+                : 'bg-white/60 border-slate-900/10'
             }`}
           >
             {MAP_MODE_OPTIONS.map((mode) => {
@@ -564,7 +771,7 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
                   key={mode.id}
                   type="button"
                   onClick={() => setMapTypeId(mode.id)}
-                  className={`px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                     isModeActive
                       ? isDark
                         ? 'bg-cyan-400 text-slate-950 shadow-xs'
@@ -579,6 +786,18 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
               );
             })}
           </div>
+
+          <span
+            className={`text-[10px] font-bold font-mono-tabular px-2 py-1 rounded-lg border ${
+              isDark
+                ? 'bg-white/8 border-white/15 text-cyan-200'
+                : 'bg-white/60 border-slate-900/10 text-slate-700'
+            }`}
+          >
+            {isBn
+              ? `${toBnDigits(matchingDistricts.length)} জেলা`
+              : `${matchingDistricts.length} districts`}
+          </span>
         </div>
 
         {/* Search quick-pick strip when searching */}
@@ -611,35 +830,36 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
           </div>
         )}
 
-        {/* Live Google Maps Satellite Viewport (Explicit Non-Zero Height per CF2) */}
+        {/* Map Viewport Container (Explicit Non-Zero Height per CF2) */}
         <div
+          ref={mapViewportRef}
           className={`relative rounded-2xl border overflow-hidden ${
-            compact ? 'h-[330px] sm:h-[370px]' : 'h-[380px] sm:h-[450px]'
+            compact ? 'h-[340px] sm:h-[380px]' : 'h-[400px] sm:h-[460px]'
           } ${
             isDark
               ? 'bg-[#050C1B] border-cyan-400/25'
               : 'bg-slate-900 border-emerald-300/80 shadow-inner'
           }`}
         >
-          {/* Floating Active District Badge + Camera Controls */}
-          <div className="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-2 pointer-events-none">
+          {/* Top-Left Active District Badge (bounded so it never touches Google's top-right Fullscreen control) */}
+          <div className="absolute top-2.5 left-2.5 z-10 max-w-[calc(100%-64px)] pointer-events-none">
             <div
-              className={`pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border backdrop-blur-md shadow-md ${
+              className={`pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-xl backdrop-blur-md border shadow-md ${
                 isDark
-                  ? 'bg-slate-950/85 border-cyan-400/40 text-white'
-                  : 'bg-white/90 border-emerald-200 text-slate-900'
+                  ? 'bg-black/48 border-cyan-400/40 text-white'
+                  : 'bg-white/80 border-white/80 text-slate-900'
               }`}
             >
               <span
                 className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: activeNode.color }}
               />
-              <div className="leading-tight">
-                <span className="text-xs font-black block">
+              <div className="leading-tight min-w-0">
+                <span className="text-xs font-black block truncate">
                   {isBn ? activeNode.nameBn : activeNode.name}
                 </span>
                 <span
-                  className={`text-[10px] font-medium block ${
+                  className={`text-[10px] font-medium block truncate ${
                     isDark ? 'text-cyan-200/85' : 'text-slate-600'
                   }`}
                 >
@@ -652,57 +872,204 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
                 </span>
               </div>
             </div>
+          </div>
 
-            <div className="pointer-events-auto flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleFocusActive}
-                title={isBn ? 'নির্বাচিত জেলায় জুম করুন' : 'Zoom to selected district'}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold backdrop-blur-md shadow-md transition-all cursor-pointer ${
-                  isDark
-                    ? 'bg-slate-950/85 border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/20'
-                    : 'bg-white/90 border-emerald-200 text-[#0B5334] hover:bg-emerald-50'
-                }`}
-              >
-                <LocateFixed className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{isBn ? 'জেলায় জুম' : 'Focus'}</span>
-              </button>
+          {/* Bottom-Left Camera Controls (placed bottom-left to avoid overlapping Google's TOP_RIGHT fullscreen & BOTTOM_RIGHT zoom controls) */}
+          <div className="absolute bottom-3 left-2.5 z-10 flex items-center gap-1.5 pointer-events-auto">
+            <button
+              type="button"
+              onClick={handleFocusActive}
+              title={isBn ? 'নির্বাচিত জেলায় জুম করুন' : 'Zoom to selected district'}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl backdrop-blur-md border text-[11px] font-bold shadow-md transition-all cursor-pointer ${
+                isDark
+                  ? 'bg-black/48 border-cyan-400/40 text-cyan-200 hover:bg-black/65'
+                  : 'bg-white/80 border-white/80 text-[#0B5334] hover:bg-white'
+              }`}
+            >
+              <LocateFixed className="w-3.5 h-3.5" />
+              <span>{isBn ? 'জেলায় জুম' : 'Focus'}</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={handleResetOverview}
-                title={isBn ? 'পুরো বাংলাদেশ দেখুন (৬৪ জেলা)' : 'Fit all 64 districts'}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold backdrop-blur-md shadow-md transition-all cursor-pointer ${
-                  isDark
-                    ? 'bg-slate-950/85 border-white/20 text-white hover:bg-white/10'
-                    : 'bg-white/90 border-slate-200 text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                <Globe className="w-3.5 h-3.5" />
-                <span>{isBn ? 'পুরো দেশ' : 'All BD'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleResetOverview}
+              title={isBn ? 'পুরো বাংলাদেশ দেখুন (৬৪ জেলা)' : 'Fit all 64 districts'}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl backdrop-blur-md border text-[11px] font-bold shadow-md transition-all cursor-pointer ${
+                isDark
+                  ? 'bg-black/48 border-white/25 text-white hover:bg-black/65'
+                  : 'bg-white/80 border-white/80 text-slate-700 hover:bg-white'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>{isBn ? 'পুরো দেশ' : 'All BD'}</span>
+            </button>
           </div>
 
           {isMapFailed ? (
-            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-slate-900/95 text-slate-200">
-              <AlertTriangle className="w-9 h-9 text-amber-400 mb-2.5" />
-              <p className="text-sm font-bold text-white">
-                {isBn
-                  ? 'লাইভ গুগল স্যাটেলাইট ম্যাপ লোড করা যায়নি'
-                  : 'Unable to load Live Google Satellite Map'}
-              </p>
-              <p className="text-xs text-slate-400 mt-1 max-w-sm">
-                {isBn
-                  ? 'নেটওয়ার্ক সংযোগ বা Google Maps API কী ও কোটা যাচাই করুন। উপরের তালিকা থেকে জেলা নির্বাচন চালু আছে।'
-                  : 'Please check your network or Google Maps API key/quota. District selection via the dropdown remains active.'}
-              </p>
+            /* High-Craft Interactive 64-District Bangladesh SVG Geo-Map Fallback (when offline or quota reached) */
+            <div
+              className="relative w-full h-full select-none overflow-hidden"
+              style={{ backgroundColor: svgBackdropTheme.bg }}
+            >
+              <svg
+                viewBox={svgViewBox}
+                className="w-full h-full transition-all duration-500 ease-out"
+                role="img"
+                aria-label={
+                  isBn
+                    ? 'বাংলাদেশের ৬৪ জেলার ইন্টারেক্টিভ মানচিত্র'
+                    : 'Interactive 64-district map of Bangladesh'
+                }
+              >
+                <defs>
+                  <radialGradient id={`bd-glow-${mapInstanceId}`} cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor={svgBackdropTheme.landStroke} stopOpacity="0.24" />
+                    <stop offset="100%" stopColor={svgBackdropTheme.landStroke} stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+
+                {/* Subtle lat/lon telemetry grid */}
+                {[21, 22, 23, 24, 25, 26].map((latLine) => {
+                  const { y } = projectGeo(latLine, GEO_MIN_LON);
+                  return (
+                    <line
+                      key={`lat-${latLine}`}
+                      x1={0}
+                      y1={y}
+                      x2={SVG_W}
+                      y2={y}
+                      stroke={svgBackdropTheme.gridStroke}
+                      strokeDasharray="3 5"
+                      strokeWidth="1"
+                    />
+                  );
+                })}
+                {[88.5, 89.5, 90.5, 91.5, 92.5].map((lonLine) => {
+                  const { x } = projectGeo(GEO_MIN_LAT, lonLine);
+                  return (
+                    <line
+                      key={`lon-${lonLine}`}
+                      x1={x}
+                      y1={0}
+                      x2={x}
+                      y2={SVG_H}
+                      stroke={svgBackdropTheme.gridStroke}
+                      strokeDasharray="3 5"
+                      strokeWidth="1"
+                    />
+                  );
+                })}
+
+                {/* Ambient halo */}
+                <circle
+                  cx={SVG_W / 2}
+                  cy={SVG_H / 2}
+                  r={220}
+                  fill={`url(#bd-glow-${mapInstanceId})`}
+                />
+
+                {/* Bangladesh National Landmass */}
+                <path
+                  d={BD_BORDER_SVG_PATH}
+                  fill={svgBackdropTheme.landFill}
+                  stroke={svgBackdropTheme.landStroke}
+                  strokeWidth={svgZoomed ? 1.5 : 2.2}
+                  strokeLinejoin="round"
+                />
+
+                {/* Major River Systems (Padma, Jamuna, Meghna) */}
+                {BD_RIVER_SVG_PATHS.map((d, idx) => (
+                  <path
+                    key={`river-${idx}`}
+                    d={d}
+                    fill="none"
+                    stroke={svgBackdropTheme.riverStroke}
+                    strokeOpacity={0.55}
+                    strokeWidth={svgZoomed ? 1.4 : 2.2}
+                    strokeLinecap="round"
+                  />
+                ))}
+
+                {/* Interactive District Pins */}
+                {visibleMarkers.map((node) => {
+                  const pt = projectGeo(node.lat, node.lon);
+                  const isSel = node.name === normalizedSelected;
+                  const isHov = hoveredDistrict === node.name;
+                  return (
+                    <g
+                      key={node.name}
+                      transform={`translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`}
+                      onClick={() => handleDistrictPick(node.name)}
+                      onMouseEnter={() => setHoveredDistrict(node.name)}
+                      onMouseLeave={() => setHoveredDistrict(null)}
+                      className="cursor-pointer"
+                    >
+                      {isSel && (
+                        <circle
+                          r={svgZoomed ? 9 : 13}
+                          fill={node.color}
+                          fillOpacity={0.28}
+                          className="animate-ping"
+                        />
+                      )}
+                      <circle
+                        r={isSel ? (svgZoomed ? 4.6 : 6.2) : isHov ? 5.2 : svgZoomed ? 3.2 : 3.8}
+                        fill={isSel ? '#22D3EE' : node.color}
+                        stroke="#FFFFFF"
+                        strokeWidth={isSel ? 1.8 : 1.1}
+                      />
+                      {(isSel || isHov || svgZoomed) && (
+                        <text
+                          y={isSel ? -9 : -7}
+                          textAnchor="middle"
+                          fontSize={svgZoomed ? 7.5 : 9.5}
+                          fontWeight={isSel ? 800 : 600}
+                          fill={mapTypeId === 'roadmap' && !isDark ? '#0F172A' : '#F8FAFC'}
+                          stroke={mapTypeId === 'roadmap' && !isDark ? '#FFFFFF' : '#040F1E'}
+                          strokeWidth={svgZoomed ? 2.2 : 2.8}
+                          paintOrder="stroke"
+                          style={{ pointerEvents: 'none' }}
+                        >
+                          {isBn ? node.nameBn : node.name}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {/* Selected District Floating Detail Card (bottom-right) */}
+              <div
+                className={`absolute bottom-3 right-2.5 z-10 max-w-[205px] rounded-xl backdrop-blur-md border px-2.5 py-2 shadow-lg ${
+                  isDark || mapTypeId !== 'roadmap'
+                    ? 'bg-black/48 border-cyan-400/35 text-white'
+                    : 'bg-white/82 border-white/80 text-slate-900'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold flex items-center gap-1 opacity-80">
+                    <MapIcon className="w-3 h-3 text-cyan-400" />
+                    {isBn ? 'জিও-মানচিত্র' : 'Geo-Map'}
+                  </span>
+                  <span className="text-[9px] font-mono opacity-75">
+                    {activeNode.lat.toFixed(2)}°N, {activeNode.lon.toFixed(2)}°E
+                  </span>
+                </div>
+                <div className="mt-1 flex items-center justify-between gap-2 text-[10px]">
+                  <span className="opacity-80">
+                    pH {isBn ? toBnDigits(landData.soilPh) : landData.soilPh}
+                  </span>
+                  <span className="font-bold text-emerald-400">
+                    {isBn ? `আর্দ্রতা ${toBnDigits(landData.soilMoisture)}%` : `Moisture ${landData.soilMoisture}%`}
+                  </span>
+                </div>
+              </div>
             </div>
           ) : (
             <>
               {isMapLoading && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs pointer-events-none">
-                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-cyan-400/30 text-white text-xs font-bold shadow-lg">
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/55 backdrop-blur-xs pointer-events-none">
+                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-black/50 backdrop-blur-md border border-cyan-400/35 text-white text-xs font-bold shadow-lg">
                     <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
                     <span>
                       {isBn ? 'লাইভ স্যাটেলাইট চিত্র লোড হচ্ছে...' : 'Loading live satellite map...'}
@@ -715,11 +1082,17 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
                 id={mapInstanceId}
                 mapId="DEMO_MAP_ID"
                 mapTypeId={mapTypeId}
+                colorScheme={
+                  isDark && (mapTypeId === 'roadmap' || mapTypeId === 'terrain')
+                    ? ColorScheme.DARK
+                    : ColorScheme.LIGHT
+                }
+                backgroundColor={isDark ? '#050C1B' : '#E2E8F0'}
                 defaultCenter={BD_OVERVIEW_CENTER}
                 defaultZoom={BD_OVERVIEW_ZOOM}
                 gestureHandling="greedy"
                 mapTypeControl={false}
-                streetViewControl={true}
+                streetViewControl={false}
                 fullscreenControl={true}
                 zoomControl={true}
                 scaleControl={true}
@@ -756,7 +1129,7 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
         <div
           className={`rounded-2xl p-3 border grid grid-cols-2 sm:grid-cols-4 gap-2.5 ${
             isDark
-              ? 'bg-slate-900/65 backdrop-blur-md border-cyan-400/20'
+              ? 'bg-white/[0.06] backdrop-blur-md border-white/14'
               : 'glass-panel-subtle'
           }`}
         >

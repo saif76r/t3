@@ -14,7 +14,9 @@ import {
   Languages,
   AlertCircle,
   Loader2,
-  UserCheck
+  UserCheck,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { Language, FarmerUser } from '../types';
 import { BANGLADESH_DISTRICTS, getDistrictNameBn } from '../data/bangladeshAgriData';
@@ -23,13 +25,15 @@ import {
   registerFarmerAccount, 
   normalizePhone 
 } from '../lib/firestoreService';
-import sunnyCropImg from '../assets/images/weather_sunny_crop_field_1796649729242.jpg';
+import { daySunnyCropImg, nightMoonCropImg } from '../utils/weatherTheme';
 
 interface LoginScreenProps {
   language: Language;
   onToggleLanguage?: () => void;
   onBackToLanguageSelect?: () => void;
   onLoginSuccess: (user: FarmerUser) => void;
+  isNight?: boolean;
+  onToggleDayNight?: () => void;
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
@@ -37,6 +41,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   onToggleLanguage,
   onBackToLanguageSelect,
   onLoginSuccess,
+  isNight = false,
+  onToggleDayNight,
 }) => {
   const isBn = language === 'bn';
 
@@ -252,18 +258,24 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full relative overflow-hidden bg-[#0A2E1C] flex flex-col justify-center items-center px-3 sm:px-4 py-3 sm:py-6 pt-safe pb-safe overflow-y-auto">
-      {/* Live Scenic Paddy Field & Luminous Aurora Backdrop */}
+    <div className="min-h-screen w-full relative overflow-hidden bg-[#061A10] flex flex-col justify-center items-center px-3 sm:px-4 py-3 sm:py-6 pt-safe pb-safe overflow-y-auto">
+      {/* Live Scenic Day (Sun + Crop Field) / Night (Moon + Crop Field) Backdrop */}
       <img
-        src={sunnyCropImg}
+        src={isNight ? nightMoonCropImg : daySunnyCropImg}
         alt=""
         referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-65 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover scale-105 opacity-80 pointer-events-none transition-opacity duration-500"
       />
-      <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/55 via-teal-900/35 to-emerald-900/60 pointer-events-none" />
-      <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-400/35 blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-lime-300/25 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-sky-300/30 blur-3xl pointer-events-none" />
+      <div
+        className={`absolute inset-0 pointer-events-none transition-colors duration-500 ${
+          isNight
+            ? 'bg-gradient-to-br from-[#04101D]/55 via-[#061D13]/40 to-[#03100A]/65'
+            : 'bg-gradient-to-br from-emerald-950/35 via-teal-900/20 to-emerald-900/40'
+        }`}
+      />
+      <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-400/25 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-lime-300/20 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-sky-300/20 blur-3xl pointer-events-none" />
 
       {/* Main Mobile Card Container */}
       <div className="relative z-10 w-full max-w-sm glass-modal rounded-2xl sm:rounded-3xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -278,7 +290,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             <button
               type="button"
               onClick={onBackToLanguageSelect}
-              className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-[11px] font-semibold flex items-center space-x-1.5 backdrop-blur-md transition-all cursor-pointer z-10 border border-white/25 whitespace-nowrap"
+              className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/25 hover:bg-black/38 backdrop-blur-md text-white text-[11px] font-semibold flex items-center space-x-1.5 transition-all cursor-pointer z-10 border border-white/25 whitespace-nowrap"
               title={isBn ? 'ভাষা পরিবর্তন' : 'Language'}
             >
               <Languages className="w-3.5 h-3.5 text-[#D8E9A8]" />
@@ -286,20 +298,33 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </button>
           )}
 
-          {/* Quick toggle if available */}
-          {onToggleLanguage && !onBackToLanguageSelect && (
-            <button
-              type="button"
-              onClick={onToggleLanguage}
-              className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold flex items-center space-x-1 backdrop-blur-md transition-all cursor-pointer z-10 border border-white/25 whitespace-nowrap"
-            >
-              <Languages className="w-3.5 h-3.5 text-[#D8E9A8]" />
-              <span>{isBn ? 'EN' : 'বাং'}</span>
-            </button>
-          )}
+          {/* Day/Night Sun & Moon Quick Toggle + Optional Language Toggle */}
+          <div className="absolute top-3.5 right-3.5 flex items-center gap-1.5 z-10">
+            {onToggleDayNight && (
+              <button
+                type="button"
+                onClick={onToggleDayNight}
+                className="w-7 h-7 rounded-full bg-black/25 hover:bg-black/38 backdrop-blur-md text-white flex items-center justify-center transition-all cursor-pointer border border-white/25"
+                title={isNight ? (isBn ? 'দিন (সূর্য)' : 'Day (Sun)') : isBn ? 'রাত (চাঁদ)' : 'Night (Moon)'}
+                aria-label="Toggle Day/Night Theme"
+              >
+                {isNight ? <Moon className="w-3.5 h-3.5 text-amber-200" /> : <Sun className="w-3.5 h-3.5 text-amber-300" />}
+              </button>
+            )}
+            {onToggleLanguage && !onBackToLanguageSelect && (
+              <button
+                type="button"
+                onClick={onToggleLanguage}
+                className="px-2.5 py-1 rounded-full bg-black/25 hover:bg-black/38 backdrop-blur-md text-white text-[11px] font-bold flex items-center space-x-1 transition-all cursor-pointer border border-white/25 whitespace-nowrap"
+              >
+                <Languages className="w-3.5 h-3.5 text-[#D8E9A8]" />
+                <span>{isBn ? 'EN' : 'বাং'}</span>
+              </button>
+            )}
+          </div>
 
           {/* Large, Prominent Circular Krishi Guide Logo */}
-          <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-white/95 backdrop-blur-md shadow-2xl flex items-center justify-center mb-3 border-3 border-white/85 overflow-hidden transition-transform hover:scale-105">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-white shadow-2xl flex items-center justify-center mb-3 border-3 border-emerald-200 overflow-hidden transition-transform hover:scale-105">
             <img 
               src="/logo.png" 
               alt="Krishi Guide" 
@@ -319,8 +344,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </div>
 
         {/* Clean Segmented Tab Switcher: Login vs Register */}
-        <div className="p-3 bg-white/35 dark:bg-white/5 backdrop-blur-md border-b border-white/60 dark:border-white/15">
-          <div className="bg-slate-900/8 dark:bg-black/30 backdrop-blur-sm p-1 rounded-2xl flex border border-white/50 dark:border-white/15">
+        <div className="p-3 bg-white/40 dark:bg-white/[0.04] border-b border-slate-900/10 dark:border-white/12">
+          <div className="bg-slate-900/8 dark:bg-white/[0.07] p-1 rounded-2xl flex border border-slate-900/10 dark:border-white/12">
             <button
               type="button"
               onClick={() => {
@@ -330,7 +355,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               }}
               className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center whitespace-nowrap ${
                 mode === 'login'
-                  ? 'bg-white/90 dark:bg-emerald-500/25 text-[#1E5128] dark:text-emerald-200 shadow-sm border border-white dark:border-emerald-400/40'
+                  ? 'bg-white/90 dark:bg-white/15 text-[#1E5128] dark:text-emerald-200 shadow-sm border border-white dark:border-white/20'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -345,7 +370,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               }}
               className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer text-center whitespace-nowrap ${
                 mode === 'register'
-                  ? 'bg-white/90 dark:bg-emerald-500/25 text-[#1E5128] dark:text-emerald-200 shadow-sm border border-white dark:border-emerald-400/40'
+                  ? 'bg-white/90 dark:bg-white/15 text-[#1E5128] dark:text-emerald-200 shadow-sm border border-white dark:border-white/20'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -358,7 +383,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         <div className="p-5 sm:p-6">
           {/* Success Notice */}
           {successNotice && (
-            <div className="mb-4 p-3.5 bg-emerald-500/12 dark:bg-emerald-500/18 backdrop-blur-md border border-emerald-400/40 text-emerald-900 dark:text-emerald-200 text-xs rounded-xl font-bold flex items-center space-x-2 animate-in fade-in">
+            <div className="mb-4 p-3.5 bg-emerald-50/85 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-900 dark:text-emerald-200 text-xs rounded-xl font-bold flex items-center space-x-2 animate-in fade-in">
               <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-300 flex-shrink-0" />
               <span>{successNotice}</span>
             </div>
@@ -366,7 +391,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
           {/* Unregistered Alert Banner with Quick Switch Button */}
           {loginError && (
-            <div className="mb-4 p-3.5 bg-rose-500/12 dark:bg-rose-500/18 backdrop-blur-md border border-rose-400/40 text-rose-900 dark:text-rose-200 text-xs rounded-xl font-medium space-y-2">
+            <div className="mb-4 p-3.5 bg-rose-50/85 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-900 dark:text-rose-200 text-xs rounded-xl font-medium space-y-2">
               <div className="flex items-start space-x-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-300 flex-shrink-0 mt-0.5" />
                 <div className="flex-1 leading-relaxed">{loginError}</div>
@@ -479,13 +504,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               </div>
 
               {/* Quick Login Option for Judges & Demo Reviewers */}
-              <div className="pt-2.5 border-t border-white/60 dark:border-white/15">
+              <div className="pt-2.5 border-t border-slate-200 dark:border-white/10">
                 <button
                   id="quick-judge-login-btn"
                   type="button"
                   onClick={handleQuickLogin}
                   disabled={isLoading}
-                  className="w-full py-2.5 px-3.5 bg-emerald-500/12 dark:bg-emerald-500/18 hover:bg-emerald-500/20 dark:hover:bg-emerald-500/28 active:scale-[0.99] text-[#1E5128] dark:text-emerald-200 border border-emerald-400/50 dark:border-emerald-400/35 backdrop-blur-md font-bold rounded-2xl transition-all flex items-center justify-center text-xs sm:text-sm cursor-pointer disabled:opacity-60 shadow-xs whitespace-nowrap"
+                  className="w-full py-2.5 px-3.5 bg-emerald-50/85 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 active:scale-[0.99] text-[#1E5128] dark:text-emerald-200 border border-emerald-300 dark:border-emerald-400/30 font-bold rounded-2xl transition-all flex items-center justify-center text-xs sm:text-sm cursor-pointer disabled:opacity-60 shadow-xs whitespace-nowrap"
                 >
                   <span>
                     {isBn
@@ -644,7 +669,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           )}
 
           {/* Footer Security Badge */}
-          <div className="mt-5 pt-3 border-t border-white/60 dark:border-white/15 flex items-center justify-center space-x-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
+          <div className="mt-5 pt-3 border-t border-slate-200 dark:border-white/10 flex items-center justify-center space-x-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
             <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
             <span className="text-center">{isBn ? 'ডিএই ও নাসা স্যাটেলাইট সংহত' : 'DAE & NASA Satellite Feeds'}</span>
           </div>

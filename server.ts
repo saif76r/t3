@@ -1621,9 +1621,10 @@ Return only valid JSON.`;
 app.post("/api/ai/diagnose-leaf", handleCropDiseaseDiagnostics);
 app.post("/api/gemini/diagnose-leaf", handleCropDiseaseDiagnostics);
 
-// Static assets serving for user uploads in public/src, public/icons, etc.
+// Static assets serving for user uploads in public/src, public/icons, mascot, etc.
 app.use("/public", express.static(path.join(process.cwd(), "public")));
 app.use("/icons", express.static(path.join(process.cwd(), "public", "icons")));
+app.use("/mascot", express.static(path.join(process.cwd(), "public", "mascot")));
 
 // Vite Middleware for development & static file serving for production
 async function setupViteOrStatic() {

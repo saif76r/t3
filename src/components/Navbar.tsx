@@ -2,6 +2,7 @@ import React from 'react';
 import { Bell, Globe, MapPin, Bot, Settings, Sun, Moon } from 'lucide-react';
 import { Language } from '../types';
 import { getDistrictNameBn } from '../data/bangladeshAgriData';
+import { RonguAvatar } from './RonguAvatar';
 
 interface NavbarProps {
   language: Language;
@@ -10,6 +11,7 @@ interface NavbarProps {
   onOpenNotifications: () => void;
   onOpenSettings?: () => void;
   onOpenChat: () => void;
+  onOpenGuide?: () => void;
   activeDistrict?: string;
   onClickDistrict?: () => void;
   isFirebaseConnected?: boolean;
@@ -24,6 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenNotifications,
   onOpenSettings,
   onOpenChat,
+  onOpenGuide,
   activeDistrict,
   onClickDistrict,
   isNight = false,
@@ -84,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="navbar-day-night-toggle-btn"
               type="button"
               onClick={onToggleDayNight}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title={
                 isNight
                   ? isBn
@@ -100,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               ) : (
                 <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               )}
-              <span className="hidden xs:inline">{isNight ? (isBn ? 'রাত' : 'Night') : isBn ? 'দিন' : 'Day'}</span>
+              <span className="hidden md:inline">{isNight ? (isBn ? 'রাত' : 'Night') : isBn ? 'দিন' : 'Day'}</span>
             </button>
           )}
 
@@ -108,11 +111,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 text-xs font-bold text-slate-800 dark:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title={isBn ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন'}
             >
               <Globe className="w-3.5 h-3.5 text-[#0B5334] dark:text-[#BFE84C]" />
               <span>{isBn ? 'EN' : 'বাংলা'}</span>
+            </button>
+          )}
+
+          {onOpenGuide && (
+            <button
+              id="navbar-rongu-guide-btn"
+              type="button"
+              onClick={onOpenGuide}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-500/12 dark:bg-emerald-400/15 hover:bg-emerald-500/20 dark:hover:bg-emerald-400/25 backdrop-blur-md border border-emerald-600/20 dark:border-[#BFE84C]/35 text-xs font-extrabold text-[#0B5334] dark:text-[#BFE84C] transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+              title={isBn ? 'রঙ্গু পোর্টাল গাইড চালু করুন' : 'Start Rongu Portal Guide'}
+            >
+              <RonguAvatar alt="Rongu" className="w-5 h-5 shrink-0" />
+              <span>{isBn ? 'রঙ্গু গাইড' : 'Guide'}</span>
             </button>
           )}
 
@@ -132,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="navbar-settings-btn"
               type="button"
               onClick={onOpenSettings}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+              className="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/16 backdrop-blur-md border border-slate-900/10 dark:border-white/15 transition-colors items-center justify-center cursor-pointer shrink-0"
               aria-label={isBn ? 'সেটিংস ও থিম' : 'Settings & Theme'}
               title={isBn ? 'সেটিংস ও থিম' : 'Settings & Theme'}
             >

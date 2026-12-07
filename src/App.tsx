@@ -15,7 +15,6 @@ import {
   Grid,
   Calculator,
   Bot,
-  X,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -66,6 +65,7 @@ import {
 import { testConnection, ensureAuthenticatedUser, auth } from './lib/firebase';
 import { signOut } from 'firebase/auth';
 import { saveFarmerProfileToFirestore, fetchFarmerProfileFromFirestore } from './lib/firestoreService';
+import { RonguGuideOverlay } from './components/RonguGuide';
 
 export function App() {
   // App Global State
@@ -186,6 +186,21 @@ export function App() {
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [chatTopic, setChatTopic] = useState<string | null>(null);
   const [showAiPresenceBubble, setShowAiPresenceBubble] = useState<boolean>(false);
+  const [isRonguGuideOpen, setIsRonguGuideOpen] = useState<boolean>(false);
+
+  const handleStartRonguGuide = useCallback(() => {
+    setIsChatOpen(false);
+    setShowAiPresenceBubble(false);
+    setCurrentTab('home');
+    setIsRonguGuideOpen(true);
+  }, []);
+
+  const handleCloseRonguGuide = useCallback(() => {
+    setIsRonguGuideOpen(false);
+    try {
+      localStorage.setItem('krishi_rongu_tour_done', 'true');
+    } catch {}
+  }, []);
 
   // Notifications State with local storage persistence and daily weather updates
   const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
@@ -380,6 +395,20 @@ export function App() {
     };
   }, [currentUser]);
 
+  // Auto-launch Rongu portal tour once on first login to Home
+  useEffect(() => {
+    if (!currentUser || currentTab !== 'home') return;
+    try {
+      if (localStorage.getItem('krishi_rongu_tour_done') === 'true') return;
+    } catch {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setIsRonguGuideOpen(true);
+    }, 850);
+    return () => window.clearTimeout(timer);
+  }, [currentUser, currentTab]);
+
   // IF NOT LOGGED IN -> CHECK IF WELCOME / LANGUAGE STEP IS COMPLETED FIRST
   if (!currentUser) {
     if (!hasCompletedWelcome) {
@@ -486,6 +515,7 @@ export function App() {
           setChatTopic(null);
           setIsChatOpen(true);
         }}
+        onOpenGuide={handleStartRonguGuide}
         activeDistrict={effectiveDistrict}
         onClickDistrict={() => setCurrentTab('nasa')}
         isFirebaseConnected={isFirebaseConnected}
@@ -758,16 +788,18 @@ export function App() {
                   </div>
 
                   {/* Today's AI Suggestion */}
-                  <TodaysAiSuggestionCard
-                    language={language}
-                    weather={currentWeather}
-                    district={effectiveDistrict}
-                    onNavigateTab={(tab) => setCurrentTab(tab)}
-                    onOpenChat={(topic) => {
-                      setChatTopic(topic || null);
-                      setIsChatOpen(true);
-                    }}
-                  />
+                  <div id="tour-ai-suggestion">
+                    <TodaysAiSuggestionCard
+                      language={language}
+                      weather={currentWeather}
+                      district={effectiveDistrict}
+                      onNavigateTab={(tab) => setCurrentTab(tab)}
+                      onOpenChat={(topic) => {
+                        setChatTopic(topic || null);
+                        setIsChatOpen(true);
+                      }}
+                    />
+                  </div>
 
                   {/* My Cultivation Hub (Desktop Home Only) */}
                   <div className="hidden lg:block">
@@ -792,7 +824,7 @@ export function App() {
                   </div>
 
                   {/* Quick Services Compact Glass Row */}
-                  <div className="space-y-2.5">
+                  <div id="tour-quick-services" className="space-y-2.5">
                     <div className="flex items-center justify-between px-1">
                       <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
                         {isBn ? 'দ্রুত কৃষি সেবা' : 'Quick Agri Services'}
@@ -1108,63 +1140,26 @@ export function App() {
         </main>
       </div>
 
-      {/* FLOATING AI FIRST-MESSAGE PRESENCE BUBBLE + LAUNCHER (Bottom-Right) */}
-      <div className="fixed bottom-[78px] sm:bottom-20 lg:bottom-6 right-3 sm:right-6 z-30 flex flex-col items-end gap-2.5 max-w-[300px] sm:max-w-[330px]">
-        {showAiPresenceBubble && currentTab === 'home' && !isChatOpen && (
-          <div className="glass-panel rounded-2xl p-3.5 shadow-[0_14px_34px_-10px_rgba(11,83,52,0.32)] border border-emerald-400/40 relative animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <button
-              type="button"
-              onClick={() => setShowAiPresenceBubble(false)}
-              aria-label="Dismiss AI greeting"
-              className="absolute top-2 right-2 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-            <div
-              onClick={() => {
-                setChatTopic(null);
-                setIsChatOpen(true);
-                setShowAiPresenceBubble(false);
-              }}
-              className="cursor-pointer pr-5 space-y-1.5"
-            >
-              <div className="flex items-center gap-1.5 text-[11px] font-black text-[#0B5334] dark:text-emerald-300">
-                <Bot className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>{isBn ? 'এআই কৃষিবিদ উপস্থিত' : 'AI Agronomist Ready'}</span>
-              </div>
-              <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
-                {isBn
-                  ? `আসসালামু আলাইকুম${currentUser?.name ? ` ${currentUser.name} ভাই` : ''}! ${getDistrictNameBn(effectiveDistrict)} জেলার (${toBnDigits(currentWeather.temp)}°C) আবহাওয়া ও ফসল নিয়ে যেকোনো প্রশ্ন করুন।`
-                  : `Hello${currentUser?.name ? ` ${currentUser.name}` : ''}! Ready with ${effectiveDistrict} (${currentWeather.temp}°C) weather & crop advice — tap to chat.`}
-              </p>
-              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0B5334] dark:text-emerald-300">
-                <span>{isBn ? 'কথা শুরু করুন' : 'Start conversation'}</span>
-                <ArrowRight className="w-3 h-3" />
-              </span>
-            </div>
-          </div>
-        )}
-
-        <button
-          id="floating-ai-agronomist-btn"
-          type="button"
-          onClick={() => {
-            setChatTopic(null);
-            setIsChatOpen(true);
-            setShowAiPresenceBubble(false);
-          }}
-          className="relative group glass-hero-emerald hover:brightness-110 active:scale-95 text-white p-2.5 sm:px-3.5 sm:py-2.5 rounded-full shadow-xl flex items-center justify-center border-2 border-[#D8E9A8]/85 transition-all cursor-pointer"
-          aria-label="Open AI Agronomist Chat"
-          title={isBn ? 'এআই কৃষিবিদকে প্রশ্ন করুন' : 'Ask AI Agronomist'}
-        >
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden flex items-center justify-center border border-white/25 flex-shrink-0">
-            <DynamicIconPic name="bot" alt="AI Agronomist" className="w-full h-full object-cover rounded-full" />
-          </div>
-          <span className="hidden sm:inline text-xs font-extrabold pl-2 pr-1 whitespace-nowrap">
-            {isBn ? 'এআই কৃষিবিদ' : 'AI Agronomist'}
-          </span>
-        </button>
-      </div>
+      {/* PERSISTENT FREE-ROAMING 3D RONGU COMPANION & INTERACTIVE PORTAL GUIDE */}
+      <RonguGuideOverlay
+        isOpen={isRonguGuideOpen}
+        language={language}
+        farmerName={currentUser?.name}
+        districtName={isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}
+        tempC={currentWeather.temp}
+        showGreetingBubble={showAiPresenceBubble && currentTab === 'home'}
+        isSuppressed={isChatOpen || isNotificationsOpen || isSettingsOpen}
+        onDismissGreetingBubble={() => setShowAiPresenceBubble(false)}
+        onStartTour={handleStartRonguGuide}
+        onOpenChat={() => {
+          setChatTopic(null);
+          setIsChatOpen(true);
+          setShowAiPresenceBubble(false);
+        }}
+        onClose={handleCloseRonguGuide}
+        onComplete={handleCloseRonguGuide}
+        onNavigateTab={(tab) => setCurrentTab(tab)}
+      />
 
       {/* MODULE 3: GEMINI AI AGRONOMIST CHATBOT DRAWER */}
       <GeminiChatbotDrawer

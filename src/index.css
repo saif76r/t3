@@ -280,14 +280,39 @@ html.dark .glass-input option {
   animation: orbitalSweep 18s linear infinite;
 }
 
+@keyframes ronguIdleFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-1.2deg) scale(1.015);
+  }
+}
+
+.animate-rongu-idle {
+  animation: ronguIdleFloat 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rain-drop,
   .animate-cloud-drift,
   .animate-sun-glow,
   .animate-orbital-sweep,
-  .animate-laser-scan {
+  .animate-laser-scan,
+  .animate-rongu-idle {
     animation: none !important;
   }
+}
+
+.rongu-hover {
+  cursor: grab;
+}
+
+.rongu-grabbing,
+.rongu-grabbing * {
+  cursor: grabbing !important;
+  user-select: none !important;
 }
 
 /* Custom scrollbar for drawers & desktop panels */

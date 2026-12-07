@@ -16,7 +16,6 @@ import {
   Calculator,
   Bot,
   X,
-  Bell,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -440,14 +439,7 @@ export function App() {
 
   const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 
-  // IF LOGGED IN -> RENDER KRISHIGUIDE DESKTOP + MOBILE GLASSMORPHISM WORKSPACE
-  return (
-    <APIProvider
-      apiKey={googleMapsApiKey}
-      language={language === 'bn' ? 'bn' : 'en'}
-      region="BD"
-      libraries={['marker']}
-    >
+  const appShell = (
     <div className="min-h-screen w-full relative overflow-x-hidden text-[#0F172A] dark:text-slate-100 flex flex-col selection:bg-[#4E9F3D] selection:text-white">
       {/* Full-UI Day (Sun + Crop Field) & Night (Moon + Crop Field) Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
@@ -642,7 +634,7 @@ export function App() {
                     )}
 
                     <div className="relative z-10 space-y-5">
-                      {/* Top Row inside Hero Card: Avatar + Greeting + Bell */}
+                      {/* Top Row inside Hero Card: Avatar + Greeting + Weather Pill */}
                       <div className="flex items-center justify-between gap-3">
                         <button
                           type="button"
@@ -693,20 +685,6 @@ export function App() {
                             <span className="hidden sm:inline text-white/80">
                               · {isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}
                             </span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setIsNotificationsOpen(true)}
-                            aria-label="Notifications"
-                            className="relative w-10 h-10 rounded-full bg-black/26 hover:bg-black/38 backdrop-blur-md border border-white/25 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
-                          >
-                            <Bell className="w-4 h-4" />
-                            {unreadNotificationsCount > 0 && (
-                              <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#8AC926] text-[10px] font-black font-mono-tabular text-slate-950">
-                                {unreadNotificationsCount}
-                              </span>
-                            )}
                           </button>
                         </div>
                       </div>
@@ -770,12 +748,14 @@ export function App() {
                     </div>
                   </div>
 
-                  {/* My Fields Category Filter + Photo Cards (Matches Center Screen) */}
-                  <MyFieldsShowcaseCard
-                    language={language}
-                    onSelectCrop={handleNavigateToCrop}
-                    onSeeAll={() => setCurrentTab('crops')}
-                  />
+                  {/* My Fields Category Filter + Photo Cards (Desktop Home Only) */}
+                  <div className="hidden lg:block">
+                    <MyFieldsShowcaseCard
+                      language={language}
+                      onSelectCrop={handleNavigateToCrop}
+                      onSeeAll={() => setCurrentTab('crops')}
+                    />
+                  </div>
 
                   {/* Today's AI Suggestion */}
                   <TodaysAiSuggestionCard
@@ -789,23 +769,27 @@ export function App() {
                     }}
                   />
 
-                  {/* My Cultivation Hub */}
-                  <MyCultivationHubCard
-                    language={language}
-                    currentUser={currentUser}
-                    agronomicUpdates={agronomicUpdates}
-                    onSelectCrop={handleNavigateToCrop}
-                    onOpenHub={() => setCurrentTab('hub')}
-                  />
+                  {/* My Cultivation Hub (Desktop Home Only) */}
+                  <div className="hidden lg:block">
+                    <MyCultivationHubCard
+                      language={language}
+                      currentUser={currentUser}
+                      agronomicUpdates={agronomicUpdates}
+                      onSelectCrop={handleNavigateToCrop}
+                      onOpenHub={() => setCurrentTab('hub')}
+                    />
+                  </div>
 
-                  {/* 7-Day Weather Analysis Bar Chart & AI Weather Insight */}
-                  <WeatherAnalysisInsightCard
-                    language={language}
-                    liveWeather={liveWeather}
-                    fallbackWeather={currentWeather}
-                    onOpenNasa={() => setCurrentTab('nasa')}
-                    onOpenChat={(topic) => openChatWithTopic(topic || '')}
-                  />
+                  {/* 7-Day Weather Analysis Bar Chart & AI Weather Insight (Desktop Home Only) */}
+                  <div className="hidden lg:block">
+                    <WeatherAnalysisInsightCard
+                      language={language}
+                      liveWeather={liveWeather}
+                      fallbackWeather={currentWeather}
+                      onOpenNasa={() => setCurrentTab('nasa')}
+                      onOpenChat={(topic) => openChatWithTopic(topic || '')}
+                    />
+                  </div>
 
                   {/* Quick Services Compact Glass Row */}
                   <div className="space-y-2.5">
@@ -864,26 +848,32 @@ export function App() {
                     onOpenSatelliteMap={() => setCurrentTab('nasa')}
                   />
 
-                  {/* Today Activities Interactive Checklist */}
-                  <TodayActivitiesCard language={language} weather={currentWeather} />
+                  {/* Today Activities Interactive Checklist (Desktop Home Only) */}
+                  <div className="hidden lg:block">
+                    <TodayActivitiesCard language={language} weather={currentWeather} />
+                  </div>
 
-                  {/* Crop Health Timeline Circular Ring & Farm Land */}
-                  <CropHealthTimelineCard
-                    language={language}
-                    currentUser={currentUser}
-                    onNavigateTab={(tab) => setCurrentTab(tab)}
-                  />
+                  {/* Crop Health Timeline Circular Ring & Farm Land (Desktop Home Only) */}
+                  <div className="hidden lg:block">
+                    <CropHealthTimelineCard
+                      language={language}
+                      currentUser={currentUser}
+                      onNavigateTab={(tab) => setCurrentTab(tab)}
+                    />
+                  </div>
 
-                  {/* Interactive 64-District Bangladesh Google Satellite Map */}
-                  <BangladeshDistrictMap
-                    language={language}
-                    selectedDistrict={effectiveDistrict}
-                    onSelectDistrict={handleDistrictChange}
-                    variant={theme === 'dark' ? 'dark' : 'light'}
-                    compact
-                    liveTemp={currentWeather.temp}
-                    liveCondition={isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
-                  />
+                  {/* Interactive 64-District Bangladesh Google Satellite Map (Desktop Home Only) */}
+                  <div className="hidden lg:block">
+                    <BangladeshDistrictMap
+                      language={language}
+                      selectedDistrict={effectiveDistrict}
+                      onSelectDistrict={handleDistrictChange}
+                      variant={theme === 'dark' ? 'dark' : 'light'}
+                      compact
+                      liveTemp={currentWeather.temp}
+                      liveCondition={isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
+                    />
+                  </div>
 
                   {/* Orbital Glass Satellite Telemetry Card */}
                   <div
@@ -1227,7 +1217,20 @@ export function App() {
         userPhotoUrl={currentUser.photoUrl}
       />
     </div>
+  );
+
+  // IF LOGGED IN -> RENDER KRISHIGUIDE DESKTOP + MOBILE GLASSMORPHISM WORKSPACE
+  return googleMapsApiKey ? (
+    <APIProvider
+      apiKey={googleMapsApiKey}
+      language={language === 'bn' ? 'bn' : 'en'}
+      region="BD"
+      libraries={['marker']}
+    >
+      {appShell}
     </APIProvider>
+  ) : (
+    appShell
   );
 }
 

@@ -217,6 +217,9 @@ interface SelectedDistrictMarkerProps {
   onCloseInfo: () => void;
 }
 
+const formatBnDigits = (val: number | string) =>
+  String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
+
 const SelectedDistrictMarker: React.FC<SelectedDistrictMarkerProps> = React.memo(
   ({ node, isInfoOpen, isBn, liveTemp, onSelect, onCloseInfo }) => {
     const [markerRef, marker] = useAdvancedMarkerRef();
@@ -229,21 +232,28 @@ const SelectedDistrictMarker: React.FC<SelectedDistrictMarkerProps> = React.memo
       onSelect(node.name);
     }, [node.name, onSelect]);
 
+    const displayName = isBn ? node.nameBn : node.name;
+
     return (
       <>
         <AdvancedMarker
           ref={markerRef}
           position={{ lat: node.lat, lng: node.lon }}
           onClick={handleClick}
-          title={`${node.nameBn} (${node.name})`}
+          title={displayName}
           zIndex={100}
         >
-          <Pin
-            background="#DC2626"
-            borderColor="#FFFFFF"
-            glyphColor="#FFFFFF"
-            scale={1.35}
-          />
+          <div className="flex flex-col items-center">
+            <span className="mb-1 px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-extrabold shadow-md border border-white/90 whitespace-nowrap">
+              {displayName}
+            </span>
+            <Pin
+              background="#DC2626"
+              borderColor="#FFFFFF"
+              glyphColor="#FFFFFF"
+              scale={1.35}
+            />
+          </div>
         </AdvancedMarker>
 
         {isInfoOpen && marker && land && (
@@ -251,11 +261,11 @@ const SelectedDistrictMarker: React.FC<SelectedDistrictMarkerProps> = React.memo
             <div className="p-1 text-slate-900 min-w-[180px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-black text-sm text-red-700">
-                  {isBn ? node.nameBn : node.name}
+                  {displayName}
                 </span>
                 {typeof liveTemp === 'number' && (
                   <span className="text-xs font-extrabold font-mono bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 rounded">
-                    {liveTemp}°C
+                    {isBn ? `${formatBnDigits(liveTemp)}°C` : `${liveTemp}°C`}
                   </span>
                 )}
               </div>
@@ -269,17 +279,23 @@ const SelectedDistrictMarker: React.FC<SelectedDistrictMarkerProps> = React.memo
                   <span className="text-slate-400 block text-[10px]">
                     {isBn ? 'মাটির pH' : 'Soil pH'}
                   </span>
-                  <span className="font-bold text-slate-800">{land.soilPh}</span>
+                  <span className="font-bold text-slate-800">
+                    {isBn ? formatBnDigits(land.soilPh) : land.soilPh}
+                  </span>
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[10px]">
                     {isBn ? 'আর্দ্রতা' : 'Moisture'}
                   </span>
-                  <span className="font-bold text-slate-800">{land.soilMoisture}%</span>
+                  <span className="font-bold text-slate-800">
+                    {isBn ? `${formatBnDigits(land.soilMoisture)}%` : `${land.soilMoisture}%`}
+                  </span>
                 </div>
               </div>
               <p className="text-[10px] font-mono text-slate-400 mt-1.5">
-                {node.lat.toFixed(4)}°N, {node.lon.toFixed(4)}°E
+                {isBn
+                  ? `${formatBnDigits(node.lat.toFixed(4))}°উঃ, ${formatBnDigits(node.lon.toFixed(4))}°পূঃ`
+                  : `${node.lat.toFixed(4)}°N, ${node.lon.toFixed(4)}°E`}
               </p>
             </div>
           </InfoWindow>
@@ -304,21 +320,26 @@ interface FreeHighResSatelliteMapProps {
   resetSeq: number;
 }
 
-const createRedLocationDivIcon = () =>
+const createRedLocationDivIcon = (labelText: string) =>
   L.divIcon({
     className: 'krishi-red-location-pin',
     html: `
-      <div style="position:relative;width:36px;height:46px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45));">
-        <span style="position:absolute;bottom:2px;width:16px;height:16px;border-radius:9999px;background:rgba(220,38,38,0.38);animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
-        <svg viewBox="0 0 36 46" width="36" height="46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M18 2C9.716 2 3 8.716 3 17c0 10.5 15 26 15 26s15-15.5 15-26C33 8.716 26.284 2 18 2z" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
-          <circle cx="18" cy="17" r="6" fill="#FFFFFF"/>
-          <circle cx="18" cy="17" r="2.6" fill="#991B1B"/>
-        </svg>
+      <div style="width:150px;display:flex;flex-direction:column;align-items:center;pointer-events:auto;">
+        <div style="position:relative;width:36px;height:44px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.45));">
+          <span style="position:absolute;bottom:1px;width:16px;height:16px;border-radius:9999px;background:rgba(220,38,38,0.4);animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
+          <svg viewBox="0 0 36 46" width="36" height="44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 2C9.716 2 3 8.716 3 17c0 10.5 15 26 15 26s15-15.5 15-26C33 8.716 26.284 2 18 2z" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="18" cy="17" r="6" fill="#FFFFFF"/>
+            <circle cx="18" cy="17" r="2.6" fill="#991B1B"/>
+          </svg>
+        </div>
+        <span style="margin-top:3px;padding:2px 9px;border-radius:9999px;background:rgba(220,38,38,0.94);color:#FFFFFF;font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;font-size:11px;font-weight:800;line-height:1.25;border:1.5px solid #FFFFFF;box-shadow:0 4px 12px rgba(0,0,0,0.35);white-space:nowrap;">
+          ${labelText}
+        </span>
       </div>
     `,
-    iconSize: [36, 46],
-    iconAnchor: [18, 43],
+    iconSize: [150, 72],
+    iconAnchor: [75, 43],
     popupAnchor: [0, -38],
   });
 
@@ -337,6 +358,7 @@ const FreeHighResSatelliteMap: React.FC<FreeHighResSatelliteMapProps> = ({
   const labelsLayerRef = useRef<L.TileLayer | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
   const lastResetSeqRef = useRef(resetSeq);
+  const lastFocusKeyRef = useRef<string>('');
   const hasMountedRef = useRef(false);
 
   const landData = useMemo(() => getDistrictLandData(activeNode.name), [activeNode.name]);
@@ -366,11 +388,12 @@ const FreeHighResSatelliteMap: React.FC<FreeHighResSatelliteMapProps> = ({
       baseLayerRef.current = null;
       labelsLayerRef.current = null;
       markerRef.current = null;
+      lastFocusKeyRef.current = '';
       hasMountedRef.current = false;
     };
   }, []);
 
-  // Update high-resolution tile layer when mapTypeId or isDark changes
+  // Update high-resolution tile layer when mapTypeId, isDark, or language (isBn) changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -403,10 +426,17 @@ const FreeHighResSatelliteMap: React.FC<FreeHighResSatelliteMapProps> = ({
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
       attribution = 'Topo © Esri';
     } else {
-      baseUrl = isDark
-        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-      attribution = '© OpenStreetMap · © CARTO';
+      if (isDark) {
+        baseUrl = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+        attribution = '© OpenStreetMap · © CARTO';
+      } else if (isBn) {
+        // OpenStreetMap renders native Bengali script labels across Bangladesh
+        baseUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+        attribution = '© OpenStreetMap';
+      } else {
+        baseUrl = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+        attribution = '© OpenStreetMap · © CARTO';
+      }
     }
 
     const baseLayer = L.tileLayer(baseUrl, {
@@ -427,58 +457,84 @@ const FreeHighResSatelliteMap: React.FC<FreeHighResSatelliteMapProps> = ({
       ).addTo(map);
       labelsLayerRef.current = labelsLayer;
     }
-  }, [mapTypeId, isDark]);
+  }, [mapTypeId, isDark, isBn]);
 
   // Render ONLY the single red marker for the user-selected location & pan/fly to it
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
+    const displayName = isBn ? activeNode.nameBn : activeNode.name;
+    const divisionLabel = isBn
+      ? `${DIVISION_META[activeNode.division].labelBn} বিভাগ`
+      : `${activeNode.division} Division`;
+    const tempDisplay =
+      typeof liveTemp === 'number'
+        ? isBn
+          ? `${formatBnDigits(liveTemp)}°C`
+          : `${liveTemp}°C`
+        : '';
+    const phDisplay = isBn ? formatBnDigits(landData.soilPh) : String(landData.soilPh);
+    const moistureDisplay = isBn
+      ? `${formatBnDigits(landData.soilMoisture)}%`
+      : `${landData.soilMoisture}%`;
+    const coordDisplay = isBn
+      ? `${formatBnDigits(activeNode.lat.toFixed(4))}°উঃ, ${formatBnDigits(activeNode.lon.toFixed(4))}°পূঃ`
+      : `${activeNode.lat.toFixed(4)}°N, ${activeNode.lon.toFixed(4)}°E`;
+
     const popupHtml = `
       <div style="font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;min-width:175px;color:#0F172A;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="font-size:14px;color:#B91C1C;">${isBn ? activeNode.nameBn : activeNode.name}</strong>
+          <strong style="font-size:14px;color:#B91C1C;">${displayName}</strong>
           ${
-            typeof liveTemp === 'number'
-              ? `<span style="font-size:11px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;padding:2px 6px;border-radius:6px;">${liveTemp}°C</span>`
+            tempDisplay
+              ? `<span style="font-size:11px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;padding:2px 6px;border-radius:6px;">${tempDisplay}</span>`
               : ''
           }
         </div>
         <div style="font-size:11px;color:#64748B;margin-top:2px;font-weight:600;">
-          ${isBn ? `${DIVISION_META[activeNode.division].labelBn} বিভাগ` : `${activeNode.division} Division`}
+          ${divisionLabel}
         </div>
         <div style="margin-top:8px;padding-top:6px;border-top:1px solid #E2E8F0;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;">
-          <div><span style="color:#94A3B8;display:block;font-size:10px;">${isBn ? 'মাটির pH' : 'Soil pH'}</span><strong>${landData.soilPh}</strong></div>
-          <div><span style="color:#94A3B8;display:block;font-size:10px;">${isBn ? 'আর্দ্রতা' : 'Moisture'}</span><strong>${landData.soilMoisture}%</strong></div>
+          <div><span style="color:#94A3B8;display:block;font-size:10px;">${isBn ? 'মাটির pH' : 'Soil pH'}</span><strong>${phDisplay}</strong></div>
+          <div><span style="color:#94A3B8;display:block;font-size:10px;">${isBn ? 'আর্দ্রতা' : 'Moisture'}</span><strong>${moistureDisplay}</strong></div>
         </div>
         <div style="font-size:10px;color:#94A3B8;margin-top:6px;font-family:monospace;">
-          ${activeNode.lat.toFixed(4)}°N, ${activeNode.lon.toFixed(4)}°E
+          ${coordDisplay}
         </div>
       </div>
     `;
 
+    const redIcon = createRedLocationDivIcon(displayName);
+
     if (!markerRef.current) {
       markerRef.current = L.marker([activeNode.lat, activeNode.lon], {
-        icon: createRedLocationDivIcon(),
-        title: `${activeNode.nameBn} (${activeNode.name})`,
+        icon: redIcon,
+        title: displayName,
       })
         .addTo(map)
         .bindPopup(popupHtml);
     } else {
       markerRef.current.setLatLng([activeNode.lat, activeNode.lon]);
+      markerRef.current.setIcon(redIcon);
       markerRef.current.setPopupContent(popupHtml);
     }
 
+    const focusKey = `${activeNode.name}:${focusSeq}`;
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
+      lastFocusKeyRef.current = focusKey;
       map.setView([activeNode.lat, activeNode.lon], DISTRICT_FOCUS_ZOOM, { animate: false });
       return;
     }
 
-    map.flyTo([activeNode.lat, activeNode.lon], DISTRICT_FOCUS_ZOOM, {
-      duration: 0.85,
-      easeLinearity: 0.25,
-    });
+    if (lastFocusKeyRef.current !== focusKey) {
+      lastFocusKeyRef.current = focusKey;
+      map.flyTo([activeNode.lat, activeNode.lon], DISTRICT_FOCUS_ZOOM, {
+        duration: 0.85,
+        easeLinearity: 0.25,
+      });
+    }
   }, [activeNode, isBn, liveTemp, landData, focusSeq]);
 
   // Handle "All BD" overview zoom-out
@@ -692,7 +748,9 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
         >
           <Navigation className="w-3 h-3 text-red-500" />
           <span>
-            {activeNode.lat.toFixed(2)}°N, {activeNode.lon.toFixed(2)}°E
+            {isBn
+              ? `${toBnDigits(activeNode.lat.toFixed(2))}°উঃ, ${toBnDigits(activeNode.lon.toFixed(2))}°পূঃ`
+              : `${activeNode.lat.toFixed(2)}°N, ${activeNode.lon.toFixed(2)}°E`}
           </span>
         </div>
       </div>
@@ -722,7 +780,7 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
                   value={d}
                   className={isDark ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'}
                 >
-                  {isBn ? `${getDistrictNameBn(d)} (${d})` : `${d} — ${getDistrictNameBn(d)}`}
+                  {isBn ? getDistrictNameBn(d) : d}
                 </option>
               ))}
             </select>

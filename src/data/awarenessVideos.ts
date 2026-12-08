@@ -25,7 +25,7 @@ export const MONTHLY_AWARENESS_VIDEOS: AwarenessVideoItem[] = [
       'In foggy winter humidity, inspect potato leaves for water-soaked dark lesions, avoid field waterlogging, and apply approved fungicides promptly per label.',
     sloganBn: 'আগে চিনুন, দ্রুত ব্যবস্থা নিন — ফসল বাঁচান, কৃষকের পরিশ্রম বাঁচান।',
     sloganEn: "Identify Early. Act Quickly. Protect the Crops. Protect the Farmer's Hard Work.",
-    videoUrl: '/assets/aistudio/VID-20261205-WA0017_c116b8d3.mp4',
+    videoUrl: '/assets/aistudio/agri_c116b8d3.mp4',
     cropId: 'potato',
   },
 ];

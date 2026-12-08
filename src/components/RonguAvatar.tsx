@@ -15,6 +15,7 @@ export interface RonguController {
   followPointer: (on: boolean) => void;
   lookAtViewer: (on: boolean) => void;
   portrait: (size?: number) => string;
+  setFrameRate: (fps: number) => void;
   pause: () => void;
   resume: () => void;
   motion: {

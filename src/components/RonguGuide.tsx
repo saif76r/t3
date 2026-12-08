@@ -196,17 +196,17 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
   const [draggedDuringTour, setDraggedDuringTour] = useState(false);
 
   const isMobile = viewport.w < 640;
-  const dockW = isMobile ? 148 : 204;
-  const dockH = isMobile ? 186 : 254;
+  const dockW = isMobile ? 116 : 196;
+  const dockH = isMobile ? 146 : 244;
 
   const getDefaultFreePos = useCallback(
     (vw: number, vh: number) => {
       const mobile = vw < 640;
-      const w = mobile ? 148 : 204;
-      const h = mobile ? 186 : 254;
+      const w = mobile ? 116 : 196;
+      const h = mobile ? 146 : 244;
       return {
         x: mobile ? 4 : 16,
-        y: Math.max(64, vh - h - (mobile ? 76 : 16)),
+        y: Math.max(64, vh - h - (mobile ? 74 : 16)),
         w,
       };
     },
@@ -216,11 +216,11 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
   const clampFreePos = useCallback(
     (x: number, y: number, vw = viewport.w, vh = viewport.h) => {
       const mobile = vw < 640;
-      const w = mobile ? 148 : 204;
-      const h = mobile ? 186 : 254;
+      const w = mobile ? 116 : 196;
+      const h = mobile ? 146 : 244;
       return {
-        x: clamp(x, -16, Math.max(-16, vw - w + 16)),
-        y: clamp(y, 56, Math.max(56, vh - h - (mobile ? 64 : 8))),
+        x: clamp(x, -10, Math.max(-10, vw - w + 10)),
+        y: clamp(y, 56, Math.max(56, vh - h - (mobile ? 68 : 8))),
       };
     },
     [viewport.h, viewport.w]
@@ -410,15 +410,23 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
         const mod = await loadRonguModule();
         if (disposed || !canvasRef.current) return;
 
+        const coarse =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(pointer: coarse)').matches;
+        const smallViewport =
+          typeof window !== 'undefined' && window.innerWidth < 640;
+        const mobilePerf = Boolean(coarse || smallViewport);
+
         const ctrl = await mod.createRongu(canvasRef.current, {
           framing: 'dock',
           interactive: true,
           passThrough: true,
           carry: true,
-          followPointer: true,
+          followPointer: !coarse,
           lookAtViewer: true,
-          shadows: true,
-          quality: 1,
+          shadows: !mobilePerf,
+          maxPixelRatio: mobilePerf ? 1.25 : 2,
+          quality: mobilePerf ? 0.62 : 0.9,
           restYaw: -0.52,
         });
 
@@ -428,6 +436,7 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
         }
 
         controllerRef.current = ctrl;
+        ctrl.setFrameRate(mobilePerf ? 24 : 45);
         ctrl.setTablet('home', { title: 'Krishi Guide' });
         ctrl.gesture('wave');
         setIsWebGLReady(true);
@@ -496,6 +505,21 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
       ctrl.resume();
     }
   }, [shouldHideCanvas]);
+
+  // Dynamically boost FPS during active tour/drag, and keep idle light on mobile
+  useEffect(() => {
+    const ctrl = controllerRef.current;
+    if (!ctrl) return;
+    const coarse =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(pointer: coarse)').matches;
+    const mobilePerf = Boolean(coarse || isMobile);
+    if (isOpen || isDragging || pokeBubbleOpen) {
+      ctrl.setFrameRate(mobilePerf ? 36 : 60);
+    } else {
+      ctrl.setFrameRate(mobilePerf ? 24 : 45);
+    }
+  }, [isMobile, isOpen, isDragging, pokeBubbleOpen]);
 
   // Personalized Step 1 greeting if farmer name is known
   const messageText = (() => {

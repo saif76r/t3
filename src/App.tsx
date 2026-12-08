@@ -469,7 +469,7 @@ export function App() {
   const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 
   const appShell = (
-    <div className="min-h-screen w-full relative overflow-x-hidden text-[#0F172A] dark:text-slate-100 flex flex-col selection:bg-[#4E9F3D] selection:text-white">
+    <div className="min-h-screen w-full relative overflow-x-clip text-[#0F172A] dark:text-slate-100 flex flex-col selection:bg-[#4E9F3D] selection:text-white">
       {/* Full-UI Day (Sun + Crop Field) & Night (Moon + Crop Field) Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <img
@@ -526,7 +526,7 @@ export function App() {
       {/* Responsive Desktop Shell: Sticky Left Glass Sidebar + Main Glass Bento Workspace */}
       <div className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:flex lg:items-start lg:gap-6">
         {/* Desktop Persistent Left Glass Sidebar */}
-        <aside className="hidden lg:flex w-64 shrink-0 sticky top-[76px] h-[calc(100vh-96px)] flex-col justify-between glass-panel rounded-3xl p-4 my-5">
+        <aside className="hidden lg:flex w-64 shrink-0 sticky top-[80px] self-start h-[calc(100vh-100px)] flex-col justify-between glass-panel rounded-3xl p-4 my-5">
           <div className="space-y-4 overflow-y-auto pr-0.5">
             {/* Compact Farmer Identity Card */}
             <button
@@ -612,7 +612,7 @@ export function App() {
         </aside>
 
         {/* Main Screen Container */}
-        <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto pt-4 sm:pt-5 pb-28 sm:pb-32 lg:pb-12 overflow-x-hidden">
+        <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto pt-4 sm:pt-5 pb-28 sm:pb-32 lg:pb-12 overflow-x-clip">
           {/* VIEW: HOME */}
           {currentTab === 'home' && (
             <div className="space-y-5">

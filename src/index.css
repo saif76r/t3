@@ -13,7 +13,7 @@
 
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: auto;
     width: 100%;
   }
@@ -31,7 +31,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: visible;
     width: 100%;
     min-height: 100vh;

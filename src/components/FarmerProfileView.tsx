@@ -81,7 +81,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
   return (
     <div className="space-y-4 pb-20">
       {/* Profile Card Header with Picture Upload & Edit Option */}
-      <div className="glass-hero-emerald text-white p-5 sm:p-6 rounded-3xl relative overflow-hidden">
+      <div id="tour-profile-header-card" className="glass-hero-emerald text-white p-5 sm:p-6 rounded-3xl relative overflow-hidden">
         <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-emerald-300/15 rounded-full blur-2xl pointer-events-none" />
         <div className="absolute -left-8 -top-8 w-28 h-28 bg-lime-300/10 rounded-full blur-xl pointer-events-none" />
 
@@ -173,7 +173,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
       </div>
 
       {/* Smart Farm Health & Advisory Passbook */}
-      <div className="glass-panel p-5 rounded-3xl space-y-4">
+      <div id="tour-profile-health-card" className="glass-panel p-5 rounded-3xl space-y-4">
         <div className="flex items-center justify-between border-b border-white/60 dark:border-white/15 pb-3 gap-2 flex-wrap">
           <div>
             <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center space-x-1.5">
@@ -346,7 +346,7 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
       </div>
 
       {/* Farm Land Records (Plots) */}
-      <div className="glass-panel p-5 rounded-3xl space-y-3">
+      <div id="tour-profile-plots-card" className="glass-panel p-5 rounded-3xl space-y-3">
         <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center justify-between">
           <span>{isBn ? 'আমার নিবন্ধিত ফসলি জমি' : 'My Registered Plots & Lands'}</span>
           <button

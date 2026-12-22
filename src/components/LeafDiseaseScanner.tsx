@@ -501,58 +501,28 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               </button>
             )}
             <Leaf className="w-4 h-4" />
-            <span>{isBn ? 'সব ফসলের পাতা ও ফলের রোগ নির্ণয়' : 'Universal Crop Disease Diagnostics'}</span>
+            <span>{isBn ? 'ফসলের রোগ নির্ণয়' : 'Crop Disease Diagnostics'}</span>
           </div>
         </div>
 
         <h2 className="text-lg sm:text-xl font-black tracking-tight">
-          {isBn ? 'ফসলের পাতা ও ফলের রোগ শনাক্তকরণ' : 'Crop Disease & Pest Diagnostics'}
+          {isBn ? 'রোগ শনাক্তকরণ' : 'Disease Detection'}
         </h2>
         <p className="text-xs sm:text-sm text-emerald-100/90 mt-1">
           {isBn 
-            ? 'আক্রান্ত পাতা বা ফলের ছবি আপলোড করে তাৎক্ষণিক রোগ শনাক্ত করুন ও সঠিক সমাধান জানুন।' 
-            : 'Upload a photo of the affected crop leaf or fruit to instantly identify diseases and receive expert remedies.'}
+            ? 'আক্রান্ত ফসলের ছবি আপলোড করে তাৎক্ষণিক রোগ শনাক্ত করুন ও সঠিক সমাধান জানুন।' 
+            : 'Upload a photo of the affected crop to instantly identify diseases and receive expert remedies.'}
         </p>
       </div>
 
-      {/* Part & Crop Selection Controls Bar */}
-      <div className="bg-slate-50/55 dark:bg-black/20 backdrop-blur-md border-b border-slate-200 dark:border-white/10 px-4 py-3.5 space-y-2.5">
-        {/* Plant Part Selector (Leaf vs Fruit vs Stem) */}
+      {/* Crop Selection Controls Bar */}
+      <div id="tour-scan-crop-bar" className="bg-slate-50/55 dark:bg-black/20 backdrop-blur-md border-b border-slate-200 dark:border-white/10 px-4 py-3.5">
+        {/* Multi-Crop Selector */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 mr-1 flex items-center space-x-1">
-            <span>🌿</span>
-            <span>{isBn ? 'আক্রান্ত অংশ:' : 'Part:'}</span>
-          </span>
-          {[
-            { id: 'leaf', nameBn: '🍃 পাতা (Leaf)', nameEn: '🍃 Leaf' },
-            { id: 'fruit', nameBn: '🍎 ফল (Fruit)', nameEn: '🍎 Fruit' },
-          ].map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                const nextPart = selectedPlantPart === p.id ? 'all' : p.id;
-                setSelectedPlantPart(nextPart);
-                if (selectedImage) runDiagnostics(selectedImage, selectedCrop, nextPart, selectedEngine);
-              }}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                selectedPlantPart === p.id
-                  ? 'glass-hero-emerald text-white shadow-sm font-bold'
-                  : 'bg-white/80 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-emerald-50 dark:hover:bg-white/[0.12]'
-              }`}
-            >
-              {isBn ? p.nameBn : p.nameEn}
-            </button>
-          ))}
-        </div>
-
-        {/* Row 3: Multi-Crop Selector */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/50 dark:border-white/10">
           <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 mr-1">
             {isBn ? 'ফসল নির্বাচন:' : 'Target Crop:'}
           </span>
           {[
-            { id: 'All', nameBn: '🌐 সব ফসল (অটো)', nameEn: '🌐 All (Auto)' },
             { id: 'Rice', nameBn: '🌾 ধান', nameEn: 'Rice' },
             { id: 'Tomato', nameBn: '🍅 টমেটো', nameEn: 'Tomato' },
             { id: 'Potato', nameBn: '🥔 আলু', nameEn: 'Potato' },
@@ -572,7 +542,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               key={c.id}
               type="button"
               onClick={() => {
-                const nextCrop = c.id === 'All' ? 'All' : selectedCrop === c.id ? 'All' : c.id;
+                const nextCrop = selectedCrop === c.id ? 'All' : c.id;
                 setSelectedCrop(nextCrop);
                 if (selectedImage) runDiagnostics(selectedImage, nextCrop, selectedPlantPart, selectedEngine);
               }}
@@ -594,7 +564,8 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
           
           {/* Left: Upload / Camera UI area */}
           <div className="space-y-3.5">
-            <div 
+            <div
+              id="tour-scan-upload-box"
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleDropFile}
               className="border-2 border-dashed border-emerald-400/80 dark:border-emerald-400/45 bg-emerald-50/65 dark:bg-emerald-500/10 backdrop-blur-sm rounded-2xl p-5 sm:p-6 text-center transition-all duration-200 flex flex-col items-center justify-center min-h-[210px] hover:bg-emerald-100/75 dark:hover:bg-emerald-500/15"
@@ -719,7 +690,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
           </div>
 
           {/* Right: Live Camera Viewfinder, Leaf Photo Preview, or Clean Awaiting State */}
-          <div ref={cameraPreviewRef} className="relative rounded-2xl overflow-hidden bg-slate-950 min-h-[240px] sm:min-h-[320px] max-h-[380px] flex items-center justify-center border border-slate-700 shadow-inner">
+          <div id="tour-scan-preview-box" ref={cameraPreviewRef} className="relative rounded-2xl overflow-hidden bg-slate-950 min-h-[240px] sm:min-h-[320px] max-h-[380px] flex items-center justify-center border border-slate-700 shadow-inner">
             {isCameraOpen ? (
               <div className="relative w-full h-full min-h-[260px] sm:min-h-[320px] flex items-center justify-center bg-black">
                 <video

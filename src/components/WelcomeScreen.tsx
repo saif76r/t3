@@ -41,10 +41,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           temp: 26,
           areaBn: '২.৫ একর',
           areaEn: '2.5 ac',
-          yieldBn: '৪.৮ টন',
-          yieldEn: '4.8 Tons',
-          ageBn: '৪৪ দিন',
-          ageEn: '44 Days',
+          humidityBn: '৬৮%',
+          humidityEn: '68%',
+          rainBn: '১৫%',
+          rainEn: '15%',
         }
       : {
           titleBn: 'বোরো ধান জোন',
@@ -52,10 +52,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           temp: 28,
           areaBn: '৩.২ একর',
           areaEn: '3.2 ac',
-          yieldBn: '৬.১ টন',
-          yieldEn: '6.1 Tons',
-          ageBn: '৫২ দিন',
-          ageEn: '52 Days',
+          humidityBn: '৭৪%',
+          humidityEn: '74%',
+          rainBn: '২৫%',
+          rainEn: '25%',
         };
 
   const scenicImage = isNight ? nightMoonCropImg : daySunnyCropImg;
@@ -182,19 +182,19 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 px-3 py-2.5">
                 <span className="block text-[11px] text-white/80 font-medium">
-                  {isBn ? 'সম্ভাব্য ফলন' : 'Yield'}
+                  {isBn ? 'আর্দ্রতা' : 'Humidity'}
                 </span>
                 <span className="block text-xs sm:text-sm font-bold font-mono-tabular text-white mt-0.5 truncate">
-                  {isBn ? spotData.yieldBn : spotData.yieldEn}
+                  {isBn ? spotData.humidityBn : spotData.humidityEn}
                 </span>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 px-3 py-2.5">
                 <span className="block text-[11px] text-white/80 font-medium">
-                  {isBn ? 'গাছের বয়স' : 'Plant Age'}
+                  {isBn ? 'বৃষ্টিপাত' : 'Rain'}
                 </span>
                 <span className="block text-xs sm:text-sm font-bold font-mono-tabular text-white mt-0.5 truncate">
-                  {isBn ? spotData.ageBn : spotData.ageEn}
+                  {isBn ? spotData.rainBn : spotData.rainEn}
                 </span>
               </div>
             </div>

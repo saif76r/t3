@@ -234,7 +234,7 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
       </div>
 
       {/* 1. Sample Soil Testing Method Card */}
-      <div className="glass-panel rounded-3xl p-4 sm:p-5 border border-emerald-200 dark:border-emerald-700/60">
+      <div id="tour-soil-method-card" className="glass-panel rounded-3xl p-4 sm:p-5 border border-emerald-200 dark:border-emerald-700/60">
         <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mb-3 tracking-tight">
           {isBn ? 'নমুনা মাটি পরীক্ষা পদ্ধতি' : 'Soil Sampling & Testing Method'}
         </h2>
@@ -280,11 +280,12 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
 
         {/* Interactive Soil Type Cards List */}
         <div className="space-y-3">
-          {displayedSoils.map((item) => {
+          {displayedSoils.map((item, idx) => {
             const isSelected = selectedSoilId === item.id;
             return (
               <div 
                 key={item.id}
+                id={idx === 0 ? 'tour-soil-first-card' : undefined}
                 onClick={() => setSelectedSoilId(item.id)}
                 className={`glass-panel rounded-3xl p-4 sm:p-5 transition-all duration-200 cursor-pointer ${
                   isSelected 

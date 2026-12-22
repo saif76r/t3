@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import {
   ChevronLeft,
   Droplets,
@@ -7,98 +7,17 @@ import {
   Bug,
   MapPin,
   Satellite,
-  ArrowUpRight,
+  Wind,
+  CloudRain,
+  FlaskConical,
 } from 'lucide-react';
 import { Language } from '../types';
-import { getDistrictLandData } from '../data/weatherData';
+import { getDistrictLandData, DistrictWeatherInfo } from '../data/weatherData';
 import { getDistrictNameBn } from '../data/bangladeshAgriData';
-import { DistrictWeatherInfo } from '../data/weatherData';
 import droneFieldImg from '../assets/images/drone_patchwork_field_1796655884187.jpg';
 
 const toBnDigits = (val: number | string) =>
   String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
-
-export interface FieldPlotMarker {
-  id: string;
-  cropId: string;
-  nameBn: string;
-  nameEn: string;
-  image: string;
-  yieldBn: string;
-  yieldEn: string;
-  ageBn: string;
-  ageEn: string;
-  leftPct: number;
-  topPct: number;
-}
-
-const DEFAULT_PLOT_MARKERS: FieldPlotMarker[] = [
-  {
-    id: 'plot-rice',
-    cropId: 'rice',
-    nameBn: 'আমন ধান',
-    nameEn: 'Paddy Rice',
-    image: '/images/crop_rice.jpg',
-    yieldBn: '৫.২ টন',
-    yieldEn: '5.2 Tons',
-    ageBn: '৫৮ দিন',
-    ageEn: '58 Days',
-    leftPct: 19,
-    topPct: 26,
-  },
-  {
-    id: 'plot-potato',
-    cropId: 'potato',
-    nameBn: 'গোল আলু',
-    nameEn: 'Potato',
-    image: '/images/crop_potato.jpg',
-    yieldBn: '১২ টন',
-    yieldEn: '12 Tons',
-    ageBn: '৪৪ দিন',
-    ageEn: '44 Days',
-    leftPct: 79,
-    topPct: 24,
-  },
-  {
-    id: 'plot-onion',
-    cropId: 'onion',
-    nameBn: 'পেঁয়াজ / রসুন',
-    nameEn: 'Onion / Garlic',
-    image: '/images/crop_onion.jpg',
-    yieldBn: '৩.৮ টন',
-    yieldEn: '3.8 Tons',
-    ageBn: '৩৬ দিন',
-    ageEn: '36 Days',
-    leftPct: 27,
-    topPct: 48,
-  },
-  {
-    id: 'plot-chili',
-    cropId: 'chili',
-    nameBn: 'পাকা মরিচ',
-    nameEn: 'Ripe Chili',
-    image: '/images/crop_chili.jpg',
-    yieldBn: '২.৪ টন',
-    yieldEn: '2.4 Tons',
-    ageBn: '৬২ দিন',
-    ageEn: '62 Days',
-    leftPct: 81,
-    topPct: 40,
-  },
-  {
-    id: 'plot-tomato',
-    cropId: 'tomato',
-    nameBn: 'টমেটো',
-    nameEn: 'Tomato',
-    image: '/images/crop_tomato.jpg',
-    yieldBn: '৮.৫ টন',
-    yieldEn: '8.5 Tons',
-    ageBn: '৪৯ দিন',
-    ageEn: '49 Days',
-    leftPct: 68,
-    topPct: 54,
-  },
-];
 
 interface MyFieldAerialCardProps {
   language: Language;
@@ -113,19 +32,12 @@ export const MyFieldAerialCard: React.FC<MyFieldAerialCardProps> = ({
   language,
   district,
   weather,
-  onSelectCrop,
   onOpenSatelliteMap,
   onBack,
 }) => {
   const isBn = language === 'bn';
-  const [selectedPlotId, setSelectedPlotId] = useState<string>('plot-tomato');
 
   const landData = useMemo(() => getDistrictLandData(district), [district]);
-
-  const activePlot = useMemo(
-    () => DEFAULT_PLOT_MARKERS.find((p) => p.id === selectedPlotId) || DEFAULT_PLOT_MARKERS[4],
-    [selectedPlotId]
-  );
 
   // Derive realistic field metrics from live district soil/NDVI/weather telemetry
   const waterDepthPct = Math.min(95, Math.max(25, Math.round(landData.soilMoisture)));
@@ -184,52 +96,9 @@ export const MyFieldAerialCard: React.FC<MyFieldAerialCardProps> = ({
         className="absolute inset-0 w-full h-full object-cover object-center"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-b from-black/38 via-transparent to-black/52 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-black/60 pointer-events-none"
         aria-hidden="true"
       />
-
-      {/* Isometric Dashed Plot Divider Lines (Matches Right Screen Mockup) */}
-      <svg
-        viewBox="0 0 400 560"
-        preserveAspectRatio="none"
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-85"
-        aria-hidden="true"
-      >
-        <polygon
-          points="75,215 215,155 370,225 225,310"
-          fill="rgba(255,255,255,0.06)"
-          stroke="rgba(255,255,255,0.72)"
-          strokeWidth="1.6"
-          strokeDasharray="6 6"
-        />
-        <line
-          x1="145"
-          y1="185"
-          x2="295"
-          y2="265"
-          stroke="rgba(255,255,255,0.62)"
-          strokeWidth="1.4"
-          strokeDasharray="5 5"
-        />
-        <line
-          x1="285"
-          y1="188"
-          x2="135"
-          y2="268"
-          stroke="rgba(255,255,255,0.62)"
-          strokeWidth="1.4"
-          strokeDasharray="5 5"
-        />
-        <line
-          x1="35"
-          y1="295"
-          x2="225"
-          y2="310"
-          stroke="rgba(255,255,255,0.45)"
-          strokeWidth="1.4"
-          strokeDasharray="5 5"
-        />
-      </svg>
 
       {/* TOP BAR */}
       <div className="relative z-20 px-4 pt-4 flex items-center justify-between gap-2">
@@ -253,7 +122,7 @@ export const MyFieldAerialCard: React.FC<MyFieldAerialCardProps> = ({
               {isBn ? 'আমার ফসলের মাঠ' : 'My Crop Field'}
             </h2>
             <p className="text-[11px] text-white/85 font-medium truncate drop-shadow-sm">
-              {isBn ? `${getDistrictNameBn(district)} · প্লট পরিদর্শন` : `${district} · Interactive Plot View`}
+              {isBn ? `${getDistrictNameBn(district)} · লাইভ মাঠ বিশ্লেষণ` : `${district} · Live Field Telemetry`}
             </p>
           </div>
         </div>
@@ -270,88 +139,56 @@ export const MyFieldAerialCard: React.FC<MyFieldAerialCardProps> = ({
         )}
       </div>
 
-      {/* INTERACTIVE AERIAL FIELD PINS + FLOATING TOOLTIP */}
-      <div className="relative z-20 flex-1 min-h-[270px]">
-        {/* Selected Crop Floating Translucent Frosted Tooltip */}
-        <div className="mx-auto mt-3 w-fit max-w-[90%] rounded-2xl bg-black/40 backdrop-blur-xl border border-white/22 px-4 py-2.5 shadow-2xl">
-          <div className="flex items-center justify-between gap-5 text-xs">
-            <div>
-              <p className="text-[10px] text-white/75 font-medium">
-                {isBn ? 'সম্ভাব্য ফলন' : 'Yield'}
-              </p>
-              <p className="font-bold font-mono-tabular text-white mt-0.5">
-                {isBn ? activePlot.yieldBn : activePlot.yieldEn}
-              </p>
-            </div>
-            <div className="border-l border-white/20 pl-4">
-              <p className="text-[10px] text-white/75 font-medium">
-                {isBn ? 'গাছের বয়স' : 'Plant Age'}
-              </p>
-              <p className="font-bold font-mono-tabular text-white mt-0.5">
-                {isBn ? activePlot.ageBn : activePlot.ageEn}
+      {/* CLEAN LIVE FIELD SUMMARY BAR (NO CLUTTERED CROP PINS) */}
+      <div className="relative z-20 flex-1 flex flex-col justify-between px-4 py-4">
+        <div className="mx-auto w-full max-w-[360px] rounded-2xl bg-black/40 backdrop-blur-xl border border-white/22 px-4 py-3 shadow-2xl">
+          <div className="grid grid-cols-3 gap-2 text-xs">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1 text-[10px] text-white/75 font-medium">
+                <FlaskConical className="w-3 h-3 text-emerald-300 shrink-0" />
+                <span className="truncate">{isBn ? 'মাটির pH' : 'Soil pH'}</span>
+              </div>
+              <p className="font-bold font-mono-tabular text-sm text-white mt-0.5 truncate">
+                {isBn ? toBnDigits(landData.soilPh.toFixed(1)) : landData.soilPh.toFixed(1)}
               </p>
             </div>
-            {onSelectCrop && (
-              <button
-                type="button"
-                onClick={() => onSelectCrop(activePlot.cropId)}
-                title={isBn ? 'ফসল গাইড দেখুন' : 'Open crop guide'}
-                className="w-8 h-8 rounded-full bg-[#8AC926] hover:bg-[#9BE030] text-slate-950 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-              >
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
-            )}
+
+            <div className="min-w-0 border-l border-white/20 pl-2.5">
+              <div className="flex items-center gap-1 text-[10px] text-white/75 font-medium">
+                <CloudRain className="w-3 h-3 text-sky-300 shrink-0" />
+                <span className="truncate">{isBn ? 'বৃষ্টি সম্ভাবনা' : 'Rain Risk'}</span>
+              </div>
+              <p className="font-bold font-mono-tabular text-sm text-[#BFE84C] mt-0.5 truncate">
+                {isBn ? `${toBnDigits(weather.rainChance)}%` : `${weather.rainChance}%`}
+              </p>
+            </div>
+
+            <div className="min-w-0 border-l border-white/20 pl-2.5">
+              <div className="flex items-center gap-1 text-[10px] text-white/75 font-medium">
+                <Wind className="w-3 h-3 text-teal-200 shrink-0" />
+                <span className="truncate">{isBn ? 'বাতাস' : 'Wind'}</span>
+              </div>
+              <p className="font-bold font-mono-tabular text-sm text-white mt-0.5 truncate">
+                {isBn ? `${toBnDigits(weather.windSpeed)} কিমি/ঘ` : `${weather.windSpeed} km/h`}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Clickable Crop Pins Anchored Across the Field */}
-        {DEFAULT_PLOT_MARKERS.map((marker) => {
-          const isSelected = marker.id === activePlot.id;
-          return (
-            <button
-              key={marker.id}
-              type="button"
-              onClick={() => setSelectedPlotId(marker.id)}
-              style={{ left: `${marker.leftPct}%`, top: `${marker.topPct}%` }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer focus:outline-none"
-            >
-              <div
-                className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full border backdrop-blur-md transition-all duration-200 ${
-                  isSelected
-                    ? 'bg-[#4E8C2B]/80 border-[#BFE84C] text-white scale-110 shadow-[0_8px_22px_rgba(138,201,38,0.45)]'
-                    : 'bg-black/32 border-white/25 text-white hover:bg-black/48 hover:scale-105'
-                }`}
-              >
-                <img
-                  src={marker.image}
-                  alt={isBn ? marker.nameBn : marker.nameEn}
-                  referrerPolicy="no-referrer"
-                  className="w-6 h-6 rounded-full object-cover border border-white/40 shrink-0"
-                />
-                <span className="text-[11px] font-bold whitespace-nowrap">
-                  {isBn ? marker.nameBn : marker.nameEn}
-                </span>
-              </div>
-              <span className="w-px h-5 border-l border-dashed border-white/75" />
-              <span
-                className={`w-3.5 h-3.5 rounded-full flex items-center justify-center transition-all ${
-                  isSelected ? 'bg-[#8AC926]/45 scale-125' : 'bg-white/25'
-                }`}
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    isSelected ? 'bg-[#BFE84C]' : 'bg-white'
-                  }`}
-                />
-              </span>
-            </button>
-          );
-        })}
+        {/* Subtle Soil & AEZ Badge Above Telemetry Card */}
+        <div className="mt-auto self-start max-w-full rounded-2xl bg-black/38 backdrop-blur-md border border-white/20 px-3.5 py-2 shadow-lg">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#BFE84C]">
+            {isBn ? landData.aezNameBn : landData.aezNameEn}
+          </p>
+          <p className="text-xs font-bold text-white/95 truncate mt-0.5">
+            {isBn ? landData.soilTextureBn : landData.soilTextureEn}
+          </p>
+        </div>
       </div>
 
       {/* BOTTOM 2x2 FROSTED GLASS TELEMETRY CARD */}
-      <div className="relative z-20 p-3.5 sm:p-4">
-        <div className="rounded-[26px] bg-black/24 backdrop-blur-xl border border-white/22 p-2.5 grid grid-cols-2 gap-2.5 shadow-2xl">
+      <div className="relative z-20 p-3.5 sm:p-4 pt-0">
+        <div className="rounded-[26px] bg-black/28 backdrop-blur-xl border border-white/22 p-2.5 grid grid-cols-2 gap-2.5 shadow-2xl">
           {telemetryTiles.map((tile) => {
             const Icon = tile.icon;
             return (

@@ -117,6 +117,7 @@ export interface CropGuide {
   categoryBn?: string;
   image: string;
   bestSeason: string;
+  bestSeasonBn?: string;
   cultivationTime: {
     aus?: string;
     aman?: string;
@@ -125,15 +126,32 @@ export interface CropGuide {
     kharif?: string;
     sowing?: string;
   };
+  cultivationTimeBn?: {
+    aus?: string;
+    aman?: string;
+    boro?: string;
+    rabi?: string;
+    kharif?: string;
+    sowing?: string;
+  };
   soil: string;
+  soilBn?: string;
   seed: string;
+  seedBn?: string;
   fertilizer: string;
+  fertilizerBn?: string;
   waterManagement: string;
+  waterManagementBn?: string;
   pests: string[];
+  pestsBn?: string[];
   diseases: string[];
+  diseasesBn?: string[];
   prevention: string[];
+  preventionBn?: string[];
   harvesting: string;
+  harvestingBn?: string;
   storage: string;
+  storageBn?: string;
 }
 
 export interface NotificationItem {

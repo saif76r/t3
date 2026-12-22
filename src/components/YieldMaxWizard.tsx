@@ -449,7 +449,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       </div>
 
       {/* 5-Step Progress Indicator */}
-      <div className="flex items-start justify-between px-1">
+      <div id="tour-yield-steps-bar" className="flex items-start justify-between px-1">
         {stepsMeta.map((s, idx) => {
           const isActive = step === s.num;
           const isDone = step > s.num;
@@ -493,7 +493,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       {step === 1 && (
         <div className="space-y-4">
           {/* Card 1: Crop & Variety Selection */}
-          <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div id="tour-yield-crop-card" className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <h2 className="text-base font-black text-slate-900 dark:text-white">
               {isBn ? 'ফসল নির্বাচন করুন' : 'Select Crop'}
             </h2>
@@ -553,7 +553,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
           </div>
 
           {/* Card 2: Season Selector */}
-          <div className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div id="tour-yield-season-card" className="bg-emerald-50/75 dark:bg-emerald-500/10 backdrop-blur-sm border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white text-center">
               {isBn ? 'আপনি যে মৌসুমে চাষ করছেন' : 'Select Cultivation Season'}
             </h3>

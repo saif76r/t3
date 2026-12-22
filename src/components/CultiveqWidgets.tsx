@@ -75,7 +75,7 @@ export const TodaysAiSuggestionCard: React.FC<TodaysAiSuggestionCardProps> = ({
     {
       id: 'pest',
       icon: Bug,
-      title: isBn ? 'পোকা ও পাতার রোগ পরীক্ষা' : 'Check Pest & Disease',
+      title: isBn ? 'পোকা ও রোগ পরীক্ষা' : 'Check Pest & Disease',
       subtitle:
         weather.humidity >= 75
           ? isBn

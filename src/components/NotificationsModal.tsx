@@ -87,7 +87,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
               <img
                 src="/logo.png"
                 alt="Krishi Guide"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover rounded-full scale-[1.22]"
               />
             </div>
             <h3 className="font-black text-base">

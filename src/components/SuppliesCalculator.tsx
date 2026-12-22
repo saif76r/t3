@@ -517,7 +517,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
       </div>
 
       {/* Clean 3-Metric Summary Bar */}
-      <div className="glass-panel rounded-3xl p-4 sm:p-5">
+      <div id="tour-supplies-summary-bar" className="glass-panel rounded-3xl p-4 sm:p-5">
         <div className="grid grid-cols-3 divide-x divide-slate-200/60 dark:divide-white/15 text-center">
           <div className="px-2">
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
@@ -572,7 +572,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
       </div>
 
       {/* Clean 2-Tab Navigation */}
-      <div className="grid grid-cols-2 gap-1.5 p-1.5 glass-panel-subtle rounded-2xl">
+      <div id="tour-supplies-tabs-bar" className="grid grid-cols-2 gap-1.5 p-1.5 glass-panel-subtle rounded-2xl">
         <button
           type="button"
           onClick={() => setActiveTab('expenses')}
@@ -614,7 +614,7 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
       {activeTab === 'expenses' && (
         <div className="space-y-4">
           {/* Add Expense Form Card */}
-          <div className="glass-panel p-4 sm:p-5 rounded-3xl space-y-4">
+          <div id="tour-supplies-form-card" className="glass-panel p-4 sm:p-5 rounded-3xl space-y-4">
             <div>
               <label className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider block mb-2">
                 {isBn ? 'উপকরণের ধরন নির্বাচন করুন:' : 'Select Category:'}

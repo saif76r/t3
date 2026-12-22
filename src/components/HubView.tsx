@@ -46,24 +46,9 @@ export const HubView: React.FC<HubViewProps> = ({
       nameEn: 'Disease Detection',
       nameBn: 'রোগ শনাক্তকরণ',
       descEn: 'Instant AI leaf pathology diagnosis',
-      descBn: 'ক্যামেরা দিয়ে পাতার রোগ শনাক্ত ও প্রতিকার',
+      descBn: 'ক্যামেরা দিয়ে ফসলের রোগ শনাক্ত ও প্রতিকার',
       icon: <DynamicIconPic name="disease" alt="Disease" className="w-full h-full object-cover" />,
       color: 'bg-emerald-50 border-emerald-200',
-    },
-    {
-      id: 'planting',
-      nameEn: 'Planting Window & Climate',
-      nameBn: 'রোপণ সময়সূচি ও জলবায়ু',
-      descEn: '25-yr usable rain onset shift & farmer decision',
-      descBn: 'কার্যকর বৃষ্টিপাত ও তাপমাত্রা শিফট (+১১ দিন বিশ্লেষণ)',
-      icon: (
-        <img
-          src="/images/crop_rice.jpg"
-          alt="রোপণ সময়সূচি"
-          className="w-full h-full object-cover scale-105"
-        />
-      ),
-      color: 'bg-emerald-50 border-emerald-300 ring-1 ring-emerald-400/40',
     },
     {
       id: 'crops',
@@ -162,7 +147,7 @@ export const HubView: React.FC<HubViewProps> = ({
       </div>
 
       {/* Grid of Core Agricultural Services */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div id="tour-hub-services-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {services.map((item) => (
           <div
             key={item.id}

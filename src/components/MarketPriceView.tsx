@@ -57,7 +57,7 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
       </div>
 
       {/* District & Search Filter */}
-      <div className="glass-panel p-4 sm:p-5 rounded-3xl space-y-3">
+      <div id="tour-market-filter-card" className="glass-panel p-4 sm:p-5 rounded-3xl space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
           <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
             <MapPin className="w-3.5 h-3.5 text-[#1E5128] dark:text-emerald-400 flex-shrink-0" />
@@ -109,9 +109,10 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
 
       {/* Market Items Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {filteredItems.map((item) => (
+        {filteredItems.map((item, idx) => (
           <div
             key={item.id}
+            id={idx === 0 ? 'tour-market-first-card' : undefined}
             className="glass-panel rounded-2xl p-3.5 sm:p-4 flex items-center justify-between hover:bg-white/85 dark:hover:bg-white/10 hover:-translate-y-0.5 transition-all gap-2"
           >
             <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">

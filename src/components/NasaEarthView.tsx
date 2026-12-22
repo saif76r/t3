@@ -580,7 +580,7 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
           </div>
 
           {/* Segmented Navigation Bar: 4-col on desktop, 2x2 on mobile */}
-          <div className="bg-black/28 backdrop-blur-xl p-1.5 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1.5 border border-white/15">
+          <div id="tour-nasa-tabs" className="bg-black/28 backdrop-blur-xl p-1.5 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1.5 border border-white/15">
             <button
               type="button"
               onClick={() => setActiveTab('risk')}
@@ -631,7 +631,7 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
 
       {/* Desktop Two-Column Split: Interactive 64-District Geo-Map + Live Satellite Telemetry */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-5 lg:sticky lg:top-[76px]">
+        <div id="tour-nasa-map" className="lg:col-span-5 lg:sticky lg:top-[76px]">
           <BangladeshDistrictMap
             language={language}
             selectedDistrict={currentDistrict}

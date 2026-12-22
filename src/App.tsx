@@ -191,7 +191,6 @@ export function App() {
   const handleStartRonguGuide = useCallback(() => {
     setIsChatOpen(false);
     setShowAiPresenceBubble(false);
-    setCurrentTab('home');
     setIsRonguGuideOpen(true);
   }, []);
 
@@ -458,7 +457,7 @@ export function App() {
 
   const desktopSidebarItems = [
     { id: 'home', labelBn: 'হোম ড্যাশবোর্ড', labelEn: 'Home Dashboard', icon: Home },
-    { id: 'scan', labelBn: 'পাতার রোগ স্ক্যান', labelEn: 'Disease Scan', icon: Scan },
+    { id: 'scan', labelBn: 'রোগ শনাক্তকরণ', labelEn: 'Disease Detection', icon: Scan },
     { id: 'nasa', labelBn: 'স্যাটেলাইট ও মানচিত্র', labelEn: 'Satellite & Map', icon: Satellite },
     { id: 'hub', labelBn: 'সকল কৃষি সার্ভিস', labelEn: 'Services Hub', icon: Grid },
     { id: 'crops', labelBn: 'ফসল তথ্য ভাণ্ডার', labelEn: 'Crop Library', icon: BookOpen },
@@ -729,7 +728,7 @@ export function App() {
                         </p>
                       </div>
 
-                      {/* Bottom Frosted 3-Column KPI Strip (Area | Yield | Plant Age) */}
+                      {/* Bottom Frosted 3-Column KPI Strip (Area | Humidity | Rain Chance) */}
                       <div
                         onClick={() => setCurrentTab('nasa')}
                         role="button"
@@ -756,22 +755,27 @@ export function App() {
 
                         <div className="min-w-0 border-l border-white/15 pl-3">
                           <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'সম্ভাব্য ফলন' : 'Yield'}
+                            {isBn ? 'আর্দ্রতা' : 'Humidity'}
                           </span>
                           <span className="block text-sm sm:text-base font-extrabold font-mono-tabular text-[#BFE84C] mt-0.5 truncate">
-                            {(() => {
-                              const tons = ((parseFloat(currentUser.landSize) || 2.5) * 1.9).toFixed(1);
-                              return isBn ? `${toBnDigits(tons)} টন` : `${tons} Tons`;
-                            })()}
+                            {isWeatherLoading && !isWeatherLive
+                              ? '--%'
+                              : isBn
+                              ? `${toBnDigits(currentWeather.humidity)}%`
+                              : `${currentWeather.humidity}%`}
                           </span>
                         </div>
 
                         <div className="min-w-0 border-l border-white/15 pl-3">
                           <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'গাছের বয়স' : 'Plant Age'}
+                            {isBn ? 'বৃষ্টির সম্ভাবনা' : 'Rain Chance'}
                           </span>
                           <span className="block text-sm sm:text-base font-extrabold font-mono-tabular text-white mt-0.5 truncate">
-                            {isBn ? `${toBnDigits(44)} দিন` : '44 Days'}
+                            {isWeatherLoading && !isWeatherLive
+                              ? '--%'
+                              : isBn
+                              ? `${toBnDigits(currentWeather.rainChance)}%`
+                              : `${currentWeather.rainChance}%`}
                           </span>
                         </div>
                       </div>
@@ -1143,6 +1147,7 @@ export function App() {
       {/* PERSISTENT FREE-ROAMING 3D RONGU COMPANION & INTERACTIVE PORTAL GUIDE */}
       <RonguGuideOverlay
         isOpen={isRonguGuideOpen}
+        currentTab={currentTab}
         language={language}
         farmerName={currentUser?.name}
         districtName={isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}

@@ -163,7 +163,7 @@ app.all("/api/weather", async (req, res) => {
 });
 
 // Agriculture Risk Prediction Form endpoint
-// Directly interfaces with https://agriii-tns8.onrender.com/predict
+// Directly interfaces with https://agriii-r5zg.onrender.com/predict
 // Implements NASA POWER Climatology Baseline (Day-of-Year DOY Mapping) to bypass NRT processing lag
 app.post("/api/predict", async (req, res) => {
   const now = new Date();
@@ -195,7 +195,7 @@ app.post("/api/predict", async (req, res) => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
     try {
-      const response = await fetch("https://agriii-tns8.onrender.com/predict", {
+      const response = await fetch("https://agriii-r5zg.onrender.com/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ district, date: queryDate }),
@@ -1195,40 +1195,41 @@ function generateDiagnosticResult(
           detectedCrop = firstWord;
         }
       }
+      const cropPossessiveBn = detectedCropBn === "বেগুন" ? "বেগুনের" : `${detectedCropBn}-এর`;
       if (hfResult.labelBn) {
         diseaseNameBn = hfResult.labelBn;
       } else if (lblLower.includes("phytophthora")) {
-        diseaseNameBn = `${detectedCropBn}-এর ফাইটোপথোরা পচন ও ধসা (Phytophthora Blight)`;
+        diseaseNameBn = `${cropPossessiveBn} ফাইটোপথোরা পচন ও ধসা (Phytophthora Blight)`;
       } else if (lblLower.includes("phomopsis")) {
-        diseaseNameBn = `${detectedCropBn}-এর ফোমোপসিস ধসা রোগ (Phomopsis Blight)`;
+        diseaseNameBn = `${cropPossessiveBn} ফোমোপসিস ধসা রোগ (Phomopsis Blight)`;
       } else if (lblLower.includes("alternaria")) {
-        diseaseNameBn = `${detectedCropBn}-এর অল্টারনারিয়া পাতার দাগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} অল্টারনারিয়া পাতার দাগ (${lbl})`;
       } else if (lblLower.includes("downy mildew")) {
-        diseaseNameBn = `${detectedCropBn}-এর ডাউনি মিলডিউ রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} ডাউনি মিলডিউ রোগ (${lbl})`;
       } else if (lblLower.includes("cercospora") || lblLower.includes("leaf spot")) {
-        diseaseNameBn = `${detectedCropBn}-এর পাতার দাগ রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} পাতার দাগ রোগ (${lbl})`;
       } else if (lblLower.includes("early blight")) {
-        diseaseNameBn = `${detectedCropBn}-এর আগাম ধসা রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} আগাম ধসা রোগ (${lbl})`;
       } else if (lblLower.includes("late blight")) {
-        diseaseNameBn = `${detectedCropBn}-এর নাবি ধসা রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} নাবি ধসা রোগ (${lbl})`;
       } else if (lblLower.includes("blast")) {
-        diseaseNameBn = `${detectedCropBn}-এর ব্লাস্ট রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} ব্লাস্ট রোগ (${lbl})`;
       } else if (lblLower.includes("brown spot")) {
-        diseaseNameBn = `${detectedCropBn}-এর বাদামি দাগ রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} বাদামি দাগ রোগ (${lbl})`;
       } else if (lblLower.includes("mosaic") || lblLower.includes("virus")) {
-        diseaseNameBn = `${detectedCropBn}-এর মোজাইক ভাইরাস রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} মোজাইক ভাইরাস রোগ (${lbl})`;
       } else if (lblLower.includes("little leaf")) {
-        diseaseNameBn = `${detectedCropBn}-এর ক্ষুদ্র পাতা রোগ (Little Leaf)`;
+        diseaseNameBn = `${cropPossessiveBn} ক্ষুদ্র পাতা রোগ (Little Leaf)`;
       } else if (lblLower.includes("wilt")) {
-        diseaseNameBn = `${detectedCropBn}-এর ঢলে পড়া রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} ঢলে পড়া রোগ (${lbl})`;
       } else if (lblLower.includes("insect") || lblLower.includes("pest") || lblLower.includes("borer") || lblLower.includes("aphid")) {
-        diseaseNameBn = `${detectedCropBn}-এর পোকামাকড়ের আক্রমণ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} পোকামাকড়ের আক্রমণ (${lbl})`;
       } else if (lblLower.includes("powdery mildew")) {
-        diseaseNameBn = `${detectedCropBn}-এর পাউডারি মিলডিউ / সাদা গুঁড়া রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} পাউডারি মিলডিউ / সাদা গুঁড়া রোগ (${lbl})`;
       } else if (lblLower.includes("rust")) {
-        diseaseNameBn = `${detectedCropBn}-এর মরিচা রোগ (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} মরিচা রোগ (${lbl})`;
       } else if (lblLower.includes("anthracnose")) {
-        diseaseNameBn = `${detectedCropBn}-এর অ্যানথ্রাকনোজ দাগ ও পচন (${lbl})`;
+        diseaseNameBn = `${cropPossessiveBn} অ্যানথ্রাকনোজ দাগ ও পচন (${lbl})`;
       } else {
         diseaseNameBn = `${lbl} (${detectedCropBn} — এআই শনাক্তকৃত)`;
       }
@@ -1255,8 +1256,8 @@ function generateDiagnosticResult(
     annotatedImage: hfResult?.annotatedImage,
     detections: hfResult?.detections,
     aiEngines: {
-      mode: hfResult?.label ? "huggingface" : engine,
-      primary: hfResult?.label ? "yolov8" : "gemini",
+      mode: "huggingface",
+      primary: "yolov8",
       huggingFace: hfResult?.label
         ? {
             model: hfResult.model,
@@ -1264,15 +1265,11 @@ function generateDiagnosticResult(
             architecture: hfResult.architecture,
             label: hfResult.label,
             confidence: hfConf,
-            status: "Primary (YOLOv8 Live)",
+            status: "Primary (Vision Model Live)",
             topCandidates: hfResult.topCandidates,
             routerChain: hfResult.routerChain,
           }
         : undefined,
-      gemini: {
-        model: "AgriVision Pathology Engine",
-        status: hfResult?.label ? "Secondary (Local Agronomist)" : "Validated",
-      },
       ensembleConfidence: hfConf,
     },
     description: desc,
@@ -1292,7 +1289,7 @@ function generateDiagnosticResult(
   };
 }
 
-// Dual AI Universal Crop Disease Diagnostics (Leaves, Fruits, Stems, Flowers for ALL Crops)
+// Primary-only Crop Disease Diagnostics (no secondary Gemini engine or fake fallback)
 async function handleCropDiseaseDiagnostics(req: express.Request, res: express.Response) {
   try {
     const {
@@ -1300,14 +1297,16 @@ async function handleCropDiseaseDiagnostics(req: express.Request, res: express.R
       mimeType,
       cropType = "All",
       plantPart = "all",
-      engine = "dual",
-    } = req.body;
+    } = req.body || {};
 
     if (!imageBase64) {
-      return res.status(400).json({ success: false, error: "Image data is required" });
+      return res.status(400).json({
+        success: false,
+        error: "Image data is required",
+        errorBn: "ছবি প্রদান করা আবশ্যক।",
+      });
     }
 
-    // Extract exact MIME type and clean base64 data safely
     let detectedMimeType = "image/jpeg";
     const mimeMatch = String(imageBase64).match(/^data:([a-zA-Z0-9.+/-]+);base64,/);
     if (mimeMatch) {
@@ -1319,300 +1318,36 @@ async function handleCropDiseaseDiagnostics(req: express.Request, res: express.R
     const cleanBase64 = String(imageBase64).replace(/^data:[^;]+;base64,/, "").trim();
     const imageBuffer = Buffer.from(cleanBase64, "base64");
 
-    const cropL = (cropType || "All").toLowerCase();
-    const partL = (plantPart || "all").toLowerCase();
+    const cropL = String(cropType || "All").toLowerCase();
+    const partL = String(plantPart || "all").toLowerCase();
 
-    // STEP 1 (PRIMARY): Run YOLOv8 / Crop-Specific Disease Model Router FIRST
-    const hfResult: DiseaseRouterResult | null =
-      engine === "gemini"
-        ? null
-        : await queryHuggingFacePlantModel(imageBuffer, cropType, plantPart, detectedMimeType).catch((e) => {
-            console.warn("Hugging Face diagnostic warning:", e);
-            return null;
-          });
+    const hfResult: DiseaseRouterResult | null = await queryHuggingFacePlantModel(
+      imageBuffer,
+      cropType,
+      plantPart,
+      detectedMimeType
+    ).catch((e) => {
+      console.warn("Primary vision model diagnostic warning:", e);
+      return null;
+    });
 
-    const hasYoloPrimary = Boolean(hfResult?.label);
-    const ai = engine !== "huggingface" ? getGeminiClient() : null;
-
-    if (!ai) {
-      return res.json({
-        success: true,
-        data: generateDiagnosticResult(cropL, partL, engine, hfResult),
+    if (!hfResult?.label) {
+      return res.status(503).json({
+        success: false,
+        error: "Primary disease detection model did not return a prediction.",
+        errorBn: "প্রাথমিক রোগ শনাক্তকরণ মডেলটি এই মুহূর্তে সাড়া দিচ্ছে না। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
       });
     }
 
-    const routerTelemetry = hasYoloPrimary && hfResult
-      ? `
-PRIMARY VISION MODEL (YOLOv8) DETECTION:
-- Model: ${hfResult.model} (${hfResult.architecture})
-- Primary Detected Label: "${hfResult.label}"${hfResult.confidence ? `\n- Confidence: ${hfResult.confidence}%` : ""}
-ROLE: You are the SECONDARY AGRONOMIST & VERIFICATION ENGINE.
-- Treat YOLOv8's detection ("${hfResult.label}") as the PRIMARY diagnosis unless the photo is clearly NOT an agricultural plant/crop specimen (in which case set "isCropSpecimen": false).
-- Align your English and Bengali disease names, symptoms, and Bangladesh-localized prescriptions directly with this primary detection.`
-      : `
-PRIMARY VISION MODEL STATUS: YOLOv8 returned no bounding-box detection for this image.
-ROLE: You are acting as the SECONDARY FALLBACK VISION ENGINE. Diagnose the plant/crop health directly from the image.`;
-
-    const promptText = `You are a world-class plant pathologist, pomologist (fruit science expert), and entomologist advising farmers in Bangladesh and South Asia.
-Meticulously analyze this photo to diagnose plant health, diseases, pests, fungal infections, rot, blights, or deficiencies.
-
-USER HINTS (treat as advisory hints only; base your diagnosis strictly on the image visual evidence):
-- Selected Crop Hint: "${cropType}"
-- Selected Plant Part Hint: "${plantPart}"
-${routerTelemetry}
-BOTANICAL DIAGNOSTIC PROTOCOL:
-1. Crop / Plant Specimen Check:
-   - Does this photo show an agricultural plant, crop, leaf, fruit, vegetable, stem, or grain?
-   - If this is NOT a plant (e.g. human face, indoor room, car, animal, clothing, random object), set "isCropSpecimen": false.
-2. Crop Identification:
-   - Visually identify the exact crop species in the image (e.g., Rice / ধান, Mango / আম, Tomato / টমেটো, Eggplant / Brinjal / বেগুন, Chili / মরিচ, Potato / আলু, Mustard / সরিষা, Wheat / গম, Corn/Maize / ভুট্টা, Banana / কলা, Citrus/Lemon / লেবু, Guava / পেয়ারা, Papaya / পেঁপে, Cucumber / শসা, Bottle Gourd / লাউ, Bitter Gourd / করলা, Watermelon / তরমুজ, Jute / পাট, Betel Leaf / পান, etc.).
-3. Plant Part Identification:
-   - Visually identify the specific plant part shown: "Leaf" (পাতা), "Fruit" (ফল), "Stem" (কাণ্ড), "Flower" (ফুল), "Tuber" (কন্দ), or "Whole Plant" (সম্পূর্ণ গাছ).
-4. Health & Pathology Assessment:
-   - If the specimen is completely HEALTHY (নিরোগ ও সতেজ): Set "diseaseName": "Healthy Plant - No Disease Detected", "diseaseNameBn": "ফসল সম্পূর্ণ সুস্থ ও রোগমুক্ত", "severity": "None", and provide proactive fertilizer, water, and preventative maintenance tips.
-   - If DISEASED or INFESTED: Accurately diagnose the exact disease, pest, or physiological disorder:
-     * For FRUITS: Check for Anthracnose (ফল পচা), Fruit Fly (মাছি পোকা - Bactrocera), Fruit Borer (ফল ছিদ্রকারী পোকা - Leucinodes / Helicoverpa), Blossom End Rot, Scab, Citrus Canker, Sunscald, Phytophthora Rot, Gummosis, etc.
-     * For LEAVES: Check for Blight (Early / Late Blight), Blast (Magnaporthe), Rust, Leaf Curl Virus (মরিচ/টমেটো পাতা কোঁকড়ানো), Powdery Mildew, Downy Mildew, Brown Spot, Cercospora, Bacterial Leaf Blight, Mites / Thrips damage, etc.
-5. Localized Prescriptions for Bangladesh:
-   - Chemical: Specific active ingredient and popular registered brand in Bangladesh (e.g., Amistar Top 325 SC, Nativo 75 WG, Trooper 75 WP, Dithane M-45, Proclaim 5 SG, Virtako 40 WG, Autostin 50 WDG, Tilt 250 EC, Cupravit 50 WP) with exact dilution per Liter of water.
-   - Organic: Bio-pesticides, sex pheromone traps (লিয়র ফাঁদ), yellow/blue sticky cards, neem seed extract (NSKE 5%), Trichoderma bio-fungicide, fruit bagging, hot water dip.
-   - Prevention: Clean cultivation, removal of diseased fruits/twigs, balanced N-P-K (avoiding excess Urea), proper spacing and drainage.
-
-Return a valid JSON object matching this schema:
-{
-  "isCropSpecimen": true,
-  "cropDetected": "English crop name (e.g. Tomato, Mango, Rice, Eggplant, Chili, Potato, Mustard, Wheat, Corn, Banana, Guava, Citrus)",
-  "cropDetectedBn": "Bengali crop name (e.g. টমেটো, আম, ধান, বেগুন, মরিচ, আলু, সরিষা, গম, ভুট্টা, কলা, পেয়ারা, লেবু)",
-  "plantPartDetected": "Fruit" | "Leaf" | "Stem" | "Flower" | "Tuber" | "Whole Plant",
-  "plantPartDetectedBn": "ফল" | "পাতা" | "কাণ্ড" | "ফুল" | "কন্দ" | "সম্পূর্ণ গাছ",
-  "diseaseName": "Accurate Scientific and Common English name",
-  "diseaseNameBn": "সঠিক বাংলা নাম (যেমন: আমের অ্যানথ্রাকনোজ ফল পচা রোগ / ধানের পাতা ব্লাস্ট রোগ)",
-  "severity": "High" | "Moderate" | "Low" | "None",
-  "geminiConfidence": number (e.g. 96.5),
-  "description": "2-3 concise informative sentences in English",
-  "descriptionBn": "২-৩ টি স্পষ্ট ও সহজবোধ্য বাক্য বাংলায় যা কৃষক সহজে বুঝতে পারেন",
-  "symptoms": ["Specific visual symptom 1", "Specific visual symptom 2", "Specific visual symptom 3"],
-  "symptomsBn": ["সুনির্দিষ্ট দৃশ্যমান লক্ষণ ১", "সুনির্দিষ্ট দৃশ্যমান লক্ষণ ২", "সুনির্দিষ্ট দৃশ্যমান লক্ষণ ৩"],
-  "solutions": {
-    "chemical": [
-      "Exact fungicide/insecticide brand & active ingredient with dilution per Liter of water",
-      "Application timing and interval instructions",
-      "Safety precautions"
-    ],
-    "organic": [
-      "Eco-friendly organic remedy (Neem oil, biological control, pheromone trap)",
-      "Cultural tree, soil, or sanitation practice"
-    ],
-    "prevention": [
-      "Pre-harvest or preventive protocol",
-      "Fertilizer balancing (e.g. avoid excess Urea, apply Potash)",
-      "Field sanitation and drainage"
-    ]
-  },
-  "solutionsBn": {
-    "chemical": [
-      "অনুমোদিত রাসায়নিক বালাইনাশকের ব্র্যান্ড নাম ও সক্রিয় উপাদানসহ প্রতি লিটার পানিতে সঠিক মাত্রা বাংলায় (যেমন: নাটিভো ৭৫ ডব্লিউজি প্রতি লিটার পানিতে ০.৪ গ্রাম মিশিয়ে স্প্রে করুন)",
-      "প্রয়োগের সময় এবং কত দিন পর পুনরায় স্প্রে করতে হবে তা স্পষ্ট বাংলায়",
-      "নিরাপত্তা সতর্কতা বাংলায়"
-    ],
-    "organic": [
-      "পরিবেশবান্ধব জৈব প্রতিকার বাংলায় (যেমন: নিম তেলের স্প্রে, ট্রাইকোডার্মা বা সেক্স ফেরোমোন ফাঁদ)",
-      "বাগান বা জমি পরিষ্কার ও আগাছা দমন পদ্ধতি বাংলায়"
-    ],
-    "prevention": [
-      "ভবিষ্যৎ রোগ প্রতিরোধে সুষম সার প্রয়োগ ও পানি নিষ্কাশন পরামর্শ বাংলায়"
-    ]
-  },
-  "boundingBoxes": [
-    {
-      "label": "Short lesion or symptom label",
-      "box_2d": [ymin, xmin, ymax, xmax]
-    }
-  ]
-}
-For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes normalized 0-1000 tightly enclosing the visible diseased spots, lesions, or affected crop areas (use [] if healthy or not a crop specimen).
-Return only valid JSON.`;
-
-    let enrichedData: any = null;
-    let modelSuccess = false;
-
-    const candidateModels = ["gemini-4-hydrogen", "gemini-3.1-flash-lite"];
-
-    for (const modelCandidate of candidateModels) {
-      try {
-        const response = await ai.models.generateContent({
-          model: modelCandidate,
-          contents: {
-            parts: [
-              {
-                inlineData: {
-                  mimeType: detectedMimeType,
-                  data: cleanBase64,
-                },
-              },
-              { text: promptText },
-            ],
-          },
-          config: {
-            responseMimeType: "application/json",
-            ...(modelCandidate === "gemini-4-hydrogen"
-              ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-              : {}),
-          },
-        });
-
-        const rawText = (response.text || "").trim();
-        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-        const textToParse = jsonMatch ? jsonMatch[0] : rawText;
-        const parsed = JSON.parse(textToParse);
-
-        if (parsed && typeof parsed === "object") {
-          const rawGeminiConf = Number(parsed.geminiConfidence);
-          const geminiConfidence =
-            Number.isFinite(rawGeminiConf) && rawGeminiConf > 0
-              ? Math.min(99.9, Math.round((rawGeminiConf <= 1.001 ? rawGeminiConf * 100 : rawGeminiConf) * 10) / 10)
-              : undefined;
-          const hfConfidence =
-            typeof hfResult?.confidence === "number" && hfResult.confidence > 0
-              ? hfResult.confidence
-              : undefined;
-          // YOLOv8 is Primary (70% weight) when present with a real score; Gemini is Secondary (30% weight)
-          const ensembleConfidence =
-            hasYoloPrimary && hfConfidence !== undefined && geminiConfidence !== undefined
-              ? Math.round((hfConfidence * 0.7 + geminiConfidence * 0.3) * 10) / 10
-              : hfConfidence ?? geminiConfidence;
-
-          const rawSolutions = parsed.solutions || { chemical: [], organic: [], prevention: [] };
-          const rawSolutionsBn = parsed.solutionsBn || {};
-
-          const finalSolutionsBn = {
-            chemical: Array.isArray(rawSolutionsBn.chemical) && rawSolutionsBn.chemical.length > 0
-              ? rawSolutionsBn.chemical
-              : (rawSolutions.chemical || []).map(translatePrescriptionToBn),
-            organic: Array.isArray(rawSolutionsBn.organic) && rawSolutionsBn.organic.length > 0
-              ? rawSolutionsBn.organic
-              : (rawSolutions.organic || []).map(translatePrescriptionToBn),
-            prevention: Array.isArray(rawSolutionsBn.prevention) && rawSolutionsBn.prevention.length > 0
-              ? rawSolutionsBn.prevention
-              : (rawSolutions.prevention || []).map(translatePrescriptionToBn),
-          };
-
-          const geminiBoxes = Array.isArray(parsed.boundingBoxes)
-            ? parsed.boundingBoxes
-                .filter((b: any) => Array.isArray(b?.box_2d) && b.box_2d.length === 4)
-                .map((b: any) => {
-                  const [ymin, xmin, ymax, xmax] = b.box_2d.map(Number);
-                  return {
-                    label: String(b.label || (hasYoloPrimary && hfResult?.label) || parsed.diseaseName || "Lesion").trim(),
-                    score: (hasYoloPrimary ? hfConfidence : undefined) ?? geminiConfidence ?? 0,
-                    box: {
-                      xmin: Math.max(0, Math.min(1, xmin / 1000)),
-                      ymin: Math.max(0, Math.min(1, ymin / 1000)),
-                      xmax: Math.max(0, Math.min(1, xmax / 1000)),
-                      ymax: Math.max(0, Math.min(1, ymax / 1000)),
-                      normalized: true,
-                    },
-                  };
-                })
-                .filter((d: any) => d.box.xmax > d.box.xmin && d.box.ymax > d.box.ymin)
-            : [];
-
-          const isCucurbitCrop =
-            cropL.includes("cucurbit") ||
-            cropL.includes("cucumber") ||
-            cropL.includes("gourd") ||
-            cropL.includes("শসা") ||
-            cropL.includes("লাউ") ||
-            hfResult?.modelId === "custom/cucumber-disease-trained-model";
-
-          const finalDetections = isCucurbitCrop
-            ? undefined
-            : hfResult?.detections && hfResult.detections.length > 0
-            ? hfResult.detections
-            : !hfResult?.annotatedImage && geminiBoxes.length > 0
-            ? geminiBoxes
-            : undefined;
-
-          // Preserve custom trained model or YOLOv8 primary detection label if Gemini drifted or omitted it
-          let finalDiseaseName = parsed.diseaseName;
-          let finalDiseaseNameBn = parsed.diseaseNameBn;
-          let finalSeverity = parsed.severity;
-          if (hasYoloPrimary && hfResult?.label && parsed.isCropSpecimen !== false) {
-            const isCustomTrained = Boolean(hfResult.modelId?.startsWith("custom/"));
-            const yoloWords = hfResult.label
-              .toLowerCase()
-              .split(/[^a-z0-9]+/)
-              .filter((w) => w.length > 3);
-            const geminiLower = String(parsed.diseaseName || "").toLowerCase();
-            const aligned = !isCustomTrained && yoloWords.some((w) => geminiLower.includes(w));
-            if (!aligned) {
-              finalDiseaseName = hfResult.label;
-              if (hfResult.labelBn) {
-                finalDiseaseNameBn = hfResult.labelBn;
-              }
-            }
-            if (isCustomTrained) {
-              const isHealthyCustom = /healthy|fresh|normal/i.test(hfResult.label);
-              finalSeverity = isHealthyCustom ? "None" : finalSeverity === "None" ? "Moderate" : finalSeverity;
-            }
-          }
-
-          enrichedData = {
-            ...parsed,
-            diseaseName: finalDiseaseName,
-            diseaseNameBn: finalDiseaseNameBn,
-            severity: finalSeverity,
-            solutionsBn: finalSolutionsBn,
-            isCropSpecimen: parsed.isCropSpecimen !== false,
-            annotatedImage: isCucurbitCrop ? undefined : hfResult?.annotatedImage,
-            detections: finalDetections,
-            aiEngines: {
-              mode: hasYoloPrimary ? "dual" : "gemini",
-              primary: hasYoloPrimary ? "yolov8" : "gemini",
-              huggingFace: hasYoloPrimary && hfResult
-                ? {
-                    model: hfResult.model,
-                    modelId: hfResult.modelId,
-                    architecture: hfResult.architecture,
-                    label: hfResult.label!,
-                    confidence: hfResult.confidence,
-                    status: "Primary (YOLOv8 Live)",
-                    topCandidates: hfResult.topCandidates,
-                    routerChain: hfResult.routerChain,
-                  }
-                : undefined,
-              gemini: {
-                model: `Google Gemini (${modelCandidate})`,
-                confidence: geminiConfidence,
-                status: hasYoloPrimary ? "Secondary (Agronomist Verification)" : "Secondary Fallback (YOLOv8 Unavailable)",
-              },
-              ensembleConfidence,
-            },
-          };
-
-          modelSuccess = true;
-          console.log(`[KrishiGuide AI] Primary YOLOv8 (${hfResult?.modelId || "none"}) + Secondary ${modelCandidate}: ${enrichedData.diseaseName} on ${enrichedData.cropDetected}`);
-          break;
-        }
-      } catch (candidateErr: any) {
-        console.log(`[Gemini Vision candidate ${modelCandidate}]: Transient capacity limit, checking next model candidate...`);
-      }
-    }
-
-    if (!modelSuccess || !enrichedData) {
-      console.log("[Gemini Vision]: Using localized neural agri pathology database.");
-      enrichedData = generateDiagnosticResult(cropL, partL, engine, hfResult);
-    }
-
-    return res.json({ success: true, data: enrichedData });
+    const data = generateDiagnosticResult(cropL, partL, "huggingface", hfResult);
+    console.log(`[KrishiGuide AI] Primary (${hfResult.modelId || "unknown"}): ${data.diseaseName} on ${data.cropDetected}`);
+    return res.json({ success: true, data });
   } catch (error: any) {
-    console.error("[Dual AI Crop & Fruit Diagnose Error]:", error);
-    const { cropType = "All", plantPart = "all", engine = "dual" } = req.body || {};
-    const cropL = String(cropType || "all").toLowerCase();
-    const partL = String(plantPart || "all").toLowerCase();
-    return res.json({
-      success: true,
-      data: generateDiagnosticResult(cropL, partL, engine, null),
+    console.error("[Primary Crop Disease Diagnose Error]:", error);
+    return res.status(503).json({
+      success: false,
+      error: "Failed to run primary disease detection model.",
+      errorBn: "রোগ শনাক্তকরণ মডেল চালাতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
     });
   }
 }

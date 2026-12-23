@@ -5,8 +5,6 @@ import {
   Bot, 
   User, 
   Loader2, 
-  MessageSquare, 
-  RefreshCw,
   Globe,
   Cloud,
   Trash2,
@@ -54,13 +52,11 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
   weatherCondition,
   weatherTemp,
 }) => {
-  const isBn = language === 'bn';
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [inputMessage, setInputMessage] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [chatLanguage, setChatLanguage] = useState<Language>(language);
-  const [isCloudLoaded, setIsCloudLoaded] = useState<boolean>(false);
   const [hasClearedNotice, setHasClearedNotice] = useState<boolean>(false);
   const [deleteNotice, setDeleteNotice] = useState<string | null>(null);
 
@@ -166,13 +162,11 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
   // Subscribe to persistent Firebase Chat History into allHistoryMessages
   useEffect(() => {
     if (!effectiveFarmerId || effectiveFarmerId === 'default_farmer') {
-      setIsCloudLoaded(true);
       return;
     }
 
     const unsub = subscribeToChatHistory((remoteMsgs) => {
       setAllHistoryMessages(remoteMsgs || []);
-      setIsCloudLoaded(true);
     }, effectiveFarmerId);
 
     return () => {

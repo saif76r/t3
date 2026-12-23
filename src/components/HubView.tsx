@@ -1,13 +1,6 @@
 import React, { useState } from 'react';
 import { 
-  Scan, 
-  BookOpen, 
-  FlaskRound as Flask, 
-  CloudSun, 
-  ShoppingBag, 
-  TrendingUp, 
   Calculator, 
-  Headphones, 
   ChevronRight,
   Settings,
   Satellite

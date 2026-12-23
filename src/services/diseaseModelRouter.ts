@@ -881,11 +881,11 @@ const runMangoEfficientNetBackup: ModelRunner = async (imageBuffer, mimeType) =>
   };
 };
 
-// 8. Eggplant / Brinjal Primary (Custom Trained Model): https://brinjal-leaf-disease-trained-model.onrender.com/
+// 8. Eggplant / Brinjal Primary (Custom Trained Model): https://brinjal-leaf-disease-trained-model-76bv.onrender.com/
 const runBrinjalTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
-  const endpoint = 'https://brinjal-leaf-disease-trained-model.onrender.com/predict';
+  const endpoint = 'https://brinjal-leaf-disease-trained-model-76bv.onrender.com/predict';
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 11000);
+  const timer = setTimeout(() => controller.abort(), 18000);
 
   try {
     const ext = mimeType.includes('png') ? 'png' : 'jpg';
@@ -898,6 +898,8 @@ const runBrinjalTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
       signal: controller.signal,
     });
     if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('json')) return null;
 
     const data = await res.json();
     if (!data || typeof data.label !== 'string' || !data.label.trim()) return null;
@@ -927,7 +929,7 @@ const runBrinjalTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
         : [{ label, score: confidence }];
 
     return {
-      model: 'brinjal-leaf-disease-trained-model.onrender.com (Trained Brinjal Model)',
+      model: 'brinjal-leaf-disease-trained-model-76bv.onrender.com (Trained Brinjal Model)',
       modelId: 'custom/brinjal-leaf-disease-trained-model',
       architecture: 'Custom Trained Brinjal CNN',
       label,
@@ -1466,7 +1468,7 @@ function getModelChainForCrop(cropLower: string): Array<{ name: string; run: Mod
 
   if (has('eggplant', 'brinjal', 'বেগুন')) {
     return [
-      { name: 'brinjal-leaf-disease-trained-model.onrender.com', run: runBrinjalTrainedApi },
+      { name: 'brinjal-leaf-disease-trained-model-76bv.onrender.com', run: runBrinjalTrainedApi },
       { name: 'raajpakhi123/dr-brinjal-backend', run: runEggplantResNet50 },
       { name: 'Param028/brinjal_update_api', run: runEggplantDenseNetBackup },
     ];

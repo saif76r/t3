@@ -6,16 +6,8 @@ import {
   Thermometer, 
   CloudRain, 
   Leaf, 
-  Wind, 
-  Gauge, 
-  Sun, 
-  CloudSun, 
   Layers, 
   MapPin, 
-  CheckCircle2, 
-  AlertCircle,
-  ChevronDown,
-  ChevronRight,
   Loader2
 } from 'lucide-react';
 import { Language } from '../types';
@@ -28,6 +20,7 @@ import { useLiveWeather, useLiveGpsLocation } from '../utils/weatherClient';
 import { resolveWeatherVisualTheme } from '../utils/weatherTheme';
 import { BANGLADESH_DISTRICTS, getDistrictNameBn } from '../data/bangladeshAgriData';
 import { DISTRICT_COORDINATES } from '../services/modisService';
+import { toBnDigits } from '../utils/agronomicEngine';
 import {
   BARC_CROPS,
   BarcCropId,
@@ -389,9 +382,6 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
   const displayLstStatus = liveLst !== null ? (isBn ? liveLstStatusBn : liveLstStatusEn) : isBn ? landData.tempStatusBn : landData.tempStatusEn;
 
   const displayRain7d = liveRain7d !== null ? liveRain7d.toFixed(1) : String(landData.rainFall7d);
-
-  const toBnDigits = (val: number | string) =>
-    String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
 
   // Dynamically calculate 7-day forecast in Dhaka timezone using real live forecast when available
   const dhakaNow = new Date(Date.now() + 6 * 60 * 60 * 1000);

@@ -5,29 +5,24 @@ import {
   CheckCircle2, 
   AlertTriangle, 
   Loader2, 
-  RefreshCw, 
   ShieldCheck, 
   FlaskConical, 
   Leaf, 
   Layers,
   ArrowLeft,
   Image as ImageIcon,
-  Trash2,
   BoxSelect,
   X,
   SwitchCamera
 } from 'lucide-react';
 import { Language, DiseaseDiagnostic, BoundingBoxDetection } from '../types';
 import { translateSolutionToBengali } from '../data/solutionTranslations';
-import { runBrowserYolov8, mergeBrowserYoloIntoDiagnostic } from '../utils/browserYoloClient';
 
 interface LeafDiseaseScannerProps {
   language: Language;
   onOpenChatWithTopic?: (topic: string) => void;
   onBack?: () => void;
 }
-
-type AIEngineMode = 'dual' | 'gemini' | 'huggingface';
 
 export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
   language,
@@ -46,7 +41,6 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [scanProgress, setScanProgress] = useState<number>(0);
   const [scanStage, setScanStage] = useState<string>('');
-  const [selectedEngine, setSelectedEngine] = useState<AIEngineMode>('dual');
   const [selectedCrop, setSelectedCrop] = useState<string>('All');
   const [selectedPlantPart, setSelectedPlantPart] = useState<string>('all');
   const [activeSolutionTab, setActiveSolutionTab] = useState<'chemical' | 'organic' | 'prevention'>('chemical');
@@ -140,14 +134,14 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     try {
       const imageBase64 = await compressImage(file);
       setSelectedImage(imageBase64);
-      runDiagnostics(imageBase64, selectedCrop, selectedPlantPart, selectedEngine);
+      runDiagnostics(imageBase64, selectedCrop, selectedPlantPart);
     } catch {
       const reader = new FileReader();
       reader.onload = () => {
         if (reader.result) {
           const imageBase64 = reader.result as string;
           setSelectedImage(imageBase64);
-          runDiagnostics(imageBase64, selectedCrop, selectedPlantPart, selectedEngine);
+          runDiagnostics(imageBase64, selectedCrop, selectedPlantPart);
         }
       };
       reader.readAsDataURL(file);
@@ -243,7 +237,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     closeCamera();
     setDiagnostic(null);
     setSelectedImage(dataUrl);
-    runDiagnostics(dataUrl, selectedCrop, selectedPlantPart, selectedEngine);
+    runDiagnostics(dataUrl, selectedCrop, selectedPlantPart);
   };
 
   // Load sample image to verify disease diagnosis
@@ -258,7 +252,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
       reader.onloadend = async () => {
         const compressed = await compressDataUrl(reader.result as string);
         setSelectedImage(compressed);
-        runDiagnostics(compressed, cropName, part, selectedEngine);
+        runDiagnostics(compressed, cropName, part);
       };
       reader.readAsDataURL(blob);
     } catch (e) {
@@ -266,74 +260,11 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
     }
   };
 
-  const buildFallbackDiagnostic = (cropToUse: string): DiseaseDiagnostic => {
-    const isRice = (cropToUse || '').toLowerCase().includes('rice') || (cropToUse || '').includes('ধান');
-    return {
-      isCropSpecimen: true,
-      cropDetected: isRice ? 'Rice (Paddy)' : 'Crop Specimen',
-      cropDetectedBn: isRice ? 'ধান' : 'ফসল',
-      plantPartDetected: 'Leaf',
-      plantPartDetectedBn: 'পাতা',
-      diseaseName: isRice ? 'Rice Blast (Pyricularia oryzae)' : 'Foliar Blight / Leaf Spot',
-      diseaseNameBn: isRice ? 'ধানের পাতা ব্লাস্ট রোগ' : 'পাতার দাগ ও ঝলসা রোগ',
-      severity: 'Moderate',
-      description: isRice
-        ? 'Spindle-shaped spots with gray centers and brown borders observed on leaf blade. Common in high humidity.'
-        : 'Foliar necrotic lesions detected on leaf surface caused by fungal humidity stress.',
-      descriptionBn: isRice
-        ? 'ধানের পাতায় চোখের মতো দুপ্রান্ত সূচালো বাদামি দাগ ও ছাই রঙের কেন্দ্র লক্ষ্য করা গেছে। মেঘলা ও আর্দ্র আবহাওয়ায় এর প্রকোপ বাড়ে।'
-        : 'পাতায় ভেজা বাদামি দাগ ও ছত্রাকজনিত ক্ষত শনাক্ত হয়েছে। আর্দ্র আবহাওয়ায় বিস্তার লাভ করে।',
-      symptoms: isRice
-        ? ['Eye-shaped brown spots on leaves', 'Ash-colored lesion centers', 'Leaf tip drying']
-        : ['Brownish spots on leaves', 'Yellow halo margins', 'Premature leaf drying'],
-      symptomsBn: isRice
-        ? ['পাতায় চোখের মতো বাদামি দাগ', 'দাগের কেন্দ্র ছাই রঙের', 'পাতার ডগা শুকিয়ে যাওয়া']
-        : ['পাতায় বাদামি জলছাপ দাগ', 'দাগের চারপাশে হলুদাভ বলয়', 'পাতা শুকিয়ে যাওয়া'],
-      solutions: {
-        chemical: [
-          'Spray Tricyclazole 75% WP (Trooper / Beam @ 0.75g/L) or Mancozeb @ 2g/L in late afternoon.',
-          'Repeat spray after 7-10 days if symptoms persist.',
-        ],
-        organic: [
-          'Spray 5% fresh neem leaf extract or apply bio-fungicide Trichoderma.',
-          'Drain standing water from the field for 2 days to reduce humidity.',
-        ],
-        prevention: [
-          'Avoid excessive Urea top-dressing; maintain balanced Potash fertilizer.',
-          'Keep field drainage active and maintain proper plant spacing.',
-        ],
-      },
-      solutionsBn: {
-        chemical: [
-          'ট্রাইসাইক্লাজোল ৭৫% ডব্লিউপি (ট্রুপার / দিফা ০.৭৫ গ্রাম/লিটার) অথবা ম্যানকোজেব (২ গ্রাম/লিটার) বিকেলে স্প্রে করুন।',
-          'লক্ষণ বহাল থাকলে ৭-১০ দিন পর পুনরায় আরেকবার স্প্রে করুন।',
-        ],
-        organic: [
-          'নিম পাতার নির্যাস ৫% অথবা ট্রাইকোডার্মা জৈব ছত্রাকনাশক স্প্রে করুন।',
-          'জমির জমা পানি ২ দিন শুকিয়ে আর্দ্রতা হ্রাস করুন।',
-        ],
-        prevention: [
-          'ইউরিয়া সারের মাত্রা নিয়ন্ত্রণ করুন এবং বিঘায় অতিরিক্ত ৫ কেজি পটাশ দিন।',
-          'জমির নিষ্কাশন নালা সচল রাখুন যাতে জলাবদ্ধতা না হয়।',
-        ],
-      },
-      aiEngines: {
-        mode: 'dual',
-        primary: 'gemini',
-        gemini: {
-          model: 'Smart Agro Vision (Fast Edge)',
-          status: 'Active',
-        },
-      },
-    };
-  };
-
-  // Run dual AI diagnosis (YOLOv8 Primary + Gemini Secondary) for leaves and fruits across all crops
+  // Run primary vision model diagnosis only (no secondary engine or browser fallback)
   const runDiagnostics = async (
-    imageBase64Url: string, 
-    cropToUse: string = selectedCrop, 
-    partToUse: string = selectedPlantPart,
-    engineToUse: AIEngineMode = selectedEngine
+    imageBase64Url: string,
+    cropToUse: string = selectedCrop,
+    partToUse: string = selectedPlantPart
   ) => {
     const cropLower = String(cropToUse || 'all').toLowerCase().trim();
     const isCucumberCrop = ['cucurbit', 'cucumber', 'gourd', 'শসা', 'লাউ'].some((k) => cropLower.includes(k));
@@ -351,62 +282,25 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
           : 'Analyzing cucumber leaf with dedicated AI model...'
         : isBrinjalCrop
         ? isBn
-          ? 'বেগুনের কাস্টম এআই মডেল দিয়ে রোগ শনাক্ত করা হচ্ছে...'
+          ? 'বেগুনের এআই মডেল দিয়ে রোগ শনাক্ত করা হচ্ছে...'
           : 'Analyzing brinjal leaf with dedicated AI model...'
         : isBn
-        ? 'YOLOv8 (Primary) দিয়ে রোগ শনাক্ত করা হচ্ছে...'
-        : 'Running Primary YOLOv8 Disease Detection...'
+        ? 'প্রাথমিক ভিশন মডেল দিয়ে রোগ শনাক্ত করা হচ্ছে...'
+        : 'Running primary disease detection model...'
     );
 
     const timer1 = setTimeout(() => {
       setScanProgress(65);
-      setScanStage(isBn ? 'Gemini (Secondary) দিয়ে কৃষি পরামর্শ যাচাই চলছে...' : 'Verifying with Secondary Gemini Agronomist...');
+      setScanStage(isBn ? 'মডেলের ফলাফল বিশ্লেষণ করা হচ্ছে...' : 'Processing model prediction...');
     }, 650);
 
     const timer2 = setTimeout(() => {
       setScanProgress(90);
-      setScanStage(isBn ? 'সঠিক কৃষি পরামর্শ ও সমাধান প্রস্তুত হচ্ছে...' : 'Formulating treatment prescriptions...');
+      setScanStage(isBn ? 'সমাধান ও পরামর্শ প্রস্তুত হচ্ছে...' : 'Preparing diagnosis and treatment...');
     }, 1500);
 
     const controller = new AbortController();
     const abortTimeout = setTimeout(() => controller.abort(), 26000);
-
-    const isAutoCrop = cropLower === '' || cropLower === 'all';
-    const generalYoloCropRules: Array<{ match: string[]; labelKeys: string[] }> = [
-      { match: ['tomato', 'টমেটো'], labelKeys: ['tomato'] },
-      { match: ['potato', 'আলু'], labelKeys: ['potato'] },
-      { match: ['corn', 'maize', 'ভুট্টা'], labelKeys: ['corn', 'maize'] },
-      { match: ['apple', 'আপেল'], labelKeys: ['apple'] },
-      { match: ['bell', 'capsicum', 'ক্যাপসিকাম'], labelKeys: ['bell', 'pepper'] },
-      { match: ['blueberry'], labelKeys: ['blueberry'] },
-      { match: ['cherry'], labelKeys: ['cherry'] },
-      { match: ['grape', 'আঙ্গুর', 'আঙুর'], labelKeys: ['grape'] },
-      { match: ['peach'], labelKeys: ['peach'] },
-      { match: ['raspberry'], labelKeys: ['raspberry'] },
-      { match: ['soy', 'সয়াবিন'], labelKeys: ['soy'] },
-      { match: ['squash'], labelKeys: ['squash'] },
-      { match: ['strawberry', 'স্ট্রবেরি'], labelKeys: ['strawberry'] },
-    ];
-    const matchedGeneralRule = generalYoloCropRules.find((r) =>
-      r.match.some((k) => cropLower.includes(k))
-    );
-    const guardedCropKeywords = matchedGeneralRule ? matchedGeneralRule.labelKeys : null;
-
-    const shouldUseBrowserYolo = isAutoCrop || guardedCropKeywords !== null;
-
-    // Launch direct browser YOLOv8 (bakhil-aissa) IN PARALLEL only for Auto-Detect or guarded PlantVillage crops,
-    // so crop-specific specialists (Rice, Mango, Eggplant, etc.) are never overwritten with an unrelated crop label.
-    const browserYoloPromise =
-      engineToUse !== 'gemini' && shouldUseBrowserYolo
-        ? runBrowserYolov8(imageBase64Url, 12000).catch(() => null)
-        : Promise.resolve(null);
-
-    const isCompatibleBrowserYolo = (label: string) => {
-      if (isAutoCrop) return true;
-      if (!guardedCropKeywords) return false;
-      const lbl = label.toLowerCase();
-      return guardedCropKeywords.some((k) => lbl.includes(k));
-    };
 
     try {
       const response = await fetch('/api/ai/diagnose-leaf', {
@@ -416,71 +310,49 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
           imageBase64: imageBase64Url,
           cropType: cropToUse,
           plantPart: partToUse,
-          engine: engineToUse,
+          engine: 'huggingface',
         }),
         signal: controller.signal,
       });
 
       clearTimeout(abortTimeout);
-
-      let data: any = null;
-      if (response.ok) {
-        data = await response.json();
-      }
-
-      let finalResult: DiseaseDiagnostic =
-        data?.success && data?.data ? data.data : buildFallbackDiagnostic(cropToUse);
-
-      const serverHasHfLabel = Boolean(finalResult.aiEngines?.huggingFace?.label);
-      const serverHasBakhilYolo =
-        serverHasHfLabel &&
-        String(finalResult.aiEngines?.huggingFace?.modelId || finalResult.aiEngines?.huggingFace?.model || '')
-          .toLowerCase()
-          .includes('bakhil-aissa');
-
-      const needsBrowserYolo =
-        engineToUse !== 'gemini' &&
-        shouldUseBrowserYolo &&
-        (isAutoCrop ? !serverHasBakhilYolo : !serverHasHfLabel);
-
-      if (needsBrowserYolo) {
-        const browserYolo = await browserYoloPromise;
-        if (browserYolo && isCompatibleBrowserYolo(browserYolo.label)) {
-          finalResult = mergeBrowserYoloIntoDiagnostic(finalResult, browserYolo);
-        }
-      }
-
       clearTimeout(timer1);
       clearTimeout(timer2);
 
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || !data?.success || !data?.data) {
+        setIsScanning(false);
+        setScanProgress(0);
+        setDiagnostic(null);
+        setErrorMessage(
+          isBn
+            ? data?.errorBn || 'প্রাথমিক রোগ শনাক্তকরণ মডেল থেকে ফলাফল পাওয়া যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।'
+            : data?.error || 'Primary disease detection model did not return a result. Please try again.'
+        );
+        return;
+      }
+
       setScanProgress(100);
-      setScanStage(isBn ? 'রোগ শনাক্তকরণ সম্পন্ন!' : 'Diagnostic Verified!');
+      setScanStage(isBn ? 'রোগ শনাক্তকরণ সম্পন্ন!' : 'Diagnostic Complete!');
 
       setTimeout(() => {
         setIsScanning(false);
-        setDiagnostic(finalResult);
-      }, 250);
+        setDiagnostic(data.data);
+      }, 200);
     } catch {
       clearTimeout(abortTimeout);
       clearTimeout(timer1);
       clearTimeout(timer2);
 
-      let finalResult = buildFallbackDiagnostic(cropToUse);
-      if (engineToUse !== 'gemini' && shouldUseBrowserYolo) {
-        setScanStage(isBn ? 'সরাসরি YOLOv8 মডেলে সংযোগ করা হচ্ছে...' : 'Connecting directly to Primary YOLOv8 Space...');
-        const browserYolo = await browserYoloPromise;
-        if (browserYolo && isCompatibleBrowserYolo(browserYolo.label)) {
-          finalResult = mergeBrowserYoloIntoDiagnostic(finalResult, browserYolo);
-        }
-      }
-
-      setScanProgress(100);
-      setScanStage(isBn ? 'বিশ্লেষণ সম্পন্ন!' : 'Diagnosis Complete!');
-
-      setTimeout(() => {
-        setIsScanning(false);
-        setDiagnostic(finalResult);
-      }, 250);
+      setIsScanning(false);
+      setScanProgress(0);
+      setDiagnostic(null);
+      setErrorMessage(
+        isBn
+          ? 'রোগ শনাক্তকরণ মডেলের সাথে সংযোগ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
+          : 'Could not connect to the primary disease detection model. Please try again.'
+      );
     }
   };
 
@@ -544,7 +416,7 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               onClick={() => {
                 const nextCrop = selectedCrop === c.id ? 'All' : c.id;
                 setSelectedCrop(nextCrop);
-                if (selectedImage) runDiagnostics(selectedImage, nextCrop, selectedPlantPart, selectedEngine);
+                if (selectedImage) runDiagnostics(selectedImage, nextCrop, selectedPlantPart);
               }}
               className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCrop === c.id

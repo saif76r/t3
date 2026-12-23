@@ -4,8 +4,6 @@ import {
   Calculator, 
   Plus, 
   Trash2, 
-  TrendingUp, 
-  TrendingDown, 
   ReceiptText, 
   Coins, 
   Sprout, 
@@ -34,7 +32,7 @@ import {
   getActiveFarmerId,
   normalizePhone
 } from '../lib/firestoreService';
-import { auth } from '../lib/firebase';
+import { toBnDigits } from '../utils/agronomicEngine';
 
 interface SuppliesCalculatorProps {
   language: Language;
@@ -437,9 +435,6 @@ export const SuppliesCalculator: React.FC<SuppliesCalculatorProps> = ({
     });
     return map;
   }, [expenseItems]);
-
-  const toBnDigits = (val: number | string) =>
-    String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
 
   const formatMoney = (val: number) => {
     const formatted = Math.abs(val).toLocaleString('en-IN');

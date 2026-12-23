@@ -6,12 +6,10 @@ import {
   getDoc, 
   getDocs, 
   query, 
-  where, 
   orderBy,
   limit,
   writeBatch,
-  onSnapshot,
-  serverTimestamp
+  onSnapshot
 } from 'firebase/firestore';
 import {
   createUserWithEmailAndPassword,
@@ -110,7 +108,6 @@ export async function registerFarmerAccount(data: {
   await ensureAuthenticatedUser();
 
   // Check if already registered in Firestore
-  const path = `registered_farmers/${cleanPhone}`;
   try {
     const docRef = doc(db, 'registered_farmers', cleanPhone);
     const existingSnap = await getDoc(docRef);
@@ -609,36 +606,6 @@ export function subscribeToChatHistory(
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
     return () => {};
-  }
-}
-
-export async function fetchChatHistoryFromFirestore(
-  customFarmerId?: string,
-  limitCount = 100
-): Promise<ChatMessage[]> {
-  const farmerId = customFarmerId || getActiveFarmerId();
-  const path = `farmers/${farmerId}/chat_messages`;
-  try {
-    const colRef = collection(db, 'farmers', farmerId, 'chat_messages');
-    const q = query(colRef, orderBy('createdAt', 'asc'), limit(limitCount));
-    const snap = await getDocs(q);
-    const msgs: ChatMessage[] = [];
-    snap.forEach((docSnap) => {
-      const data = docSnap.data();
-      msgs.push({
-        id: docSnap.id,
-        sender: data.sender as 'user' | 'bot',
-        text: data.text || '',
-        timestamp: data.timestamp || '',
-        createdAt: data.createdAt || '',
-        language: data.language,
-        userId: data.userId,
-      });
-    });
-    return msgs;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
-    return [];
   }
 }
 

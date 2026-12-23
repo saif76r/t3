@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Language } from '../types';
 import { daySunnyCropImg, nightMoonCropImg } from '../utils/weatherTheme';
+import { toBnDigits } from '../utils/agronomicEngine';
 
 interface WelcomeScreenProps {
   language: Language;
@@ -19,9 +20,6 @@ interface WelcomeScreenProps {
   isNight?: boolean;
   onToggleDayNight?: () => void;
 }
-
-const toBnDigits = (val: number | string) =>
-  String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   language,

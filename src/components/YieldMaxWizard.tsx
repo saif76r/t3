@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Language } from '../types';
 import { getDistrictNameBn } from '../data/bangladeshAgriData';
+import { toBnDigits } from '../utils/agronomicEngine';
 
 interface YieldMaxWizardProps {
   language: Language;
@@ -238,22 +239,6 @@ const CROP_CONFIGS: CropConfig[] = [
     ],
   },
 ];
-
-const toBnDigits = (val: string | number): string => {
-  const map: Record<string, string> = {
-    '0': '০',
-    '1': '১',
-    '2': '২',
-    '3': '৩',
-    '4': '৪',
-    '5': '৫',
-    '6': '৬',
-    '7': '৭',
-    '8': '৮',
-    '9': '৯',
-  };
-  return String(val).replace(/[0-9]/g, (d) => map[d] || d);
-};
 
 export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
   language,

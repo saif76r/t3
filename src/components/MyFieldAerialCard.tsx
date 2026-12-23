@@ -5,19 +5,57 @@ import {
   Sprout,
   Layers,
   Bug,
-  MapPin,
   Satellite,
   Wind,
-  CloudRain,
   FlaskConical,
+  CheckCircle2,
+  AlertTriangle,
+  AlertCircle,
+  Activity,
 } from 'lucide-react';
 import { Language } from '../types';
 import { getDistrictLandData, DistrictWeatherInfo } from '../data/weatherData';
 import { getDistrictNameBn } from '../data/bangladeshAgriData';
 import droneFieldImg from '../assets/images/drone_patchwork_field_1796655884187.jpg';
+import { toBnDigits } from '../utils/agronomicEngine';
 
-const toBnDigits = (val: number | string) =>
-  String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
+type MetricStatus = 'good' | 'warn' | 'urgent';
+
+interface StatusMeta {
+  labelBn: string;
+  labelEn: string;
+  textClass: string;
+  barClass: string;
+  badgeClass: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}
+
+const STATUS_META: Record<MetricStatus, StatusMeta> = {
+  good: {
+    labelBn: 'ভালো',
+    labelEn: 'Good',
+    textClass: 'text-[#1F6F50] dark:text-[#D9E8A0]',
+    barClass: 'bg-[#1F6F50] dark:bg-[#D9E8A0]',
+    badgeClass: 'bg-[#1F6F50]/10 text-[#1F6F50] dark:bg-[#D9E8A0]/15 dark:text-[#D9E8A0]',
+    Icon: CheckCircle2,
+  },
+  warn: {
+    labelBn: 'সতর্ক',
+    labelEn: 'Caution',
+    textClass: 'text-[#D97706] dark:text-[#F59E0B]',
+    barClass: 'bg-[#D97706] dark:bg-[#F59E0B]',
+    badgeClass: 'bg-[#D97706]/12 text-[#B45309] dark:bg-[#F59E0B]/16 dark:text-[#FCD34D]',
+    Icon: AlertTriangle,
+  },
+  urgent: {
+    labelBn: 'জরুরি',
+    labelEn: 'Urgent',
+    textClass: 'text-[#DC2626] dark:text-[#F87171]',
+    barClass: 'bg-[#DC2626] dark:bg-[#F87171]',
+    badgeClass: 'bg-[#DC2626]/12 text-[#B91C1C] dark:bg-[#F87171]/16 dark:text-[#FCA5A5]',
+    Icon: AlertCircle,
+  },
+};
 
 interface MyFieldAerialCardProps {
   language: Language;
@@ -52,165 +90,198 @@ export const MyFieldAerialCard: React.FC<MyFieldAerialCardProps> = ({
     return 5;
   }, [weather.humidity, weather.rainChance]);
 
-  const telemetryTiles = [
+  const waterStatus: MetricStatus =
+    waterDepthPct >= 50 && waterDepthPct <= 85 ? 'good' : waterDepthPct < 35 ? 'urgent' : 'warn';
+  const healthStatus: MetricStatus =
+    plantHealthPct >= 72 ? 'good' : plantHealthPct >= 60 ? 'warn' : 'urgent';
+  const soilStatus: MetricStatus =
+    soilFertilityPct >= 72 ? 'good' : soilFertilityPct >= 62 ? 'warn' : 'urgent';
+  const pestStatus: MetricStatus =
+    pestRiskPct <= 10 ? 'good' : pestRiskPct <= 20 ? 'warn' : 'urgent';
+
+  const telemetryTiles: {
+    id: string;
+    icon: React.ComponentType<{ className?: string }>;
+    label: string;
+    value: string;
+    barPct: number;
+    status: MetricStatus;
+  }[] = [
     {
       id: 'water',
       icon: Droplets,
       label: isBn ? 'পানির স্তর' : 'Water Depth',
       value: `${isBn ? toBnDigits(waterDepthPct) : waterDepthPct}%`,
-      accentClass: 'text-sky-300',
+      barPct: waterDepthPct,
+      status: waterStatus,
     },
     {
       id: 'health',
       icon: Sprout,
       label: isBn ? 'গাছের স্বাস্থ্য' : 'Plant Health',
       value: `${isBn ? toBnDigits(plantHealthPct) : plantHealthPct}%`,
-      accentClass: 'text-[#BFE84C]',
+      barPct: plantHealthPct,
+      status: healthStatus,
     },
     {
       id: 'soil',
       icon: Layers,
-      label: isBn ? 'মাটির উর্বরতা' : 'Soil',
+      label: isBn ? 'মাটির উর্বরতা' : 'Soil Fertility',
       value: `${isBn ? toBnDigits(soilFertilityPct) : soilFertilityPct}%`,
-      accentClass: 'text-emerald-300',
+      barPct: soilFertilityPct,
+      status: soilStatus,
     },
     {
       id: 'pest',
       icon: Bug,
-      label: isBn ? 'পোকার ঝুঁকি' : 'Pest',
+      label: isBn ? 'পোকার ঝুঁকি' : 'Pest Risk',
       value: `${isBn ? toBnDigits(pestRiskPct) : pestRiskPct}%`,
-      accentClass: pestRiskPct >= 15 ? 'text-amber-300' : 'text-emerald-200',
+      barPct: Math.min(100, pestRiskPct * 3),
+      status: pestStatus,
     },
   ];
 
   return (
     <section
       id="my-field-aerial-card"
-      className="relative rounded-[32px] overflow-hidden min-h-[540px] sm:min-h-[580px] flex flex-col justify-between text-white shadow-[0_24px_56px_-18px_rgba(4,24,14,0.65)] border border-white/20"
+      className="kg-card overflow-hidden h-full flex flex-col justify-between"
     >
-      {/* Aerial Patchwork Drone Field Photo */}
-      <img
-        src={droneFieldImg}
-        alt={isBn ? 'আমার ফসলের মাঠের আকাশ দৃশ্য' : 'Aerial view of crop field plots'}
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover object-center"
-      />
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-black/60 pointer-events-none"
-        aria-hidden="true"
-      />
+      {/* Compact Header Image with Dark Readability Scrim */}
+      <div className="relative h-40 w-full overflow-hidden">
+        <img
+          src={droneFieldImg}
+          alt={isBn ? 'আমার ফসলের মাঠের আকাশ দৃশ্য' : 'Aerial view of crop field plots'}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#14231C]/88 via-[#14231C]/52 to-[#14231C]/48 pointer-events-none"
+          aria-hidden="true"
+        />
 
-      {/* TOP BAR */}
-      <div className="relative z-20 px-4 pt-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          {onBack ? (
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label={isBn ? 'ফিরে যান' : 'Go back'}
-              className="w-10 h-10 rounded-full bg-black/28 hover:bg-black/42 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5 text-white" />
-            </button>
-          ) : (
-            <div className="w-10 h-10 rounded-full bg-black/28 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0">
-              <MapPin className="w-4 h-4 text-[#BFE84C]" />
+        <div className="relative z-10 h-full p-4 flex flex-col justify-between text-white">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              {onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  aria-label={isBn ? 'ফিরে যান' : 'Go back'}
+                  className="w-10 h-10 rounded-full media-scrim-glass flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/60 transition-colors duration-200"
+                >
+                  <ChevronLeft className="w-5 h-5 stroke-[1.75] text-white" />
+                </button>
+              )}
+              <div className="min-w-0">
+                <h2 className="text-[20px] font-bold tracking-tight text-white leading-tight truncate">
+                  {isBn ? 'আমার ফসলের মাঠ' : 'My Crop Field'}
+                </h2>
+                <p className="text-[14px] text-white/85 font-normal truncate">
+                  {isBn ? getDistrictNameBn(district) : district} ·{' '}
+                  {isBn ? landData.soilTextureBn : landData.soilTextureEn}
+                </p>
+              </div>
             </div>
-          )}
-          <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white truncate drop-shadow-sm">
-              {isBn ? 'আমার ফসলের মাঠ' : 'My Crop Field'}
-            </h2>
-            <p className="text-[11px] text-white/85 font-medium truncate drop-shadow-sm">
-              {isBn ? `${getDistrictNameBn(district)} · লাইভ মাঠ বিশ্লেষণ` : `${district} · Live Field Telemetry`}
-            </p>
+
+            {onOpenSatelliteMap && (
+              <button
+                type="button"
+                onClick={onOpenSatelliteMap}
+                className="inline-flex items-center gap-2 px-4 h-10 rounded-full media-scrim-glass hover:bg-black/65 text-[14px] font-semibold text-white transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Satellite className="w-5 h-5 stroke-[1.75] text-[#D9E8A0]" />
+                <span>{isBn ? 'ম্যাপ' : 'Map'}</span>
+              </button>
+            )}
           </div>
-        </div>
 
-        {onOpenSatelliteMap && (
-          <button
-            type="button"
-            onClick={onOpenSatelliteMap}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-black/28 hover:bg-black/42 backdrop-blur-md border border-white/25 text-[11px] font-bold text-white transition-all cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Satellite className="w-3.5 h-3.5 text-[#BFE84C]" />
-            <span>{isBn ? '৬৪ জেলা ম্যাপ' : 'Satellite Map'}</span>
-          </button>
-        )}
-      </div>
-
-      {/* CLEAN LIVE FIELD SUMMARY BAR (NO CLUTTERED CROP PINS) */}
-      <div className="relative z-20 flex-1 flex flex-col justify-between px-4 py-4">
-        <div className="mx-auto w-full max-w-[360px] rounded-2xl bg-black/40 backdrop-blur-xl border border-white/22 px-4 py-3 shadow-2xl">
-          <div className="grid grid-cols-3 gap-2 text-xs">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1 text-[10px] text-white/75 font-medium">
-                <FlaskConical className="w-3 h-3 text-emerald-300 shrink-0" />
-                <span className="truncate">{isBn ? 'মাটির pH' : 'Soil pH'}</span>
+          {/* Non-duplicated compact telemetry strip (Soil pH | Wind | NDVI) */}
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/20 text-[14px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <FlaskConical className="w-5 h-5 stroke-[1.75] text-[#D9E8A0] shrink-0" />
+              <div className="min-w-0">
+                <span className="block text-[12px] text-white/75 leading-none truncate">
+                  {isBn ? 'মাটির pH' : 'Soil pH'}
+                </span>
+                <span className="block font-semibold font-mono-tabular text-white leading-tight mt-0.5">
+                  {isBn ? toBnDigits(landData.soilPh.toFixed(1)) : landData.soilPh.toFixed(1)}
+                </span>
               </div>
-              <p className="font-bold font-mono-tabular text-sm text-white mt-0.5 truncate">
-                {isBn ? toBnDigits(landData.soilPh.toFixed(1)) : landData.soilPh.toFixed(1)}
-              </p>
             </div>
 
-            <div className="min-w-0 border-l border-white/20 pl-2.5">
-              <div className="flex items-center gap-1 text-[10px] text-white/75 font-medium">
-                <CloudRain className="w-3 h-3 text-sky-300 shrink-0" />
-                <span className="truncate">{isBn ? 'বৃষ্টি সম্ভাবনা' : 'Rain Risk'}</span>
+            <div className="flex items-center gap-2 min-w-0 border-l border-white/20 pl-2">
+              <Wind className="w-5 h-5 stroke-[1.75] text-[#D9E8A0] shrink-0" />
+              <div className="min-w-0">
+                <span className="block text-[12px] text-white/75 leading-none truncate">
+                  {isBn ? 'বাতাস' : 'Wind'}
+                </span>
+                <span className="block font-semibold font-mono-tabular text-white leading-tight mt-0.5 truncate">
+                  {isBn ? `${toBnDigits(weather.windSpeed)} কিমি` : `${weather.windSpeed} km/h`}
+                </span>
               </div>
-              <p className="font-bold font-mono-tabular text-sm text-[#BFE84C] mt-0.5 truncate">
-                {isBn ? `${toBnDigits(weather.rainChance)}%` : `${weather.rainChance}%`}
-              </p>
             </div>
 
-            <div className="min-w-0 border-l border-white/20 pl-2.5">
-              <div className="flex items-center gap-1 text-[10px] text-white/75 font-medium">
-                <Wind className="w-3 h-3 text-teal-200 shrink-0" />
-                <span className="truncate">{isBn ? 'বাতাস' : 'Wind'}</span>
+            <div className="flex items-center gap-2 min-w-0 border-l border-white/20 pl-2">
+              <Activity className="w-5 h-5 stroke-[1.75] text-[#D9E8A0] shrink-0" />
+              <div className="min-w-0">
+                <span className="block text-[12px] text-white/75 leading-none truncate">
+                  {isBn ? 'NDVI সূচক' : 'NDVI'}
+                </span>
+                <span className="block font-semibold font-mono-tabular text-white leading-tight mt-0.5">
+                  {isBn ? toBnDigits(landData.ndvi.toFixed(2)) : landData.ndvi.toFixed(2)}
+                </span>
               </div>
-              <p className="font-bold font-mono-tabular text-sm text-white mt-0.5 truncate">
-                {isBn ? `${toBnDigits(weather.windSpeed)} কিমি/ঘ` : `${weather.windSpeed} km/h`}
-              </p>
             </div>
           </div>
-        </div>
-
-        {/* Subtle Soil & AEZ Badge Above Telemetry Card */}
-        <div className="mt-auto self-start max-w-full rounded-2xl bg-black/38 backdrop-blur-md border border-white/20 px-3.5 py-2 shadow-lg">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#BFE84C]">
-            {isBn ? landData.aezNameBn : landData.aezNameEn}
-          </p>
-          <p className="text-xs font-bold text-white/95 truncate mt-0.5">
-            {isBn ? landData.soilTextureBn : landData.soilTextureEn}
-          </p>
         </div>
       </div>
 
-      {/* BOTTOM 2x2 FROSTED GLASS TELEMETRY CARD */}
-      <div className="relative z-20 p-3.5 sm:p-4 pt-0">
-        <div className="rounded-[26px] bg-black/28 backdrop-blur-xl border border-white/22 p-2.5 grid grid-cols-2 gap-2.5 shadow-2xl">
+      {/* 2x2 Flat Field Metric Grid with Explicit Status Labels + Progress Bars */}
+      <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+        <div className="grid grid-cols-2 gap-4">
           {telemetryTiles.map((tile) => {
             const Icon = tile.icon;
+            const meta = STATUS_META[tile.status];
+            const StatusIcon = meta.Icon;
             return (
               <div
                 key={tile.id}
-                className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/18 px-3.5 py-3 flex flex-col justify-between gap-2 transition-colors"
+                className="rounded-[12px] bg-[var(--kg-surface-subtle)] border border-[var(--kg-border)] p-4 flex flex-col justify-between gap-2 transition-colors duration-200"
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-8 h-8 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                    <Icon className={`w-4 h-4 ${tile.accentClass}`} />
-                  </span>
-                  <span className="text-xs font-medium text-white/85 truncate">
-                    {tile.label}
+                <div className="flex items-center justify-between gap-2">
+                  <Icon className={`w-5 h-5 stroke-[1.75] shrink-0 ${meta.textClass}`} />
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold leading-none whitespace-nowrap ${meta.badgeClass}`}
+                  >
+                    <StatusIcon className="w-3.5 h-3.5 stroke-[2] shrink-0" />
+                    <span>{isBn ? meta.labelBn : meta.labelEn}</span>
                   </span>
                 </div>
-                <span className="text-2xl font-bold font-mono-tabular text-white leading-none">
-                  {tile.value}
-                </span>
+
+                <div>
+                  <p className="text-[28px] font-bold font-mono-tabular text-[var(--kg-text)] leading-tight">
+                    {tile.value}
+                  </p>
+                  <p className="text-[14px] font-normal text-[var(--kg-text-muted)] truncate">
+                    {tile.label}
+                  </p>
+                </div>
+
+                <div className="w-full h-1.5 rounded-full bg-black/8 dark:bg-white/12 overflow-hidden">
+                  <div
+                    style={{ width: `${tile.barPct}%` }}
+                    className={`h-full rounded-full transition-all duration-300 ${meta.barClass}`}
+                  />
+                </div>
               </div>
             );
           })}
         </div>
+
+        <p className="text-[14px] text-[var(--kg-text-muted)] truncate">
+          {isBn ? landData.aezNameBn : landData.aezNameEn}
+        </p>
       </div>
     </section>
   );

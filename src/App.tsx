@@ -1,20 +1,17 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { 
   Satellite, 
   Scan, 
-  ArrowRight, 
   TrendingUp, 
   BookOpen, 
   ChevronRight,
   User,
   MapPin,
-  Loader2,
   PlayCircle,
   Home,
   Grid,
   Calculator,
-  Bot,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -32,24 +29,11 @@ import {
 import { 
   getRealtimeAgronomicUpdates, 
   generateDailyWeatherNotifications, 
-  triggerNativePushNotification 
+  triggerNativePushNotification,
+  toBnDigits,
 } from './utils/agronomicEngine';
 import { Navbar } from './components/Navbar';
 import { BottomNav } from './components/BottomNav';
-import { BangladeshDistrictMap } from './components/BangladeshDistrictMap';
-import { LeafDiseaseScanner } from './components/LeafDiseaseScanner';
-import { GeminiChatbotDrawer } from './components/GeminiChatbotDrawer';
-import { NasaEarthView } from './components/NasaEarthView';
-import { PlantingWindowAdvisory } from './components/PlantingWindowAdvisory';
-import { HubView } from './components/HubView';
-import { CropInfoView } from './components/CropInfoView';
-import { SoilTestView } from './components/SoilTestView';
-import { MarketPriceView } from './components/MarketPriceView';
-import { YieldMaxWizard } from './components/YieldMaxWizard';
-import { FarmerProfileView } from './components/FarmerProfileView';
-import { SuppliesCalculator } from './components/SuppliesCalculator';
-import { NotificationsModal } from './components/NotificationsModal';
-import { SettingsModal, AppTheme } from './components/SettingsModal';
 import { LoginScreen } from './components/LoginScreen';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { DynamicIconPic } from './components/DynamicIconPic';
@@ -59,17 +43,72 @@ import {
   MyFieldsShowcaseCard,
   MyCultivationHubCard,
   TodayActivitiesCard,
-  CropHealthTimelineCard,
   WeatherAnalysisInsightCard,
 } from './components/CultiveqWidgets';
 import { testConnection, ensureAuthenticatedUser, auth } from './lib/firebase';
 import { signOut } from 'firebase/auth';
 import { saveFarmerProfileToFirestore, fetchFarmerProfileFromFirestore } from './lib/firestoreService';
-import { RonguGuideOverlay } from './components/RonguGuide';
+
+const BangladeshDistrictMap = lazy(() =>
+  import('./components/BangladeshDistrictMap').then((m) => ({ default: m.BangladeshDistrictMap }))
+);
+const LeafDiseaseScanner = lazy(() =>
+  import('./components/LeafDiseaseScanner').then((m) => ({ default: m.LeafDiseaseScanner }))
+);
+const GeminiChatbotDrawer = lazy(() =>
+  import('./components/GeminiChatbotDrawer').then((m) => ({ default: m.GeminiChatbotDrawer }))
+);
+const NasaEarthView = lazy(() =>
+  import('./components/NasaEarthView').then((m) => ({ default: m.NasaEarthView }))
+);
+const PlantingWindowAdvisory = lazy(() =>
+  import('./components/PlantingWindowAdvisory').then((m) => ({ default: m.PlantingWindowAdvisory }))
+);
+const HubView = lazy(() =>
+  import('./components/HubView').then((m) => ({ default: m.HubView }))
+);
+const CropInfoView = lazy(() =>
+  import('./components/CropInfoView').then((m) => ({ default: m.CropInfoView }))
+);
+const SoilTestView = lazy(() =>
+  import('./components/SoilTestView').then((m) => ({ default: m.SoilTestView }))
+);
+const MarketPriceView = lazy(() =>
+  import('./components/MarketPriceView').then((m) => ({ default: m.MarketPriceView }))
+);
+const YieldMaxWizard = lazy(() =>
+  import('./components/YieldMaxWizard').then((m) => ({ default: m.YieldMaxWizard }))
+);
+const FarmerProfileView = lazy(() =>
+  import('./components/FarmerProfileView').then((m) => ({ default: m.FarmerProfileView }))
+);
+const SuppliesCalculator = lazy(() =>
+  import('./components/SuppliesCalculator').then((m) => ({ default: m.SuppliesCalculator }))
+);
+const NotificationsModal = lazy(() =>
+  import('./components/NotificationsModal').then((m) => ({ default: m.NotificationsModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const RonguGuideOverlay = lazy(() =>
+  import('./components/RonguGuide').then((m) => ({ default: m.RonguGuideOverlay }))
+);
+
+import type { AppTheme } from './components/SettingsModal';
+
+const ViewSkeleton: React.FC = () => (
+  <div className="space-y-6 animate-kg-fade-in" aria-busy="true">
+    <div className="kg-skeleton h-32 w-full rounded-[20px]" />
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="kg-skeleton h-48 w-full rounded-[20px]" />
+      <div className="kg-skeleton h-48 w-full rounded-[20px]" />
+    </div>
+  </div>
+);
 
 export function App() {
   // App Global State
-  const [isFirebaseConnected, setIsFirebaseConnected] = useState<boolean>(false);
   const [isMapsQuotaExceeded, setIsMapsQuotaExceeded] = useState<boolean>(false);
 
   useEffect(() => {
@@ -187,10 +226,27 @@ export function App() {
   const [chatTopic, setChatTopic] = useState<string | null>(null);
   const [showAiPresenceBubble, setShowAiPresenceBubble] = useState<boolean>(false);
   const [isRonguGuideOpen, setIsRonguGuideOpen] = useState<boolean>(false);
+  const [shouldMountRongu, setShouldMountRongu] = useState<boolean>(false);
+
+  // Defer 3D Rongu WebGL initialization until after initial paint / browser idle
+  useEffect(() => {
+    if (!currentUser) return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => setShouldMountRongu(true), { timeout: 1500 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setShouldMountRongu(true), 900);
+    return () => window.clearTimeout(timer);
+  }, [currentUser]);
 
   const handleStartRonguGuide = useCallback(() => {
     setIsChatOpen(false);
     setShowAiPresenceBubble(false);
+    setShouldMountRongu(true);
     setIsRonguGuideOpen(true);
   }, []);
 
@@ -243,7 +299,6 @@ export function App() {
     liveWeather,
     isLive: isWeatherLive,
     isLoading: isWeatherLoading,
-    isGpsWeather,
   } = useLiveWeather(effectiveDistrict);
 
   // Sync real-time daily notifications based on weather
@@ -353,46 +408,57 @@ export function App() {
     setCurrentUser(null);
   };
 
-  // Firebase initialization, server connection test and auth session setup
+  // Firebase initialization, server connection test and auth session setup (runs once per session)
+  const firebaseInitRef = useRef<string | null>(null);
+  const currentUserRef = useRef<FarmerUser | null>(currentUser);
+  currentUserRef.current = currentUser;
+
   useEffect(() => {
+    const userKey = currentUser?.phone || currentUser?.name || '__guest__';
+    if (firebaseInitRef.current === userKey) return;
+    firebaseInitRef.current = userKey;
+
     let isMounted = true;
-    testConnection().then((connected) => {
-      if (isMounted) {
-        setIsFirebaseConnected(connected);
-      }
-    }).catch(() => {
-      if (isMounted) setIsFirebaseConnected(false);
-    });
+    const timer = window.setTimeout(() => {
+      testConnection().catch(() => {});
 
-    ensureAuthenticatedUser().then((user) => {
-      if (user && currentUser) {
-        saveFarmerProfileToFirestore({
-          name: currentUser.name,
-          phone: currentUser.phone,
-          district: currentUser.district,
-          farmSizeAcres: parseFloat(currentUser.landSize) || 0,
-          photoUrl: currentUser.photoUrl,
-          bio: currentUser.bio,
-          primaryCrops: currentUser.primaryCrops,
-          experienceYears: currentUser.experienceYears ? parseInt(currentUser.experienceYears, 10) : undefined,
-        }).catch((e) => console.warn('Firestore profile sync note:', e));
+      ensureAuthenticatedUser()
+        .then((user) => {
+          const active = currentUserRef.current;
+          if (user && active) {
+            saveFarmerProfileToFirestore({
+              name: active.name,
+              phone: active.phone,
+              district: active.district,
+              farmSizeAcres: parseFloat(active.landSize) || 0,
+              photoUrl: active.photoUrl,
+              bio: active.bio,
+              primaryCrops: active.primaryCrops,
+              experienceYears: active.experienceYears ? parseInt(active.experienceYears, 10) : undefined,
+            }).catch((e) => console.warn('Firestore profile sync note:', e));
 
-        fetchFarmerProfileFromFirestore().then((prof) => {
-          if (prof && prof.photoUrl && !currentUser.photoUrl && isMounted) {
-            const updated = { ...currentUser, photoUrl: prof.photoUrl };
-            try {
-              localStorage.setItem('krishi_farmer_user', JSON.stringify(updated));
-            } catch {}
-            setCurrentUser(updated);
+            fetchFarmerProfileFromFirestore()
+              .then((prof) => {
+                const latest = currentUserRef.current;
+                if (prof && prof.photoUrl && latest && !latest.photoUrl && isMounted) {
+                  const updated = { ...latest, photoUrl: prof.photoUrl };
+                  try {
+                    localStorage.setItem('krishi_farmer_user', JSON.stringify(updated));
+                  } catch {}
+                  setCurrentUser(updated);
+                }
+              })
+              .catch((e) => console.warn('Profile fetch note:', e));
           }
-        }).catch((e) => console.warn('Profile fetch note:', e));
-      }
-    }).catch((e) => console.warn('Auth note:', e));
+        })
+        .catch((e) => console.warn('Auth note:', e));
+    }, 350);
 
     return () => {
       isMounted = false;
+      window.clearTimeout(timer);
     };
-  }, [currentUser]);
+  }, [currentUser?.phone, currentUser?.name]);
 
   // Auto-launch Rongu portal tour once on first login to Home
   useEffect(() => {
@@ -443,9 +509,6 @@ export function App() {
 
   // Live Date for the logged-in Farmer's district
   const liveDate = getLiveDateDisplay(language === 'bn');
-  const toBnDigits = (val: number | string) =>
-    String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
-
   const weatherTheme = resolveWeatherVisualTheme({
     conditionEn: currentWeather.conditionEn,
     iconSrc: currentWeather.iconSrc,
@@ -468,25 +531,7 @@ export function App() {
   const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 
   const appShell = (
-    <div className="min-h-screen w-full relative overflow-x-clip text-[#0F172A] dark:text-slate-100 flex flex-col selection:bg-[#4E9F3D] selection:text-white">
-      {/* Full-UI Day (Sun + Crop Field) & Night (Moon + Crop Field) Backdrop */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <img
-          src={isNight ? nightMoonCropImg : daySunnyCropImg}
-          alt=""
-          referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover object-center transition-opacity duration-700 ${
-            isNight ? 'opacity-78' : 'opacity-75'
-          }`}
-        />
-        <div
-          className={`absolute inset-0 transition-colors duration-700 ${
-            isNight
-              ? 'bg-gradient-to-b from-[#04101D]/45 via-[#051B14]/35 to-[#03100A]/62'
-              : 'bg-gradient-to-b from-sky-100/45 via-emerald-50/32 to-emerald-100/55'
-          }`}
-        />
-      </div>
+    <div className="min-h-screen w-full relative overflow-x-clip bg-[var(--kg-bg)] text-[var(--kg-text)] flex flex-col selection:bg-[#1F6F50] selection:text-white transition-colors duration-200">
       {isMapsQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -515,367 +560,214 @@ export function App() {
           setIsChatOpen(true);
         }}
         onOpenGuide={handleStartRonguGuide}
-        activeDistrict={effectiveDistrict}
-        onClickDistrict={() => setCurrentTab('nasa')}
-        isFirebaseConnected={isFirebaseConnected}
         isNight={isNight}
         onToggleDayNight={handleToggleDayNight}
       />
 
-      {/* Responsive Desktop Shell: Sticky Left Glass Sidebar + Main Glass Bento Workspace */}
-      <div className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:flex lg:items-start lg:gap-6">
-        {/* Desktop Persistent Left Glass Sidebar */}
-        <aside className="hidden lg:flex w-64 shrink-0 sticky top-[80px] self-start h-[calc(100vh-100px)] flex-col justify-between glass-panel rounded-3xl p-4 my-5">
-          <div className="space-y-4 overflow-y-auto pr-0.5">
-            {/* Compact Farmer Identity Card */}
-            <button
-              type="button"
-              onClick={() => setCurrentTab('profile')}
-              className="w-full text-left p-3 rounded-2xl glass-panel-subtle hover:bg-white/75 dark:hover:bg-white/10 flex items-center gap-3 transition-all cursor-pointer"
-            >
-              <div className="w-10 h-10 rounded-full bg-[#0B5334] text-white flex items-center justify-center flex-shrink-0 overflow-hidden ring-2 ring-emerald-600/20 dark:ring-emerald-400/30">
-                {currentUser.photoUrl ? (
-                  <img
-                    src={currentUser.photoUrl}
-                    alt={currentUser.name}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <User className="w-5 h-5" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">{currentUser.name}</p>
-                <p className="text-[11px] text-[#0B5334] dark:text-emerald-300 font-semibold flex items-center gap-1 truncate mt-0.5">
-                  <MapPin className="w-3 h-3 flex-shrink-0" />
-                  <span className="truncate">{isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}</span>
-                </p>
-              </div>
-            </button>
-
-            {/* Primary Navigation */}
-            <nav className="space-y-1" aria-label="Desktop Navigation">
-              {desktopSidebarItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = currentTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCropId(undefined);
-                      setCurrentTab(item.id);
-                    }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                      isActive
-                        ? 'glass-hero-emerald text-white shadow-md'
-                        : 'text-slate-800 dark:text-slate-200 hover:bg-white/65 dark:hover:bg-white/10 hover:text-[#0B5334] dark:hover:text-emerald-300'
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#D8E9A8]' : 'text-slate-600 dark:text-slate-400'}`} />
-                    <span className="truncate">{isBn ? item.labelBn : item.labelEn}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Sidebar AI Agronomist Presence Panel */}
-          <div className="pt-3 border-t border-white/50 dark:border-white/15">
-            <div className="rounded-2xl glass-hero-emerald text-white p-3.5 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center flex-shrink-0">
-                  <Bot className="w-4 h-4 text-[#D8E9A8]" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-black truncate">{isBn ? 'এআই কৃষিবিদ সক্রিয়' : 'AI Agronomist Ready'}</p>
-                  <p className="text-[10px] text-emerald-100/80 truncate">
-                    {isBn ? 'সার, রোগ ও আবহাওয়া সহায়তা' : '24/7 crop & weather advice'}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setChatTopic(null);
-                  setIsChatOpen(true);
-                }}
-                className="w-full py-2 px-3 rounded-xl bg-[#D8E9A8] hover:bg-white text-[#0B3B24] text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>{isBn ? 'সরাসরি প্রশ্ন করুন' : 'Ask AI Now'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
+      {/* Responsive Desktop Shell: Slim Sidebar + Balanced Bento Workspace */}
+      <div className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:flex lg:items-start lg:gap-6">
+        {/* Slim Desktop Left Sidebar (light active state, zero duplicate profile/AI boxes) */}
+        <aside className="hidden lg:flex w-56 shrink-0 sticky top-[88px] self-start flex-col kg-card p-4 my-6">
+          <nav className="space-y-2" aria-label="Desktop Navigation">
+            {desktopSidebarItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCropId(undefined);
+                    setCurrentTab(item.id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`w-full flex items-center gap-3 px-4 h-11 rounded-full text-[14px] transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#1F6F50]/10 dark:bg-[#D9E8A0]/15 text-[#1F6F50] dark:text-[#D9E8A0] font-semibold'
+                      : 'text-[var(--kg-text-muted)] hover:bg-[var(--kg-surface-subtle)] hover:text-[var(--kg-text)] font-normal'
+                  }`}
+                >
+                  <Icon className="w-5 h-5 stroke-[1.75] shrink-0" />
+                  <span className="truncate">{isBn ? item.labelBn : item.labelEn}</span>
+                </button>
+              );
+            })}
+          </nav>
         </aside>
 
         {/* Main Screen Container */}
-        <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto pt-4 sm:pt-5 pb-28 sm:pb-32 lg:pb-12 overflow-x-clip">
+        <main className="flex-1 min-w-0 w-full mx-auto pt-6 pb-24 lg:pb-8 overflow-x-clip">
           {/* VIEW: HOME */}
           {currentTab === 'home' && (
-            <div className="space-y-5">
-              {/* Desktop Two-Column Bento Workspace */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* Primary Left Column (7 cols on Desktop — Center Screen Mockup Motif) */}
-                <div className="lg:col-span-7 space-y-5">
-                  {/* Rounded Sunset Paddy-Field Hero Card (Matches Center Screen Top Card) */}
-                  <div
-                    id="hero-todays-weather-widget"
-                    className="group w-full text-left rounded-[30px] text-white p-5 sm:p-6 transition-all duration-300 relative overflow-hidden border border-white/25 shadow-[0_24px_56px_-18px_rgba(4,28,16,0.45)]"
-                  >
-                    {/* Day Sun / Night Moon Crop Field Hero Image */}
-                    <img
-                      src={
-                        weatherTheme.mode === 'rainy' || weatherTheme.mode === 'storm'
-                          ? weatherTheme.sceneImage
-                          : isNight
-                          ? nightMoonCropImg
-                          : daySunnyCropImg
-                      }
-                      alt={
-                        isNight
-                          ? isBn
-                            ? 'রাতের চাঁদ ও সবুজ ফসলের ক্ষেত'
-                            : 'Moonlit night sky over green crop field'
-                          : isBn
-                          ? 'দিনের সূর্য ও সবুজ ফসলের ক্ষেত'
-                          : 'Bright sun over green crop field'
-                      }
-                      referrerPolicy="no-referrer"
-                      className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01] group-hover:scale-105 transition-transform duration-700 ease-out pointer-events-none"
-                    />
-                    <div
-                      className="absolute inset-0 bg-gradient-to-b from-black/38 via-black/12 to-black/58 pointer-events-none"
-                      aria-hidden="true"
-                    />
+            <div className="space-y-6 animate-kg-fade-in">
+              {/* 1. Primary Hero Card (Single high-quality image + large Scan Leaf CTA) */}
+              <div
+                id="hero-todays-weather-widget"
+                className="group w-full text-left rounded-[20px] text-white p-6 sm:p-8 relative overflow-hidden border border-[var(--kg-border)] shadow-[var(--kg-shadow-card)]"
+              >
+                <img
+                  src={
+                    weatherTheme.mode === 'rainy' || weatherTheme.mode === 'storm'
+                      ? weatherTheme.sceneImage
+                      : isNight
+                      ? nightMoonCropImg
+                      : daySunnyCropImg
+                  }
+                  alt={
+                    isNight
+                      ? isBn
+                        ? 'রাতের চাঁদ ও সবুজ ফসলের ক্ষেত'
+                        : 'Moonlit night sky over green crop field'
+                      : isBn
+                      ? 'দিনের সূর্য ও সবুজ ফসলের ক্ষেত'
+                      : 'Bright sun over green crop field'
+                  }
+                  referrerPolicy="no-referrer"
+                  fetchPriority="high"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+                />
+                <div
+                  className="absolute inset-0 bg-gradient-to-r from-[#14231C]/86 via-[#14231C]/62 to-[#14231C]/72 pointer-events-none"
+                  aria-hidden="true"
+                />
 
-                    {(weatherTheme.mode === 'rainy' || weatherTheme.mode === 'storm') && (
-                      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-55" aria-hidden="true">
-                        {[14, 30, 48, 66, 84].map((leftPct, idx) => (
-                          <span
-                            key={leftPct}
-                            style={{ left: `${leftPct}%`, animationDelay: `${idx * 0.22}s` }}
-                            className="animate-rain-drop absolute top-0 w-[1.5px] h-7 bg-gradient-to-b from-transparent via-sky-200 to-white/85 rounded-full"
+                {(weatherTheme.mode === 'rainy' || weatherTheme.mode === 'storm') && (
+                  <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-50" aria-hidden="true">
+                    {[14, 30, 48, 66, 84].map((leftPct, idx) => (
+                      <span
+                        key={leftPct}
+                        style={{ left: `${leftPct}%`, animationDelay: `${idx * 0.22}s` }}
+                        className="animate-rain-drop absolute top-0 w-[1.5px] h-7 bg-gradient-to-b from-transparent via-sky-200 to-white/85 rounded-full"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                <div className="relative z-10 space-y-6">
+                  {/* Single Farmer Identity & Single Location/Temp Pill */}
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentTab('profile')}
+                      className="flex items-center gap-3 min-w-0 text-left cursor-pointer"
+                    >
+                      <div className="w-11 h-11 rounded-full bg-[#1F6F50] border-2 border-white/70 overflow-hidden flex items-center justify-center shrink-0">
+                        {currentUser.photoUrl ? (
+                          <img
+                            src={currentUser.photoUrl}
+                            alt={currentUser.name}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
                           />
-                        ))}
+                        ) : (
+                          <User className="w-5 h-5 stroke-[1.75] text-white" />
+                        )}
                       </div>
-                    )}
-
-                    <div className="relative z-10 space-y-5">
-                      {/* Top Row inside Hero Card: Avatar + Greeting + Weather Pill */}
-                      <div className="flex items-center justify-between gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setCurrentTab('profile')}
-                          className="flex items-center gap-3 min-w-0 text-left cursor-pointer group/prof"
-                        >
-                          <div className="w-11 h-11 rounded-full bg-[#0B5334] border-2 border-white/75 shadow-md overflow-hidden flex items-center justify-center shrink-0">
-                            {currentUser.photoUrl ? (
-                              <img
-                                src={currentUser.photoUrl}
-                                alt={currentUser.name}
-                                referrerPolicy="no-referrer"
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <User className="w-5 h-5 text-white" />
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs text-white/85 font-medium leading-tight">
-                              {isBn ? 'হ্যালো' : 'Hi'} 👋
-                            </p>
-                            <p className="text-sm sm:text-base font-extrabold text-white truncate">
-                              {currentUser.name}
-                            </p>
-                          </div>
-                        </button>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => setCurrentTab('nasa')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/26 hover:bg-black/38 backdrop-blur-md border border-white/25 text-xs font-bold text-white transition-colors cursor-pointer"
-                            title={isBn ? 'আবহাওয়া ও স্যাটেলাইট দেখুন' : 'View Climate & Satellite'}
-                          >
-                            {isNight ? (
-                              <Moon className="w-3.5 h-3.5 text-amber-200 shrink-0" />
-                            ) : (
-                              <Sun className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                            )}
-                            <span className="font-mono-tabular">
-                              {isWeatherLoading && !isWeatherLive
-                                ? '--°C'
-                                : isBn
-                                ? `${toBnDigits(currentWeather.temp)}°C`
-                                : `${currentWeather.temp}°C`}
-                            </span>
-                            <span className="hidden sm:inline text-white/80">
-                              · {isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}
-                            </span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Main Welcome Headline inside Hero Card */}
-                      <div className="space-y-1">
-                        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight text-balance drop-shadow-sm">
-                          {isBn ? 'স্বাগতম স্মার্ট কৃষি গাইডে' : 'Welcome to Krishi Guide'}
-                        </h1>
-                        <p className="text-xs sm:text-sm text-emerald-100/90 font-medium drop-shadow-sm">
-                          {liveDate.fullDateFormatted} · {isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
+                      <div className="min-w-0">
+                        <p className="text-[14px] text-white/80 font-normal leading-tight">
+                          {isBn ? 'হ্যালো,' : 'Hello,'}
+                        </p>
+                        <p className="text-[16px] font-semibold text-white truncate leading-tight">
+                          {currentUser.name}
                         </p>
                       </div>
+                    </button>
 
-                      {/* Bottom Frosted 3-Column KPI Strip (Area | Humidity | Rain Chance) */}
-                      <div
-                        onClick={() => setCurrentTab('nasa')}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setCurrentTab('nasa');
-                          }
-                        }}
-                        className="rounded-2xl bg-black/26 hover:bg-black/36 backdrop-blur-xl border border-white/22 p-3.5 grid grid-cols-3 gap-2 sm:gap-4 transition-colors cursor-pointer"
-                      >
-                        <div className="min-w-0">
-                          <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'আবাদি জমি' : 'Area'}
-                          </span>
-                          <span className="block text-sm sm:text-base font-extrabold font-mono-tabular text-white mt-0.5 truncate">
-                            {(() => {
-                              const landVal = currentUser.landSize || '2.5';
-                              return isBn ? `${toBnDigits(landVal)} একর` : `${landVal} ac`;
-                            })()}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0 border-l border-white/15 pl-3">
-                          <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'আর্দ্রতা' : 'Humidity'}
-                          </span>
-                          <span className="block text-sm sm:text-base font-extrabold font-mono-tabular text-[#BFE84C] mt-0.5 truncate">
-                            {isWeatherLoading && !isWeatherLive
-                              ? '--%'
-                              : isBn
-                              ? `${toBnDigits(currentWeather.humidity)}%`
-                              : `${currentWeather.humidity}%`}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0 border-l border-white/15 pl-3">
-                          <span className="block text-[11px] font-medium text-white/75 truncate">
-                            {isBn ? 'বৃষ্টির সম্ভাবনা' : 'Rain Chance'}
-                          </span>
-                          <span className="block text-sm sm:text-base font-extrabold font-mono-tabular text-white mt-0.5 truncate">
-                            {isWeatherLoading && !isWeatherLive
-                              ? '--%'
-                              : isBn
-                              ? `${toBnDigits(currentWeather.rainChance)}%`
-                              : `${currentWeather.rainChance}%`}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentTab('nasa')}
+                      className="inline-flex items-center gap-2 px-4 h-10 rounded-full media-scrim-glass hover:bg-black/65 text-[14px] font-semibold text-white transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0"
+                      title={isBn ? 'আবহাওয়া ও স্যাটেলাইট দেখুন' : 'View Climate & Satellite'}
+                    >
+                      {isNight ? (
+                        <Moon className="w-5 h-5 stroke-[1.75] text-[#D9E8A0] shrink-0" />
+                      ) : (
+                        <Sun className="w-5 h-5 stroke-[1.75] text-[#D9E8A0] shrink-0" />
+                      )}
+                      {isWeatherLoading && !isWeatherLive ? (
+                        <span className="kg-skeleton-dark inline-block w-12 h-4" />
+                      ) : (
+                        <span className="font-mono-tabular">
+                          {isBn ? `${toBnDigits(currentWeather.temp)}°C` : `${currentWeather.temp}°C`}
+                        </span>
+                      )}
+                      <span className="text-white/60">·</span>
+                      <MapPin className="w-4 h-4 stroke-[1.75] text-white/85 shrink-0" />
+                      <span>{isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}</span>
+                    </button>
                   </div>
 
-                  {/* My Fields Category Filter + Photo Cards (Desktop Home Only) */}
-                  <div className="hidden lg:block">
-                    <MyFieldsShowcaseCard
-                      language={language}
-                      onSelectCrop={handleNavigateToCrop}
-                      onSeeAll={() => setCurrentTab('crops')}
-                    />
+                  {/* Hero Headline */}
+                  <div className="space-y-2 max-w-xl">
+                    <h1 className="text-[28px] font-bold tracking-tight text-white leading-tight text-balance">
+                      {isBn ? 'স্বাগতম স্মার্ট কৃষি গাইডে' : 'Welcome to Krishi Guide'}
+                    </h1>
+                    <p className="text-[16px] text-white/85 font-normal leading-relaxed">
+                      {liveDate.fullDateFormatted} · {isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
+                    </p>
                   </div>
 
-                  {/* Today's AI Suggestion */}
-                  <div id="tour-ai-suggestion">
-                    <TodaysAiSuggestionCard
-                      language={language}
-                      weather={currentWeather}
-                      district={effectiveDistrict}
-                      onNavigateTab={(tab) => setCurrentTab(tab)}
-                      onOpenChat={(topic) => {
-                        setChatTopic(topic || null);
-                        setIsChatOpen(true);
-                      }}
-                    />
-                  </div>
-
-                  {/* My Cultivation Hub (Desktop Home Only) */}
-                  <div className="hidden lg:block">
-                    <MyCultivationHubCard
-                      language={language}
-                      currentUser={currentUser}
-                      agronomicUpdates={agronomicUpdates}
-                      onSelectCrop={handleNavigateToCrop}
-                      onOpenHub={() => setCurrentTab('hub')}
-                    />
-                  </div>
-
-                  {/* 7-Day Weather Analysis Bar Chart & AI Weather Insight (Desktop Home Only) */}
-                  <div className="hidden lg:block">
-                    <WeatherAnalysisInsightCard
-                      language={language}
-                      liveWeather={liveWeather}
-                      fallbackWeather={currentWeather}
-                      onOpenNasa={() => setCurrentTab('nasa')}
-                      onOpenChat={(topic) => openChatWithTopic(topic || '')}
-                    />
-                  </div>
-
-                  {/* Quick Services Compact Glass Row */}
-                  <div id="tour-quick-services" className="space-y-2.5">
-                    <div className="flex items-center justify-between px-1">
-                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
-                        {isBn ? 'দ্রুত কৃষি সেবা' : 'Quick Agri Services'}
-                      </h2>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentTab('hub')}
-                        className="text-xs font-bold text-[#0B5334] dark:text-[#BFE84C] hover:underline cursor-pointer"
-                      >
-                        {isBn ? 'সব দেখুন →' : 'View all →'}
-                      </button>
+                  {/* Single KPI Strip over Image (Area | Humidity | Rain Chance) */}
+                  <div
+                    onClick={() => setCurrentTab('nasa')}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setCurrentTab('nasa');
+                      }
+                    }}
+                    className="rounded-[12px] media-scrim-glass hover:bg-black/62 p-4 grid grid-cols-3 gap-4 transition-colors duration-200 cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <span className="block text-[14px] font-normal text-white/80 truncate">
+                        {isBn ? 'আবাদি জমি' : 'Area'}
+                      </span>
+                      <span className="block text-[20px] font-bold font-mono-tabular text-white mt-0.5 truncate">
+                        {(() => {
+                          const landVal = currentUser.landSize || '2.5';
+                          return isBn ? `${toBnDigits(landVal)} একর` : `${landVal} ac`;
+                        })()}
+                      </span>
                     </div>
 
-                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-                      {[
-                        { id: 'scan', pic: 'disease', bn: 'রোগ স্ক্যান', en: 'Scan' },
-                        { id: 'crops', pic: 'crops', bn: 'ফসল তথ্য', en: 'Crops' },
-                        { id: 'soil', pic: 'soil', bn: 'মাটি পরীক্ষা', en: 'Soil' },
-                        { id: 'nasa', pic: 'weather', bn: 'আবহাওয়া', en: 'Climate' },
-                        { id: 'market', pic: 'market', bn: 'বাজারদর', en: 'Market' },
-                        { id: 'yield', pic: 'yield', bn: 'ফলন বৃদ্ধি', en: 'Yield' },
-                      ].map((svc) => (
-                        <button
-                          key={svc.id}
-                          type="button"
-                          onClick={() => setCurrentTab(svc.id)}
-                          className="p-3 glass-panel hover:bg-white/85 dark:hover:bg-white/10 hover:-translate-y-0.5 active:scale-[0.98] rounded-2xl text-center flex flex-col items-center justify-center transition-all group cursor-pointer"
-                        >
-                          <div className="w-10 h-10 rounded-full bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 flex items-center justify-center mb-1.5 overflow-hidden group-hover:scale-105 transition-transform">
-                            <DynamicIconPic
-                              name={svc.pic}
-                              alt={svc.en}
-                              className={svc.pic === 'weather' ? 'w-7 h-7 object-contain' : 'w-full h-full object-cover rounded-full'}
-                            />
-                          </div>
-                          <span className="text-[11px] font-bold text-slate-900 dark:text-white leading-tight truncate w-full">
-                            {isBn ? svc.bn : svc.en}
-                          </span>
-                        </button>
-                      ))}
+                    <div className="min-w-0 border-l border-white/20 pl-4">
+                      <span className="block text-[14px] font-normal text-white/80 truncate">
+                        {isBn ? 'আর্দ্রতা' : 'Humidity'}
+                      </span>
+                      {isWeatherLoading && !isWeatherLive ? (
+                        <span className="kg-skeleton-dark block w-16 h-6 mt-1" />
+                      ) : (
+                        <span className="block text-[20px] font-bold font-mono-tabular text-[#D9E8A0] mt-0.5 truncate">
+                          {isBn ? `${toBnDigits(currentWeather.humidity)}%` : `${currentWeather.humidity}%`}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 border-l border-white/20 pl-4">
+                      <span className="block text-[14px] font-normal text-white/80 truncate">
+                        {isBn ? 'বৃষ্টির সম্ভাবনা' : 'Rain Chance'}
+                      </span>
+                      {isWeatherLoading && !isWeatherLive ? (
+                        <span className="kg-skeleton-dark block w-16 h-6 mt-1" />
+                      ) : (
+                        <span className="block text-[20px] font-bold font-mono-tabular text-white mt-0.5 truncate">
+                          {isBn ? `${toBnDigits(currentWeather.rainChance)}%` : `${currentWeather.rainChance}%`}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
+              </div>
 
-                {/* Right Column (5 cols on Desktop — Right Screen Aerial Field Motif) */}
-                <div className="lg:col-span-5 space-y-5">
-                  {/* Interactive Aerial Crop Field Twin (Matches Right Screen Mockup) */}
+              {/* 2. Right Below Hero: Today's Field Activities + Live Field Metrics */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-7">
+                  <TodayActivitiesCard language={language} weather={currentWeather} />
+                </div>
+                <div className="lg:col-span-5">
                   <MyFieldAerialCard
                     language={language}
                     district={effectiveDistrict}
@@ -883,23 +775,103 @@ export function App() {
                     onSelectCrop={handleNavigateToCrop}
                     onOpenSatelliteMap={() => setCurrentTab('nasa')}
                   />
+                </div>
+              </div>
 
-                  {/* Today Activities Interactive Checklist (Desktop Home Only) */}
-                  <div className="hidden lg:block">
-                    <TodayActivitiesCard language={language} weather={currentWeather} />
-                  </div>
+              {/* 3. AI Suggestions */}
+              <div id="tour-ai-suggestion">
+                <TodaysAiSuggestionCard
+                  language={language}
+                  weather={currentWeather}
+                  district={effectiveDistrict}
+                  onNavigateTab={(tab) => setCurrentTab(tab)}
+                  onOpenChat={(topic) => {
+                    setChatTopic(topic || null);
+                    setIsChatOpen(true);
+                  }}
+                />
+              </div>
 
-                  {/* Crop Health Timeline Circular Ring & Farm Land (Desktop Home Only) */}
-                  <div className="hidden lg:block">
-                    <CropHealthTimelineCard
-                      language={language}
-                      currentUser={currentUser}
-                      onNavigateTab={(tab) => setCurrentTab(tab)}
-                    />
-                  </div>
+              {/* 4. Quick Agri Services Flat Grid */}
+              <section id="tour-quick-services" className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="text-[20px] font-bold text-[var(--kg-text)] tracking-tight leading-tight">
+                    {isBn ? 'দ্রুত কৃষি সেবা' : 'Quick Agri Services'}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentTab('hub')}
+                    className="text-[14px] font-semibold text-[#1F6F50] dark:text-[#D9E8A0] hover:underline cursor-pointer whitespace-nowrap"
+                  >
+                    {isBn ? 'সব দেখুন' : 'View all'}
+                  </button>
+                </div>
 
-                  {/* Interactive 64-District Bangladesh Google Satellite Map (Desktop Home Only) */}
-                  <div className="hidden lg:block">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                  {[
+                    { id: 'scan', pic: 'disease', bn: 'রোগ স্ক্যান', en: 'Scan' },
+                    { id: 'crops', pic: 'crops', bn: 'ফসল তথ্য', en: 'Crops' },
+                    { id: 'soil', pic: 'soil', bn: 'মাটি পরীক্ষা', en: 'Soil' },
+                    { id: 'nasa', pic: 'weather', bn: 'আবহাওয়া', en: 'Climate' },
+                    { id: 'market', pic: 'market', bn: 'বাজারদর', en: 'Market' },
+                    { id: 'yield', pic: 'yield', bn: 'ফলন বৃদ্ধি', en: 'Yield' },
+                  ].map((svc) => (
+                    <button
+                      key={svc.id}
+                      type="button"
+                      onClick={() => setCurrentTab(svc.id)}
+                      className="kg-card kg-card-interactive p-4 text-center flex flex-col items-center justify-center gap-2 cursor-pointer group active:scale-[0.98]"
+                    >
+                      <div className="w-12 h-12 rounded-full bg-[var(--kg-surface-subtle)] border border-[var(--kg-border)] flex items-center justify-center overflow-hidden">
+                        <DynamicIconPic
+                          name={svc.pic}
+                          alt={svc.en}
+                          className={svc.pic === 'weather' ? 'w-8 h-8 object-contain' : 'w-full h-full object-cover rounded-full'}
+                        />
+                      </div>
+                      <span className="text-[14px] font-semibold text-[var(--kg-text)] leading-tight truncate w-full">
+                        {isBn ? svc.bn : svc.en}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* 5. Crop Guides Showcase (Desktop Home) */}
+              <div className="hidden lg:block">
+                <MyFieldsShowcaseCard
+                  language={language}
+                  onSelectCrop={handleNavigateToCrop}
+                  onSeeAll={() => setCurrentTab('crops')}
+                />
+              </div>
+
+              {/* 6. Cultivation Hub + 7-Day Weather Analysis (Desktop Home) */}
+              <div className="hidden lg:grid lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-6">
+                  <MyCultivationHubCard
+                    language={language}
+                    currentUser={currentUser}
+                    agronomicUpdates={agronomicUpdates}
+                    onSelectCrop={handleNavigateToCrop}
+                    onOpenHub={() => setCurrentTab('hub')}
+                  />
+                </div>
+                <div className="lg:col-span-6">
+                  <WeatherAnalysisInsightCard
+                    language={language}
+                    liveWeather={liveWeather}
+                    fallbackWeather={currentWeather}
+                    onOpenNasa={() => setCurrentTab('nasa')}
+                    onOpenChat={(topic) => openChatWithTopic(topic || '')}
+                  />
+                </div>
+              </div>
+
+              {/* 7. Map + Orbital Banner + Calculator + Awareness Video */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="hidden lg:block lg:col-span-6">
+                  <Suspense fallback={<div className="kg-skeleton h-80 w-full rounded-[20px]" />}>
                     <BangladeshDistrictMap
                       language={language}
                       selectedDistrict={effectiveDistrict}
@@ -909,46 +881,55 @@ export function App() {
                       liveTemp={currentWeather.temp}
                       liveCondition={isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
                     />
-                  </div>
+                  </Suspense>
+                </div>
 
-                  {/* Orbital Glass Satellite Telemetry Card */}
+                <div className="lg:col-span-6 space-y-6">
+                  {/* Satellite Telemetry Banner */}
                   <div
                     id="nasa-earth-data-banner"
                     onClick={() => setCurrentTab('nasa')}
-                    className="relative rounded-3xl p-4 sm:p-5 glass-dark-orbital hover:brightness-110 transition-all duration-300 cursor-pointer flex items-center justify-between group overflow-hidden text-white"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setCurrentTab('nasa');
+                      }
+                    }}
+                    className="relative rounded-[20px] p-6 bg-[#14231C] border border-[var(--kg-border)] shadow-[var(--kg-shadow-card)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 group overflow-hidden text-white"
                   >
                     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
                       <img
                         src="/images/satellite_earth.jpg"
                         alt="NASA Satellite Earth Imagery"
+                        loading="eager"
+                        decoding="async"
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-center opacity-40 group-hover:scale-105 transition-transform duration-700 ease-out"
+                        className="w-full h-full object-cover object-center opacity-35"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-r from-[#061813]/72 via-[#07211A]/62 to-[#092926]/55" />
+                      <div className="absolute inset-0 bg-[#14231C]/72" />
                     </div>
 
-                    <div className="relative z-10 flex items-center justify-between w-full gap-3">
-                      <div className="flex items-center space-x-3.5 min-w-0">
-                        <div className="w-11 h-11 rounded-full bg-white/12 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/25 group-hover:scale-105 transition-transform">
-                          <Satellite className="w-5 h-5 text-[#BFE84C]" />
+                    <div className="relative z-10 flex items-center justify-between w-full gap-4">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div className="w-11 h-11 rounded-full media-scrim-glass flex items-center justify-center shrink-0">
+                          <Satellite className="w-5 h-5 stroke-[1.75] text-[#D9E8A0]" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[10px] font-mono-tabular uppercase tracking-widest text-[#BFE84C] font-semibold truncate">
-                            MODIS MOD13Q1 · NASA POWER · IMERG
-                          </p>
-                          <h3 className="font-extrabold text-sm text-white tracking-tight truncate mt-0.5">
+                          <h3 className="font-bold text-[16px] text-white tracking-tight truncate">
                             {isBn ? 'স্যাটেলাইট আর্থ কনসোল' : 'Satellite Observation Console'}
                           </h3>
-                          <p className="text-xs text-emerald-100/80 truncate">
+                          <p className="text-[14px] text-white/80 truncate mt-0.5">
                             {isBn
-                              ? `${getDistrictNameBn(effectiveDistrict)} জেলার স্যাটেলাইট ঝুঁকি ও ফসল মান`
+                              ? 'লাইভ স্যাটেলাইট ঝুঁকি ও ফসল মান'
                               : `Live telemetry & crop suitability for ${effectiveDistrict}`}
                           </p>
                         </div>
                       </div>
 
-                      <div className="w-8 h-8 rounded-full bg-white/12 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shrink-0 group-hover:bg-[#BFE84C] group-hover:text-slate-950 transition-all">
-                        <ChevronRight className="w-4 h-4" />
+                      <div className="w-10 h-10 rounded-full media-scrim-glass text-white flex items-center justify-center shrink-0 group-hover:bg-[#D9E8A0] group-hover:text-[#14231C] transition-colors duration-200">
+                        <ChevronRight className="w-5 h-5 stroke-[1.75]" />
                       </div>
                     </div>
                   </div>
@@ -957,62 +938,69 @@ export function App() {
                   <div
                     id="supplies-profit-calculator-banner"
                     onClick={() => setCurrentTab('supplies')}
-                    className="glass-panel rounded-2xl p-4 hover:bg-white/85 dark:hover:bg-white/10 transition-all cursor-pointer flex items-center justify-between group gap-3"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setCurrentTab('supplies');
+                      }
+                    }}
+                    className="kg-card kg-card-interactive p-6 cursor-pointer flex items-center justify-between group gap-4"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-full glass-hero-emerald text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                        <TrendingUp className="w-4 h-4 text-[#BFE84C]" />
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className="w-11 h-11 rounded-full bg-[#1F6F50]/10 dark:bg-[#D9E8A0]/15 text-[#1F6F50] dark:text-[#D9E8A0] flex items-center justify-center shrink-0">
+                        <TrendingUp className="w-5 h-5 stroke-[1.75]" />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-[#0B5334] dark:group-hover:text-[#BFE84C] transition-colors truncate">
+                        <h3 className="font-bold text-[16px] text-[var(--kg-text)] truncate">
                           {isBn ? 'উপকরণ খরচ ও লাভ-ক্ষতি হিসাব' : 'Supplies & Profit Calculator'}
                         </h3>
-                        <p className="text-[11px] text-slate-600 dark:text-emerald-100/70 mt-0.5 truncate">
+                        <p className="text-[14px] text-[var(--kg-text-muted)] mt-0.5 truncate">
                           {isBn
                             ? 'সার, বীজ ক্রয় ও ফসলের লাভ/ক্ষতি হিসাব'
                             : 'Fertilizer, seed costs & net profit tracking'}
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-5 h-5 stroke-[1.75] text-[var(--kg-text-muted)] group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" />
                   </div>
 
                   {/* Monthly Awareness Video Card */}
                   {MONTHLY_AWARENESS_VIDEOS[0] && (() => {
                     const video = MONTHLY_AWARENESS_VIDEOS[0];
                     return (
-                      <div className="glass-panel rounded-3xl overflow-hidden">
-                        <div className="px-4 py-3 border-b border-slate-900/10 dark:border-white/12 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-8 h-8 rounded-full glass-hero-emerald text-[#BFE84C] flex items-center justify-center shrink-0">
-                              <PlayCircle className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
-                                {isBn ? 'এই মাসের সচেতনতামূলক ভিডিও' : 'Monthly Awareness Video'}
-                              </h3>
-                              <p className="text-[11px] text-slate-600 dark:text-emerald-100/70 truncate">
-                                {isBn ? video.monthBn : video.monthEn} · {isBn ? 'রোগ প্রতিরোধ' : 'Disease Prevention'}
-                              </p>
-                            </div>
+                      <div className="kg-card overflow-hidden">
+                        <div className="px-6 py-4 border-b border-[var(--kg-border)] flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-full bg-[#1F6F50]/10 dark:bg-[#D9E8A0]/15 text-[#1F6F50] dark:text-[#D9E8A0] flex items-center justify-center shrink-0">
+                            <PlayCircle className="w-5 h-5 stroke-[1.75]" />
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="font-bold text-[16px] text-[var(--kg-text)] truncate">
+                              {isBn ? 'এই মাসের সচেতনতামূলক ভিডিও' : 'Monthly Awareness Video'}
+                            </h3>
+                            <p className="text-[14px] text-[var(--kg-text-muted)] truncate">
+                              {isBn ? video.monthBn : video.monthEn} · {isBn ? 'রোগ প্রতিরোধ' : 'Disease Prevention'}
+                            </p>
                           </div>
                         </div>
 
                         <div className="bg-black w-full aspect-video">
                           <video
                             src={video.videoUrl}
+                            poster="/images/crop_rice.jpg"
                             controls
                             playsInline
-                            preload="metadata"
+                            preload="none"
                             className="w-full h-full object-contain"
                           />
                         </div>
 
-                        <div className="p-4 space-y-1.5">
-                          <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white leading-snug">
+                        <div className="p-6 space-y-2">
+                          <h4 className="font-semibold text-[16px] text-[var(--kg-text)] leading-snug">
                             {isBn ? video.titleBn : video.titleEn}
                           </h4>
-                          <p className="text-[11px] text-slate-600 dark:text-emerald-100/75 leading-relaxed line-clamp-2">
+                          <p className="text-[14px] text-[var(--kg-text-muted)] leading-relaxed line-clamp-2">
                             {isBn ? video.summaryBn : video.summaryEn}
                           </p>
                         </div>
@@ -1024,183 +1012,201 @@ export function App() {
             </div>
           )}
 
-        {/* VIEW: HUB / SERVICES (Screenshots 10) */}
-        {currentTab === 'hub' && (
-          <HubView
+        <Suspense fallback={<ViewSkeleton />}>
+          {/* VIEW: HUB / SERVICES */}
+          {currentTab === 'hub' && (
+            <HubView
+              language={language}
+              onChangeLanguage={handleLanguageChange}
+              currentDistrict={currentUser.district}
+              onChangeDistrict={handleDistrictChange}
+              theme={theme}
+              onChangeTheme={setTheme}
+              onSelectService={(serviceId) => {
+                if (serviceId === 'disease') setCurrentTab('scan');
+                else if (serviceId === 'weather') setCurrentTab('nasa');
+                else if (serviceId === 'planting') setCurrentTab('planting');
+                else if (serviceId === 'crops') setCurrentTab('crops');
+                else if (serviceId === 'soil') setCurrentTab('soil');
+                else if (serviceId === 'market') setCurrentTab('market');
+                else if (serviceId === 'yield') setCurrentTab('yield');
+                else if (serviceId === 'supplies') setCurrentTab('supplies');
+              }}
+              onOpenChat={() => {
+                setChatTopic(null);
+                setIsChatOpen(true);
+              }}
+            />
+          )}
+
+          {/* VIEW: DEDICATED PLANTING-WINDOW ADVISORY */}
+          {currentTab === 'planting' && (
+            <PlantingWindowAdvisory
+              language={language}
+              onBack={() => setCurrentTab('home')}
+              defaultDistrict={currentUser?.district || 'Rajshahi'}
+              onOpenChatWithTopic={openChatWithTopic}
+            />
+          )}
+
+          {/* VIEW: DEDICATED LEAF SCAN SCREEN */}
+          {currentTab === 'scan' && (
+            <LeafDiseaseScanner
+              language={language}
+              onOpenChatWithTopic={openChatWithTopic}
+              onBack={() => setCurrentTab('home')}
+            />
+          )}
+
+          {/* VIEW: DEDICATED NASA SATELLITE EARTH DATA */}
+          {currentTab === 'nasa' && (
+            <NasaEarthView
+              language={language}
+              onBack={() => setCurrentTab('home')}
+              selectedDistrict={effectiveDistrict}
+              onDistrictChange={handleDistrictChange}
+              onOpenChatWithTopic={openChatWithTopic}
+              onNavigateToCropGuide={handleNavigateToCrop}
+            />
+          )}
+
+          {/* VIEW: DEDICATED CROP ENCYCLOPEDIA */}
+          {currentTab === 'crops' && (
+            <CropInfoView
+              language={language}
+              onBack={() => setCurrentTab('home')}
+              selectedCropId={selectedCropId}
+              onOpenChatWithTopic={openChatWithTopic}
+            />
+          )}
+
+          {/* VIEW: DEDICATED SOIL TEST */}
+          {currentTab === 'soil' && (
+            <SoilTestView
+              language={language}
+              onBack={() => setCurrentTab('home')}
+              onOpenChatWithTopic={openChatWithTopic}
+            />
+          )}
+
+          {/* VIEW: DEDICATED MARKET PRICE */}
+          {currentTab === 'market' && (
+            <MarketPriceView
+              language={language}
+              onBack={() => setCurrentTab('home')}
+              onOpenChatWithTopic={openChatWithTopic}
+            />
+          )}
+
+          {/* VIEW: DEDICATED YIELD MAX WIZARD */}
+          {currentTab === 'yield' && (
+            <YieldMaxWizard
+              language={language}
+              onBack={() => setCurrentTab('home')}
+              onOpenChatWithTopic={openChatWithTopic}
+              district={currentUser.district}
+            />
+          )}
+
+          {/* VIEW: DEDICATED INPUT SUPPLIES CALCULATOR */}
+          {currentTab === 'supplies' && (
+            <SuppliesCalculator
+              language={language}
+              onBack={() => setCurrentTab('home')}
+              onOpenChatWithTopic={openChatWithTopic}
+              currentUser={currentUser}
+            />
+          )}
+
+          {/* VIEW: DEDICATED FARMER PROFILE */}
+          {currentTab === 'profile' && (
+            <FarmerProfileView
+              language={language}
+              user={currentUser}
+              onUpdateUser={handleUpdateUserProfile}
+              onOpenChatWithTopic={openChatWithTopic}
+              onOpenSettings={() => setIsSettingsOpen(true)}
+              onLogout={handleLogout}
+              onNavigateToTab={(tab: string) => setCurrentTab(tab)}
+            />
+          )}
+        </Suspense>
+        </main>
+      </div>
+
+      {/* PERSISTENT FREE-ROAMING 3D RONGU COMPANION (Idle-deferred mount) */}
+      {(shouldMountRongu || isRonguGuideOpen) && (
+        <Suspense fallback={null}>
+          <RonguGuideOverlay
+            isOpen={isRonguGuideOpen}
+            currentTab={currentTab}
+            language={language}
+            farmerName={currentUser?.name}
+            districtName={isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}
+            tempC={currentWeather.temp}
+            showGreetingBubble={showAiPresenceBubble && currentTab === 'home'}
+            isSuppressed={isChatOpen || isNotificationsOpen || isSettingsOpen}
+            onDismissGreetingBubble={() => setShowAiPresenceBubble(false)}
+            onStartTour={handleStartRonguGuide}
+            onOpenChat={() => {
+              setChatTopic(null);
+              setIsChatOpen(true);
+              setShowAiPresenceBubble(false);
+            }}
+            onClose={handleCloseRonguGuide}
+            onComplete={handleCloseRonguGuide}
+            onNavigateTab={(tab) => setCurrentTab(tab)}
+          />
+        </Suspense>
+      )}
+
+      {/* MODULE 3: GEMINI AI AGRONOMIST CHATBOT DRAWER */}
+      {isChatOpen && (
+        <Suspense fallback={null}>
+          <GeminiChatbotDrawer
+            isOpen={isChatOpen}
+            onClose={() => setIsChatOpen(false)}
+            language={language}
+            initialPrompt={chatTopic}
+            currentUser={currentUser}
+            activeDistrict={effectiveDistrict}
+            weatherCondition={isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
+            weatherTemp={currentWeather.temp}
+          />
+        </Suspense>
+      )}
+
+      {/* NOTIFICATIONS MODAL */}
+      {isNotificationsOpen && (
+        <Suspense fallback={null}>
+          <NotificationsModal
+            isOpen={isNotificationsOpen}
+            onClose={() => setIsNotificationsOpen(false)}
+            language={language}
+            notifications={notifications}
+            currentDistrict={effectiveDistrict}
+            onMarkAllAsRead={handleMarkAllNotificationsRead}
+            onRefreshDailyWeatherAlerts={() => syncWeatherNotifications(true)}
+            onOpenChatWithTopic={openChatWithTopic}
+          />
+        </Suspense>
+      )}
+
+      {/* GLOBAL SETTINGS MODAL */}
+      {isSettingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
             language={language}
             onChangeLanguage={handleLanguageChange}
             currentDistrict={currentUser.district}
             onChangeDistrict={handleDistrictChange}
             theme={theme}
             onChangeTheme={setTheme}
-            onSelectService={(serviceId) => {
-              if (serviceId === 'disease') setCurrentTab('scan');
-              else if (serviceId === 'weather') setCurrentTab('nasa');
-              else if (serviceId === 'planting') setCurrentTab('planting');
-              else if (serviceId === 'crops') setCurrentTab('crops');
-              else if (serviceId === 'soil') setCurrentTab('soil');
-              else if (serviceId === 'market') setCurrentTab('market');
-              else if (serviceId === 'yield') setCurrentTab('yield');
-              else if (serviceId === 'supplies') setCurrentTab('supplies');
-            }}
-            onOpenChat={() => {
-              setChatTopic(null);
-              setIsChatOpen(true);
-            }}
           />
-        )}
-
-        {/* VIEW: DEDICATED PLANTING-WINDOW ADVISORY (Killer Demo) */}
-        {currentTab === 'planting' && (
-          <PlantingWindowAdvisory
-            language={language}
-            onBack={() => setCurrentTab('home')}
-            defaultDistrict={currentUser?.district || 'Rajshahi'}
-            onOpenChatWithTopic={openChatWithTopic}
-          />
-        )}
-
-        {/* VIEW: DEDICATED LEAF SCAN SCREEN (Screenshots 7, 8, 9) */}
-        {currentTab === 'scan' && (
-          <LeafDiseaseScanner
-            language={language}
-            onOpenChatWithTopic={openChatWithTopic}
-            onBack={() => setCurrentTab('home')}
-          />
-        )}
-
-        {/* VIEW: DEDICATED NASA SATELLITE EARTH DATA */}
-        {currentTab === 'nasa' && (
-          <NasaEarthView
-            language={language}
-            onBack={() => setCurrentTab('home')}
-            selectedDistrict={effectiveDistrict}
-            onDistrictChange={handleDistrictChange}
-            onOpenChatWithTopic={openChatWithTopic}
-            onNavigateToCropGuide={handleNavigateToCrop}
-          />
-        )}
-
-        {/* VIEW: DEDICATED CROP ENCYCLOPEDIA */}
-        {currentTab === 'crops' && (
-          <CropInfoView
-            language={language}
-            onBack={() => setCurrentTab('home')}
-            selectedCropId={selectedCropId}
-            onOpenChatWithTopic={openChatWithTopic}
-          />
-        )}
-
-        {/* VIEW: DEDICATED SOIL TEST */}
-        {currentTab === 'soil' && (
-          <SoilTestView
-            language={language}
-            onBack={() => setCurrentTab('home')}
-            onOpenChatWithTopic={openChatWithTopic}
-          />
-        )}
-
-        {/* VIEW: DEDICATED MARKET PRICE */}
-        {currentTab === 'market' && (
-          <MarketPriceView
-            language={language}
-            onBack={() => setCurrentTab('home')}
-            onOpenChatWithTopic={openChatWithTopic}
-          />
-        )}
-
-        {/* VIEW: DEDICATED YIELD MAX WIZARD */}
-        {currentTab === 'yield' && (
-          <YieldMaxWizard
-            language={language}
-            onBack={() => setCurrentTab('home')}
-            onOpenChatWithTopic={openChatWithTopic}
-            district={currentUser.district}
-          />
-        )}
-
-        {/* VIEW: DEDICATED INPUT SUPPLIES CALCULATOR */}
-        {currentTab === 'supplies' && (
-          <SuppliesCalculator
-            language={language}
-            onBack={() => setCurrentTab('home')}
-            onOpenChatWithTopic={openChatWithTopic}
-            currentUser={currentUser}
-          />
-        )}
-
-        {/* VIEW: DEDICATED FARMER PROFILE */}
-        {currentTab === 'profile' && (
-          <FarmerProfileView
-            language={language}
-            user={currentUser}
-            onUpdateUser={handleUpdateUserProfile}
-            onOpenChatWithTopic={openChatWithTopic}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-            onLogout={handleLogout}
-            onNavigateToTab={(tab: string) => setCurrentTab(tab)}
-          />
-        )}
-        </main>
-      </div>
-
-      {/* PERSISTENT FREE-ROAMING 3D RONGU COMPANION & INTERACTIVE PORTAL GUIDE */}
-      <RonguGuideOverlay
-        isOpen={isRonguGuideOpen}
-        currentTab={currentTab}
-        language={language}
-        farmerName={currentUser?.name}
-        districtName={isBn ? getDistrictNameBn(effectiveDistrict) : effectiveDistrict}
-        tempC={currentWeather.temp}
-        showGreetingBubble={showAiPresenceBubble && currentTab === 'home'}
-        isSuppressed={isChatOpen || isNotificationsOpen || isSettingsOpen}
-        onDismissGreetingBubble={() => setShowAiPresenceBubble(false)}
-        onStartTour={handleStartRonguGuide}
-        onOpenChat={() => {
-          setChatTopic(null);
-          setIsChatOpen(true);
-          setShowAiPresenceBubble(false);
-        }}
-        onClose={handleCloseRonguGuide}
-        onComplete={handleCloseRonguGuide}
-        onNavigateTab={(tab) => setCurrentTab(tab)}
-      />
-
-      {/* MODULE 3: GEMINI AI AGRONOMIST CHATBOT DRAWER */}
-      <GeminiChatbotDrawer
-        isOpen={isChatOpen}
-        onClose={() => setIsChatOpen(false)}
-        language={language}
-        initialPrompt={chatTopic}
-        currentUser={currentUser}
-        activeDistrict={effectiveDistrict}
-        weatherCondition={isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
-        weatherTemp={currentWeather.temp}
-      />
-
-      {/* NOTIFICATIONS MODAL (Screenshot 21) */}
-      <NotificationsModal
-        isOpen={isNotificationsOpen}
-        onClose={() => setIsNotificationsOpen(false)}
-        language={language}
-        notifications={notifications}
-        currentDistrict={effectiveDistrict}
-        onMarkAllAsRead={handleMarkAllNotificationsRead}
-        onRefreshDailyWeatherAlerts={() => syncWeatherNotifications(true)}
-        onOpenChatWithTopic={openChatWithTopic}
-      />
-
-      {/* GLOBAL SETTINGS MODAL */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        language={language}
-        onChangeLanguage={handleLanguageChange}
-        currentDistrict={currentUser.district}
-        onChangeDistrict={handleDistrictChange}
-        theme={theme}
-        onChangeTheme={setTheme}
-      />
+        </Suspense>
+      )}
 
       {/* BOTTOM PERSISTENT NAVIGATION BAR */}
       <BottomNav

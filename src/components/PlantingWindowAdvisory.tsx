@@ -5,14 +5,9 @@ import {
   TrendingUp, 
   CloudRain, 
   Thermometer, 
-  Clock, 
   CheckCircle2, 
   AlertTriangle, 
   Share2, 
-  Volume2, 
-  VolumeX, 
-  Sparkles,
-  Info,
   ChevronRight,
   ShieldCheck,
   Compass
@@ -23,10 +18,10 @@ import {
   SUPPORTED_RICE_CROPS, 
   PlantingCropType, 
   getPlantingAdvisory, 
-  PlantingAdvisoryData,
-  doyToDateStr
+  PlantingAdvisoryData
 } from '../data/plantingWindowData';
 import { getBrriProtocol } from '../data/barcBrriData';
+import { toBnDigits } from '../utils/agronomicEngine';
 
 interface PlantingWindowAdvisoryProps {
   language: Language;
@@ -48,7 +43,6 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
     defaultDistrict && BANGLADESH_DISTRICTS.includes(defaultDistrict) ? defaultDistrict : 'Rajshahi'
   );
   const [selectedCrop, setSelectedCrop] = useState<PlantingCropType>('aman');
-  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [copiedVerdict, setCopiedVerdict] = useState<boolean>(false);
   const [activeDistributionTab, setActiveDistributionTab] = useState<'both' | 'baseline' | 'recent'>('both');
 
@@ -60,35 +54,6 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
   const brriProtocol = useMemo(() => {
     return getBrriProtocol(selectedDistrict, selectedCrop);
   }, [selectedDistrict, selectedCrop]);
-
-  const toBnDigits = (val: number | string) =>
-    String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
-
-  // Audio Speech Synthesis for Farmer Verdict
-  const toggleSpeechVerdict = () => {
-    if (isSpeaking) {
-      window.speechSynthesis?.cancel();
-      setIsSpeaking(false);
-      return;
-    }
-
-    if (!('speechSynthesis' in window)) {
-      alert(isBn ? 'আপনার ডিভাইসে অডিও সমর্থন নেই।' : 'Text-to-speech not supported on this browser.');
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    const textToSpeak = isBn ? advisory.farmerVerdictBn : advisory.farmerVerdictEn;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.lang = isBn ? 'bn-BD' : 'en-US';
-    utterance.rate = 0.95;
-
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utterance);
-  };
 
   // SVG dimensions for distributions curve
   const svgWidth = 360;

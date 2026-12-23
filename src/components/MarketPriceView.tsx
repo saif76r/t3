@@ -5,10 +5,9 @@ import {
   MapPin, 
   TrendingUp, 
   TrendingDown, 
-  Minus,
-  ShoppingBag
+  Minus
 } from 'lucide-react';
-import { Language, MarketItem } from '../types';
+import { Language } from '../types';
 import { BANGLADESH_DISTRICTS, INITIAL_MARKET_ITEMS, getDistrictNameBn } from '../data/bangladeshAgriData';
 
 interface MarketPriceViewProps {

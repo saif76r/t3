@@ -30,6 +30,7 @@ import { Language } from '../types';
 import { BANGLADESH_DISTRICTS, getDistrictNameBn } from '../data/bangladeshAgriData';
 import { DISTRICT_COORDINATES } from '../services/modisService';
 import { getDistrictLandData } from '../data/weatherData';
+import { toBnDigits } from '../utils/agronomicEngine';
 
 export type DivisionId =
   | 'All'
@@ -616,9 +617,6 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
     observer.observe(el, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, []);
-
-  const toBnDigits = (val: number | string) =>
-    String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
 
   const districtNodes: DistrictNode[] = useMemo(() => {
     return BANGLADESH_DISTRICTS.map((name) => {

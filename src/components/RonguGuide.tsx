@@ -16,6 +16,7 @@ import {
   loadRonguModule,
   publishRonguPortrait,
 } from './RonguAvatar';
+import { toBnDigits } from '../utils/agronomicEngine';
 
 export interface RonguTourStep {
   id: string;
@@ -560,9 +561,6 @@ export const SECTION_GUIDES: Record<string, RonguSectionGuide> = {
   },
 };
 
-const toBnDigits = (val: number | string) =>
-  String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
-
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 interface RectBox {
@@ -646,8 +644,8 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
     const w = mobile ? 116 : 196;
     const h = mobile ? 146 : 244;
     return {
-      x: mobile ? 4 : 16,
-      y: Math.max(64, vh - h - (mobile ? 74 : 16)),
+      x: Math.max(12, vw - w - (mobile ? 8 : 24)),
+      y: Math.max(64, vh - h - (mobile ? 88 : 20)),
       w,
     };
   }, []);
@@ -1447,11 +1445,11 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
         <button
           type="button"
           onClick={handleSummonRongu}
-          className="fixed left-3 sm:left-5 bottom-[78px] sm:bottom-6 z-[38] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#F7F2E8] dark:bg-[#0D281D] text-[#0B4643] dark:text-[#BFE84C] border border-[#DFD5BE] dark:border-[#BFE84C]/35 shadow-lg hover:brightness-105 active:scale-95 transition-all cursor-pointer"
+          className="fixed right-4 sm:right-6 bottom-[88px] lg:bottom-6 z-[38] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--kg-surface)] text-[#1F6F50] dark:text-[#D9E8A0] border border-[var(--kg-border)] shadow-[var(--kg-shadow-card)] hover:brightness-105 active:scale-95 transition-all duration-200 cursor-pointer"
           aria-label={isBn ? 'রঙ্গুকে ডাকুন' : 'Call Rongu'}
         >
           <RonguAvatar alt="Rongu" className="w-6 h-6 object-contain shrink-0" />
-          <span className="text-xs font-extrabold whitespace-nowrap">
+          <span className="text-[14px] font-semibold whitespace-nowrap">
             {isBn ? 'রঙ্গুকে ডাকুন' : 'Call Rongu'}
           </span>
         </button>

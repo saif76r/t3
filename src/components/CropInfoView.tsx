@@ -4,13 +4,11 @@ import {
   Search, 
   Calendar, 
   Droplet, 
-  AlertTriangle, 
   CheckCircle2, 
   ChevronRight,
   ShieldAlert,
   Sprout,
-  PackageCheck,
-  Wheat
+  PackageCheck
 } from 'lucide-react';
 import { Language, CropGuide } from '../types';
 import { BANGLADESH_CROPS } from '../data/bangladeshAgriData';

@@ -4,9 +4,7 @@ import {
   FlaskConical, 
   TrendingUp, 
   ShoppingBag, 
-  Bot, 
-  Leaf, 
-  CloudSun 
+  Bot
 } from 'lucide-react';
 
 interface DynamicIconPicProps {

@@ -9,7 +9,6 @@ import {
   CheckCircle2, 
   MapPin, 
   Sprout, 
-  ArrowRight,
   ShieldCheck,
   Languages,
   AlertCircle,

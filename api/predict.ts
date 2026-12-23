@@ -45,7 +45,7 @@ export default async function handler(req: any, res: any) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
     try {
-      const response = await fetch('https://agriii-tns8.onrender.com/predict', {
+      const response = await fetch('https://agriii-r5zg.onrender.com/predict', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ district, date: queryDate }),

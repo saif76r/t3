@@ -16,6 +16,7 @@ import {
 import { Language, PredictionResult } from '../types';
 import { getDistrictNameBn } from '../data/bangladeshAgriData';
 import { DynamicIconPic } from './DynamicIconPic';
+import { toBnDigits } from '../utils/agronomicEngine';
 
 interface RiskPredictorCardProps {
   language: Language;
@@ -47,8 +48,6 @@ export const formatDisplayDate = (dateStr: string, isBengali: boolean): string =
         'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
         'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর',
       ];
-      const toBnDigits = (num: number | string) =>
-        String(num).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
       return `${toBnDigits(d)} ${monthsBn[m - 1]}, ${toBnDigits(y)}`;
     } else {
       const monthsEn = [

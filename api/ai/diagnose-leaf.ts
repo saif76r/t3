@@ -5,7 +5,6 @@
  * Zero relative imports so Node ESM on Vercel never throws ERR_MODULE_NOT_FOUND.
  */
 
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
 export const maxDuration = 30;
 
@@ -853,9 +852,9 @@ const runMangoEfficientNetBackup: ModelRunner = async (imageBuffer, mimeType) =>
   };
 };
 
-// 8. Eggplant / Brinjal Primary (Custom Trained Model): https://brinjal-leaf-disease-trained-model.onrender.com/
+// 8. Eggplant / Brinjal Primary (Custom Trained Model): https://brinjal-leaf-disease-trained-model-76bv.onrender.com/
 const runBrinjalTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
-  const endpoint = 'https://brinjal-leaf-disease-trained-model.onrender.com/predict';
+  const endpoint = 'https://brinjal-leaf-disease-trained-model-76bv.onrender.com/predict';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8200);
 
@@ -870,6 +869,8 @@ const runBrinjalTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
       signal: controller.signal,
     });
     if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('json')) return null;
 
     const data = await res.json();
     if (!data || typeof data.label !== 'string' || !data.label.trim()) return null;
@@ -899,7 +900,7 @@ const runBrinjalTrainedApi: ModelRunner = async (imageBuffer, mimeType) => {
         : [{ label, score: confidence }];
 
     return {
-      model: 'brinjal-leaf-disease-trained-model.onrender.com (Trained Brinjal Model)',
+      model: 'brinjal-leaf-disease-trained-model-76bv.onrender.com (Trained Brinjal Model)',
       modelId: 'custom/brinjal-leaf-disease-trained-model',
       architecture: 'Custom Trained Brinjal CNN',
       label,
@@ -1430,7 +1431,7 @@ function getModelChainForCrop(cropLower: string): Array<{ name: string; run: Mod
 
   if (has('eggplant', 'brinjal', 'বেগুন')) {
     return [
-      { name: 'brinjal-leaf-disease-trained-model.onrender.com', run: runBrinjalTrainedApi },
+      { name: 'brinjal-leaf-disease-trained-model-76bv.onrender.com', run: runBrinjalTrainedApi },
       { name: 'raajpakhi123/dr-brinjal-backend', run: runEggplantResNet50 },
       { name: 'Param028/brinjal_update_api', run: runEggplantDenseNetBackup },
     ];
@@ -1596,28 +1597,8 @@ async function queryCropDiseaseModelRouter(
 }
 
 // ============================================================================
-// GEMINI SECONDARY CLIENT & LOCAL FALLBACK PROFILES
+// LOCAL LABEL & PRESCRIPTION PROFILES
 // ============================================================================
-
-function getGeminiClient(): GoogleGenAI | null {
-  const apiKey =
-    process.env.GEMINI_API_KEY ||
-    process.env.GOOGLE_GENAI_API_KEY ||
-    process.env.GOOGLE_API_KEY ||
-    process.env.VITE_GEMINI_API_KEY ||
-    process.env.VITE_GOOGLE_API_KEY ||
-    process.env.GEMINI_KEY ||
-    process.env.API_KEY;
-
-  if (!apiKey) return null;
-
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: { 'User-Agent': 'aistudio-build-vercel' },
-    },
-  });
-}
 
 function formatYoloLabelBn(label: string, fallbackCropBn: string): { diseaseNameBn: string; cropBn?: string; isHealthy: boolean } {
   const lower = label.toLowerCase();
@@ -2039,24 +2020,14 @@ export default async function handler(req: any, res: any) {
     }
   }
 
-  const { imageBase64, mimeType = 'image/jpeg', cropType = 'All', plantPart = 'all', engine = 'dual' } = body || {};
+  const { imageBase64, mimeType = 'image/jpeg', cropType = 'All', plantPart = 'all' } = body || {};
 
   try {
     if (!imageBase64) {
-      const fallback = getCropFallbackDiagnosis(cropType);
-      return res.status(200).json({
-        success: true,
-        data: {
-          ...fallback,
-          aiEngines: {
-            mode: 'dual',
-            primary: 'gemini',
-            gemini: {
-              model: 'Smart Agro Vision (Botanical Expert)',
-              status: 'Active',
-            },
-          },
-        },
+      return res.status(400).json({
+        success: false,
+        error: 'Image data is required',
+        errorBn: 'ছবি প্রদান করা আবশ্যক।',
       });
     }
 
@@ -2071,272 +2042,66 @@ export default async function handler(req: any, res: any) {
     const cleanBase64 = String(imageBase64).replace(/^data:[^;]+;base64,/, '').trim();
     const imageBuffer = Buffer.from(cleanBase64, 'base64');
 
-    const ai = engine !== 'huggingface' ? getGeminiClient() : null;
+    const hfResult: DiseaseRouterResult | null = await queryCropDiseaseModelRouter(
+      imageBuffer,
+      cropType,
+      plantPart,
+      detectedMimeType,
+      8500
+    ).catch((err) => {
+      console.warn('[Vercel Disease Router Warning]:', err);
+      return null;
+    });
 
-    // Run Primary YOLOv8 & Secondary Gemini IN PARALLEL so Vercel serverless stays < 8s (never 504 timeouts),
-    // while strictly keeping YOLOv8 as Primary and Gemini as Secondary when merging.
-    const hfPromise: Promise<DiseaseRouterResult | null> =
-      engine === 'gemini'
-        ? Promise.resolve(null)
-        : queryCropDiseaseModelRouter(imageBuffer, cropType, plantPart, detectedMimeType, 8500).catch((err) => {
-            console.warn('[Vercel Disease Router Warning]:', err);
-            return null;
-          });
-
-    const geminiPromise: Promise<{ parsed: any; modelCandidate: string } | null> = ai
-      ? (async () => {
-          const geminiDeadline = Date.now() + 6200;
-          const promptText = `You are an expert plant pathologist and agronomist in Bangladesh acting as the SECONDARY verification & prescription engine alongside a primary YOLOv8 detector.
-Meticulously analyze this agricultural photo to diagnose plant health, disease, pest, or deficiency.
-Crop Hint: "${cropType}"
-Plant Part Hint: "${plantPart}"
-
-Return a valid JSON object matching this schema:
-{
-  "isCropSpecimen": true,
-  "cropDetected": "Crop name in English",
-  "cropDetectedBn": "ফসলের নাম বাংলায়",
-  "plantPartDetected": "Leaf" | "Fruit" | "Stem" | "Flower" | "Tuber" | "Whole Plant",
-  "plantPartDetectedBn": "পাতা" | "ফল" | "কাণ্ড" | "ফুল" | "কন্দ" | "গাছ",
-  "diseaseName": "Common and Scientific Disease Name",
-  "diseaseNameBn": "রোগের বাংলা নাম",
-  "severity": "High" | "Moderate" | "Low" | "None",
-  "geminiConfidence": 95,
-  "description": "Short explanation in English",
-  "descriptionBn": "সংক্ষিপ্ত ব্যাখ্যা বাংলায়",
-  "symptoms": ["Symptom 1", "Symptom 2"],
-  "symptomsBn": ["লক্ষণ ১", "লক্ষণ ২"],
-  "solutions": {
-    "chemical": ["Approved chemical fungicide/pesticide dosage"],
-    "organic": ["Organic remedy"],
-    "prevention": ["Cultural practice and prevention"]
-  },
-  "solutionsBn": {
-    "chemical": ["অনুমোদিত রাসায়নিক বালাইনাশক ও মাত্রা"],
-    "organic": ["জৈব পদ্ধতি ও নিম নির্যাস"],
-    "prevention": ["প্রতিরোধমূলক ব্যবস্থা ও সেচ/সার"]
-  },
-  "boundingBoxes": [
-    {
-      "label": "Short lesion or symptom label",
-      "box_2d": [ymin, xmin, ymax, xmax]
-    }
-  ]
-}
-For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes normalized 0-1000 tightly enclosing visible diseased spots/lesions (use [] if healthy or not a crop specimen).`;
-
-          const candidateModels = ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
-          for (const modelCandidate of candidateModels) {
-            const remaining = geminiDeadline - Date.now();
-            if (remaining < 1500) break;
-            try {
-              const apiPromise = ai.models.generateContent({
-                model: modelCandidate,
-                contents: {
-                  parts: [
-                    { text: promptText },
-                    {
-                      inlineData: {
-                        data: cleanBase64,
-                        mimeType: detectedMimeType,
-                      },
-                    },
-                  ],
-                },
-                config: {
-                  responseMimeType: 'application/json',
-                  ...(modelCandidate === 'gemini-4-hydrogen'
-                    ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
-                    : {}),
-                },
-              });
-
-              const timeoutPromise = new Promise<never>((_, reject) =>
-                setTimeout(() => reject(new Error('Model generation timed out')), Math.min(4200, remaining))
-              );
-
-              const response: any = await Promise.race([apiPromise, timeoutPromise]);
-
-              if (response?.text) {
-                const rawText = String(response.text).trim();
-                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-                const textToParse = jsonMatch ? jsonMatch[0] : rawText;
-                const parsed = JSON.parse(textToParse);
-                if (parsed && typeof parsed === 'object') {
-                  return { parsed, modelCandidate };
-                }
-              }
-            } catch (candidateErr: any) {
-              console.warn(`[Vercel Leaf Scanner ${modelCandidate} failed]:`, candidateErr?.message || candidateErr);
-            }
-          }
-          return null;
-        })()
-      : Promise.resolve(null);
-
-    const [hfSettled, geminiSettled] = await Promise.allSettled([hfPromise, geminiPromise]);
-    const hfResult = hfSettled.status === 'fulfilled' ? hfSettled.value : null;
-    const geminiResult = geminiSettled.status === 'fulfilled' ? geminiSettled.value : null;
-    const hasYoloPrimary = Boolean(hfResult?.label);
-
-    if (geminiResult?.parsed) {
-      const { parsed, modelCandidate } = geminiResult;
-      const rawGeminiConf = Number(parsed.geminiConfidence);
-      const geminiConf =
-        Number.isFinite(rawGeminiConf) && rawGeminiConf > 0
-          ? Math.min(99.9, Math.round((rawGeminiConf <= 1.001 ? rawGeminiConf * 100 : rawGeminiConf) * 10) / 10)
-          : undefined;
-      const hfConf =
-        typeof hfResult?.confidence === 'number' && hfResult.confidence > 0
-          ? hfResult.confidence
-          : undefined;
-
-      // YOLOv8 is Primary (70% weight) when present with a real score; Gemini is Secondary (30% weight)
-      const ensembleConfidence =
-        hasYoloPrimary && hfConf !== undefined && geminiConf !== undefined
-          ? Math.round((hfConf * 0.7 + geminiConf * 0.3) * 10) / 10
-          : hfConf ?? geminiConf;
-
-      const geminiBoxes = Array.isArray(parsed.boundingBoxes)
-        ? parsed.boundingBoxes
-            .filter((b: any) => Array.isArray(b?.box_2d) && b.box_2d.length === 4)
-            .map((b: any) => {
-              const [ymin, xmin, ymax, xmax] = b.box_2d.map(Number);
-              return {
-                label: String(b.label || (hasYoloPrimary && hfResult?.label) || parsed.diseaseName || 'Lesion').trim(),
-                score: (hasYoloPrimary ? hfConf : undefined) ?? geminiConf ?? 0,
-                box: {
-                  xmin: Math.max(0, Math.min(1, xmin / 1000)),
-                  ymin: Math.max(0, Math.min(1, ymin / 1000)),
-                  xmax: Math.max(0, Math.min(1, xmax / 1000)),
-                  ymax: Math.max(0, Math.min(1, ymax / 1000)),
-                  normalized: true,
-                },
-              };
-            })
-            .filter((d: any) => d.box.xmax > d.box.xmin && d.box.ymax > d.box.ymin)
-        : [];
-
-      const cropLowerStr = String(cropType || '').toLowerCase();
-      const isCucurbitCrop =
-        ['cucurbit', 'cucumber', 'gourd', 'শসা', 'লাউ'].some((k) => cropLowerStr.includes(k)) ||
-        hfResult?.modelId === 'custom/cucumber-disease-trained-model';
-
-      const finalDetections = isCucurbitCrop
-        ? undefined
-        : hfResult?.detections && hfResult.detections.length > 0
-        ? hfResult.detections
-        : !hfResult?.annotatedImage && geminiBoxes.length > 0
-        ? geminiBoxes
-        : undefined;
-
-      // Preserve custom trained model or YOLOv8 primary detection label if Gemini drifted or omitted it
-      let finalDiseaseName = parsed.diseaseName;
-      let finalDiseaseNameBn = parsed.diseaseNameBn;
-      let finalSeverity = parsed.severity;
-      if (hasYoloPrimary && hfResult?.label && parsed.isCropSpecimen !== false) {
-        const isCustomTrained = Boolean(hfResult.modelId?.startsWith('custom/'));
-        const yoloWords = hfResult.label
-          .toLowerCase()
-          .split(/[^a-z0-9]+/)
-          .filter((w) => w.length > 3);
-        const geminiLower = String(parsed.diseaseName || '').toLowerCase();
-        const aligned = !isCustomTrained && yoloWords.some((w) => geminiLower.includes(w));
-        if (!aligned) {
-          finalDiseaseName = hfResult.label;
-          finalDiseaseNameBn = hfResult.labelBn || `${hfResult.label} (${parsed.diseaseNameBn || 'এআই শনাক্তকৃত'})`;
-        }
-        if (isCustomTrained) {
-          const isHealthyCustom = /healthy|fresh|normal/i.test(hfResult.label);
-          finalSeverity = isHealthyCustom ? 'None' : finalSeverity === 'None' ? 'Moderate' : finalSeverity;
-        }
-      }
-
-      return res.status(200).json({
-        success: true,
-        data: {
-          ...parsed,
-          diseaseName: finalDiseaseName,
-          diseaseNameBn: finalDiseaseNameBn,
-          severity: finalSeverity,
-          annotatedImage: isCucurbitCrop ? undefined : hfResult?.annotatedImage,
-          detections: finalDetections,
-          aiEngines: {
-            mode: hasYoloPrimary ? 'dual' : 'gemini',
-            primary: hasYoloPrimary ? 'yolov8' : 'gemini',
-            huggingFace: hasYoloPrimary && hfResult
-              ? {
-                  model: hfResult.model,
-                  modelId: hfResult.modelId,
-                  architecture: hfResult.architecture,
-                  label: hfResult.label!,
-                  confidence: hfResult.confidence,
-                  status: 'Primary (YOLOv8 Live)',
-                  topCandidates: hfResult.topCandidates,
-                  routerChain: hfResult.routerChain,
-                }
-              : undefined,
-            gemini: {
-              model: `Google Gemini (${modelCandidate})`,
-              confidence: geminiConf,
-              status: hasYoloPrimary ? 'Secondary (Agronomist Verification)' : 'Secondary Fallback (YOLOv8 Unavailable)',
-            },
-            ensembleConfidence,
-          },
-        },
+    if (!hfResult?.label) {
+      return res.status(503).json({
+        success: false,
+        error: 'Primary disease detection model did not return a prediction.',
+        errorBn: 'প্রাথমিক রোগ শনাক্তকরণ মডেলটি এই মুহূর্তে সাড়া দিচ্ছে না। অনুগ্রহ করে পরে আবার চেষ্টা করুন।',
       });
     }
 
-    // Fallback integrating Primary YOLOv8 output if Gemini Secondary was unavailable or timed out
-    const fallbackData = getCropFallbackDiagnosis(cropType);
-    if (hasYoloPrimary && hfResult?.label) {
-      const lbl = hfResult.label;
-      const bnInfo = formatYoloLabelBn(lbl, fallbackData.cropDetectedBn);
-      fallbackData.diseaseName = lbl;
-      fallbackData.diseaseNameBn = hfResult.labelBn || bnInfo.diseaseNameBn;
-      if (bnInfo.isHealthy) {
-        fallbackData.severity = 'None';
+    const resultData = getCropFallbackDiagnosis(cropType);
+    const lbl = hfResult.label;
+    const bnInfo = formatYoloLabelBn(lbl, resultData.cropDetectedBn);
+    resultData.diseaseName = lbl;
+    resultData.diseaseNameBn = hfResult.labelBn || bnInfo.diseaseNameBn;
+    if (bnInfo.isHealthy) {
+      resultData.severity = 'None';
+    }
+    if (cropType === 'All') {
+      if (bnInfo.cropBn) {
+        resultData.cropDetectedBn = bnInfo.cropBn;
       }
-      if (cropType === 'All') {
-        if (bnInfo.cropBn) {
-          fallbackData.cropDetectedBn = bnInfo.cropBn;
-        }
-        const firstWord = lbl.split(/[\s\-:]+/)[0];
-        if (firstWord && firstWord.length > 2) {
-          fallbackData.cropDetected = firstWord;
-        }
+      const firstWord = lbl.split(/[\s\-:]+/)[0];
+      if (firstWord && firstWord.length > 2) {
+        resultData.cropDetected = firstWord;
       }
     }
 
     const realHfConfidence =
-      hasYoloPrimary && typeof hfResult?.confidence === 'number' && hfResult.confidence > 0
+      typeof hfResult.confidence === 'number' && hfResult.confidence > 0
         ? hfResult.confidence
         : undefined;
 
     return res.status(200).json({
       success: true,
       data: {
-        ...fallbackData,
-        annotatedImage: hfResult?.annotatedImage,
-        detections: hfResult?.detections,
+        ...resultData,
+        annotatedImage: hfResult.annotatedImage,
+        detections: hfResult.detections,
         aiEngines: {
-          mode: hasYoloPrimary ? 'huggingface' : 'dual',
-          primary: hasYoloPrimary ? 'yolov8' : 'gemini',
-          huggingFace: hasYoloPrimary && hfResult
-            ? {
-                model: hfResult.model,
-                modelId: hfResult.modelId,
-                architecture: hfResult.architecture,
-                label: hfResult.label!,
-                confidence: realHfConfidence,
-                status: 'Primary (YOLOv8 Live)',
-                topCandidates: hfResult.topCandidates,
-                routerChain: hfResult.routerChain,
-              }
-            : undefined,
-          gemini: {
-            model: 'AgriVision Pathology Engine',
-            status: hasYoloPrimary ? 'Secondary (Local Agronomist)' : 'Active',
+          mode: 'huggingface',
+          primary: 'yolov8',
+          huggingFace: {
+            model: hfResult.model,
+            modelId: hfResult.modelId,
+            architecture: hfResult.architecture,
+            label: hfResult.label,
+            confidence: realHfConfidence,
+            status: 'Primary (Vision Model Live)',
+            topCandidates: hfResult.topCandidates,
+            routerChain: hfResult.routerChain,
           },
           ensembleConfidence: realHfConfidence,
         },
@@ -2344,20 +2109,10 @@ For "boundingBoxes": provide 1 to 4 [ymin, xmin, ymax, xmax] integer boxes norma
     });
   } catch (err: any) {
     console.error('[Vercel Leaf Scanner Unexpected Error]:', err);
-    const fallback = getCropFallbackDiagnosis(cropType);
-    return res.status(200).json({
-      success: true,
-      data: {
-        ...fallback,
-        aiEngines: {
-          mode: 'dual',
-          primary: 'gemini',
-          gemini: {
-            model: 'AgriVision Pathology Engine',
-            status: 'Secondary Fallback (Recovered)',
-          },
-        },
-      },
+    return res.status(503).json({
+      success: false,
+      error: 'Failed to run primary disease detection model.',
+      errorBn: 'রোগ শনাক্তকরণ মডেল চালাতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
     });
   }
 }

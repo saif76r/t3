@@ -13,7 +13,6 @@ import {
   Coins,
   Phone,
   ShieldCheck,
-  ChevronRight,
   Calculator,
   Plus
 } from 'lucide-react';
@@ -21,6 +20,7 @@ import { Language, FarmerUser } from '../types';
 import { ProfileEditModal } from './ProfileEditModal';
 import { getDistrictLandData } from '../data/weatherData';
 import { getDistrictNameBn } from '../data/bangladeshAgriData';
+import { toBnDigits } from '../utils/agronomicEngine';
 
 interface FarmerProfileViewProps {
   language: Language;
@@ -52,9 +52,6 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
   const displayBio = user?.bio || (isBn ? 'আধুনিক প্রযুক্তি ও সুষম সার ব্যবহারে সমৃদ্ধ পরিবেশবান্ধব খামার।' : 'Progressive farmer practicing modern climate-resilient agriculture.');
 
   const landData = getDistrictLandData(displayDistrict);
-  const toBnDigits = (val: number | string) =>
-    String(val).replace(/\d/g, (ch) => '০১২৩৪৫৬৭৮৯'[parseInt(ch, 10)]);
-
   // Format crops list display
   const primaryCropsList = user?.primaryCrops && user.primaryCrops.length > 0
     ? user.primaryCrops.map(c => {

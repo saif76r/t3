@@ -5,8 +5,6 @@ import {
   Droplets, 
   ChevronDown, 
   ChevronUp, 
-  Sprout,
-  ShieldCheck,
   FlaskConical
 } from 'lucide-react';
 import { Language } from '../types';
@@ -206,8 +204,6 @@ export const SoilTestView: React.FC<SoilTestViewProps> = ({
   const displayedSoils = showMoreSoils 
     ? [...primarySoilTypes, ...additionalSoilTypes] 
     : primarySoilTypes;
-
-  const currentSelectedSoil = displayedSoils.find(s => s.id === selectedSoilId) || primarySoilTypes[0];
 
   return (
     <div className="space-y-4 pb-20 max-w-xl mx-auto">

@@ -25,16 +25,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'home', label: isBn ? 'হোম' : 'Home', icon: Home },
     { id: 'hub', label: isBn ? 'সেবা' : 'Hub', icon: Sprout },
     { id: 'scan', label: isBn ? 'স্ক্যান' : 'Scan', icon: Scan },
-    { id: 'nasa', label: isBn ? 'মাঠ ও ম্যাপ' : 'Field', icon: MapPin },
+    { id: 'nasa', label: isBn ? 'মাঠ' : 'Field', icon: MapPin },
     { id: 'profile', label: isBn ? 'প্রোফাইল' : 'Profile', icon: User },
   ];
 
   return (
-    <div className="lg:hidden fixed bottom-3 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none pb-safe">
-      <nav
-        aria-label="Mobile Bottom Dock"
-        className="pointer-events-auto rounded-full glass-dock p-1.5 flex items-center gap-1.5"
-      >
+    <nav
+      aria-label="Mobile Bottom Navigation"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--kg-surface)] border-t border-[var(--kg-border)] pb-safe transition-colors duration-200"
+    >
+      <div className="max-w-lg mx-auto px-2 py-2 grid grid-cols-5 gap-2">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -45,11 +45,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               type="button"
               onClick={() => onSelectTab(item.id)}
               aria-label={item.label}
-              title={item.label}
-              className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer relative ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`min-h-[48px] px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 active:scale-95 cursor-pointer ${
                 isActive
-                  ? 'bg-[#8AC926] text-slate-950 shadow-[0_6px_18px_rgba(138,201,38,0.45)]'
-                  : 'text-slate-600 dark:text-white/70 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-slate-950 dark:hover:text-white'
+                  ? 'bg-[#1F6F50]/10 dark:bg-[#D9E8A0]/15 text-[#1F6F50] dark:text-[#D9E8A0] font-semibold'
+                  : 'text-[var(--kg-text-muted)] hover:bg-[var(--kg-surface-subtle)] hover:text-[var(--kg-text)] font-normal'
               }`}
             >
               {item.id === 'profile' && userPhotoUrl ? (
@@ -57,17 +57,20 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   src={userPhotoUrl}
                   alt={item.label}
                   referrerPolicy="no-referrer"
-                  className={`w-7 h-7 rounded-full object-cover ${
-                    isActive ? 'ring-2 ring-slate-950' : ''
+                  className={`w-5 h-5 rounded-full object-cover ${
+                    isActive ? 'ring-2 ring-[#1F6F50] dark:ring-[#D9E8A0]' : ''
                   }`}
                 />
               ) : (
-                <Icon className="w-[19px] h-[19px] stroke-[2.2]" />
+                <Icon className="w-5 h-5 stroke-[1.75] shrink-0" />
               )}
+              <span className="text-[12px] leading-none whitespace-nowrap">
+                {item.label}
+              </span>
             </button>
           );
         })}
-      </nav>
-    </div>
+      </div>
+    </nav>
   );
 };

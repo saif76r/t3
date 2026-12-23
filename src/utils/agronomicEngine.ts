@@ -1,4 +1,4 @@
-import { NotificationItem, Language } from '../types';
+import { NotificationItem } from '../types';
 import { getDistrictWeather, DistrictWeatherInfo } from '../data/weatherData';
 import { getCachedLiveWeather } from './weatherClient';
 

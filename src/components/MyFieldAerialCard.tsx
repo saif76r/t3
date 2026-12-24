@@ -287,7 +287,7 @@ export const MyFieldAerialCard: React.FC<MyFieldAerialCardProps> = ({
 
   // Derive realistic field metrics from live NASA MODIS NDVI / POWER soil wetness, BARC NPK & live weather
   const soilMoisturePct = Math.min(95, Math.max(20, Math.round(effectiveSoilMoisture)));
-  const plantHealthPct = Math.min(98, Math.max(55, Math.round(effectiveNdvi * 100)));
+  const plantHealthPct = Math.min(100, Math.max(0, Math.round(effectiveNdvi * 100)));
 
   const npkInfo = useMemo(() => {
     const scoreOf = (lvl: string) => {
@@ -351,7 +351,7 @@ export const MyFieldAerialCard: React.FC<MyFieldAerialCardProps> = ({
   const waterStatus: MetricStatus =
     soilMoisturePct >= 50 && soilMoisturePct <= 85 ? 'good' : soilMoisturePct < 35 ? 'urgent' : 'warn';
   const healthStatus: MetricStatus =
-    plantHealthPct >= 72 ? 'good' : plantHealthPct >= 60 ? 'warn' : 'urgent';
+    plantHealthPct >= 60 ? 'good' : plantHealthPct >= 40 ? 'warn' : 'urgent';
 
   const telemetryTiles: {
     id: string;

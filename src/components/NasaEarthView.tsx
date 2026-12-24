@@ -379,7 +379,26 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
       : landData.ndviStatusEn;
 
   const displayLst = liveLst !== null ? liveLst.toFixed(1) : String(landData.temp);
-  const displayLstStatus = liveLst !== null ? (isBn ? liveLstStatusBn : liveLstStatusEn) : isBn ? landData.tempStatusBn : landData.tempStatusEn;
+  const displayLstStatus =
+    liveLst !== null
+      ? liveLst < 15
+        ? isBn
+          ? 'শীতল অবস্থা'
+          : 'Cool Surface'
+        : liveLst <= 30
+        ? isBn
+          ? 'আদর্শ তাপমাত্রা'
+          : 'Optimal Thermal'
+        : liveLst <= 35
+        ? isBn
+          ? 'উষ্ণ অনুকূল'
+          : 'Warm Surface'
+        : isBn
+        ? 'অতিরিক্ত গরম'
+        : 'High Surface Heat'
+      : isBn
+      ? landData.tempStatusBn
+      : landData.tempStatusEn;
 
   const displayRain7d = liveRain7d !== null ? liveRain7d.toFixed(1) : String(landData.rainFall7d);
 
@@ -629,6 +648,7 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
             variant="dark"
             liveTemp={weather.temp}
             liveCondition={isBn ? weather.conditionBn : weather.conditionEn}
+            liveSoilMoisture={displaySoilMoisture}
           />
         </div>
 
@@ -854,6 +874,122 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
                 {isLiveModis || isLivePower || isLiveImerg ? 'LIVE NASA SATELLITE' : 'NASA MODIS & BARC'}
               </span>
             </div>
+
+            {/* Farmer-Friendly Measurement Scale Guide (পরিমাপ সূচক) */}
+            {(() => {
+              const ndviNum = liveNdvi !== null ? liveNdvi : landData.ndvi;
+              const smNum = displaySoilMoisture;
+              const lstNum = liveLst !== null ? liveLst : landData.temp;
+              const rainNum = liveRain7d !== null ? liveRain7d : landData.rainFall7d;
+
+              const clampPct = (v: number) => Math.min(97, Math.max(3, Math.round(v)));
+
+              const scales = [
+                {
+                  id: 'ndvi',
+                  label: isBn ? 'NDVI (সবুজতা)' : 'NDVI (Greenness)',
+                  valueText: isBn ? toBnDigits(ndviNum.toFixed(2)) : ndviNum.toFixed(2),
+                  markerPct: clampPct(ndviNum * 100),
+                  segments: [
+                    { width: '25%', cls: 'bg-rose-400/85' },
+                    { width: '20%', cls: 'bg-amber-400/85' },
+                    { width: '15%', cls: 'bg-lime-400/85' },
+                    { width: '40%', cls: 'bg-emerald-500' },
+                  ],
+                  legend: isBn
+                    ? '০–০.২৪ ফসলহীন · ০.২৫–০.৪৪ হালকা · ০.৪৫–০.৫৯ মাঝারি · ০.৬০+ ভালো'
+                    : '0–0.24 Bare · 0.25–0.44 Sparse · 0.45–0.59 Moderate · 0.60+ Good',
+                },
+                {
+                  id: 'moisture',
+                  label: isBn ? 'মাটির আর্দ্রতা (%)' : 'Soil Moisture (%)',
+                  valueText: isBn ? `${toBnDigits(Math.round(smNum))}%` : `${Math.round(smNum)}%`,
+                  markerPct: clampPct(smNum),
+                  segments: [
+                    { width: '35%', cls: 'bg-rose-400/85' },
+                    { width: '15%', cls: 'bg-amber-400/85' },
+                    { width: '35%', cls: 'bg-emerald-500' },
+                    { width: '15%', cls: 'bg-sky-500' },
+                  ],
+                  legend: isBn
+                    ? '<৩৫% শুষ্ক · ৩৫–৪৯% কম · ৫০–৮৫% পর্যাপ্ত · >৮৫% অতিরিক্ত'
+                    : '<35% Dry · 35–49% Low · 50–85% Optimal · >85% Very Wet',
+                },
+                {
+                  id: 'lst',
+                  label: isBn ? 'ভূপৃষ্ঠের তাপমাত্রা (°C)' : 'Surface Temp (°C)',
+                  valueText: isBn ? `${toBnDigits(lstNum.toFixed(1))}°C` : `${lstNum.toFixed(1)}°C`,
+                  markerPct: clampPct(((lstNum - 5) / 40) * 100),
+                  segments: [
+                    { width: '25%', cls: 'bg-sky-400/90' },
+                    { width: '37.5%', cls: 'bg-emerald-500' },
+                    { width: '12.5%', cls: 'bg-amber-400/90' },
+                    { width: '25%', cls: 'bg-rose-500' },
+                  ],
+                  legend: isBn
+                    ? '<১৫° শীতল · ১৫–৩০° আদর্শ · ৩১–৩৫° উষ্ণ · >৩৫° অতিরিক্ত গরম'
+                    : '<15° Cool · 15–30° Optimal · 31–35° Warm · >35° Heat Stress',
+                },
+                {
+                  id: 'rain',
+                  label: isBn ? 'বৃষ্টিপাত (৭ দিন)' : 'Rainfall (7 days)',
+                  valueText: isBn ? `${toBnDigits(rainNum.toFixed(1))} মিমি` : `${rainNum.toFixed(1)} mm`,
+                  markerPct: clampPct((rainNum / 80) * 100),
+                  segments: [
+                    { width: '12.5%', cls: 'bg-amber-400/85' },
+                    { width: '50%', cls: 'bg-emerald-500' },
+                    { width: '37.5%', cls: 'bg-cyan-500' },
+                  ],
+                  legend: isBn
+                    ? '<১০ মিমি কম · ১০–৫০ মিমি স্বাভাবিক · >৫০ মিমি ভারী'
+                    : '<10 mm Low · 10–50 mm Normal · >50 mm Heavy',
+                },
+              ];
+
+              return (
+                <div className="glass-panel rounded-2xl p-4 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {isBn ? 'পরিমাপ সূচক (কোন মানের মানে কী)' : 'Measurement Scale Guide'}
+                    </h3>
+                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      {isBn ? 'বিন্দুটি বর্তমান মান' : 'Dot = current value'}
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {scales.map((s) => (
+                      <div key={s.id} className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-slate-700 dark:text-slate-200">
+                            {s.label}
+                          </span>
+                          <span className="font-bold font-mono-tabular text-slate-900 dark:text-white">
+                            {s.valueText}
+                          </span>
+                        </div>
+                        <div className="relative h-2.5 w-full rounded-full overflow-hidden flex bg-slate-200/70 dark:bg-white/10">
+                          {s.segments.map((seg, idx) => (
+                            <div
+                              key={idx}
+                              style={{ width: seg.width }}
+                              className={`h-full ${seg.cls}`}
+                            />
+                          ))}
+                          <span
+                            style={{ left: `${s.markerPct}%` }}
+                            className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-slate-950 border-2 border-slate-900 dark:border-white shadow-sm"
+                          />
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                          {s.legend}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 

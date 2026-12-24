@@ -570,6 +570,7 @@ interface BangladeshDistrictMapProps {
   compact?: boolean;
   liveTemp?: number;
   liveCondition?: string;
+  liveSoilMoisture?: number | null;
 }
 
 export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
@@ -580,6 +581,7 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
   compact = false,
   liveTemp,
   liveCondition,
+  liveSoilMoisture,
 }) => {
   const isBn = language === 'bn';
   const isDark = variant === 'dark';
@@ -1118,7 +1120,13 @@ export const BangladeshDistrictMap: React.FC<BangladeshDistrictMapProps> = ({
                 isDark ? 'text-white' : 'text-slate-900'
               }`}
             >
-              {isBn ? `${toBnDigits(landData.soilMoisture)}%` : `${landData.soilMoisture}%`}
+              {(() => {
+                const smVal =
+                  typeof liveSoilMoisture === 'number' && Number.isFinite(liveSoilMoisture)
+                    ? Math.round(liveSoilMoisture)
+                    : landData.soilMoisture;
+                return isBn ? `${toBnDigits(smVal)}%` : `${smVal}%`;
+              })()}
             </span>
           </div>
 

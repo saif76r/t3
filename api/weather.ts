@@ -306,19 +306,20 @@ function classifyMetSymbol(symbolCode = '', cloudPct = 25, precipMm = 0, isNight
     const isLight = s.includes('light') || precipMm < 2.5;
     return { conditionEn: isLight ? 'Light Rain' : 'Rain Showers', conditionBn: isLight ? 'হালকা বৃষ্টি' : 'বৃষ্টিপাত', iconSrc: '/icons/weather/rain.svg', rainChance: isLight ? 55 : 75 };
   }
+  const dryRainChance = precipMm >= 0.2 ? 35 : 0;
   if (s.includes('fog')) {
-    return { conditionEn: 'Misty / Foggy', conditionBn: 'কুয়াশাচ্ছন্ন', iconSrc: '/icons/weather/fog.svg', rainChance: 15 };
+    return { conditionEn: 'Misty / Foggy', conditionBn: 'কুয়াশাচ্ছন্ন', iconSrc: '/icons/weather/fog.svg', rainChance: dryRainChance };
   }
   if (s.includes('cloudy') && !s.includes('partly')) {
-    return { conditionEn: 'Cloudy Sky', conditionBn: 'মেঘলা আকাশ', iconSrc: '/icons/weather/cloudy.svg', rainChance: 25 };
+    return { conditionEn: 'Cloudy Sky', conditionBn: 'মেঘলা আকাশ', iconSrc: '/icons/weather/cloudy.svg', rainChance: dryRainChance };
   }
   if (s.includes('partlycloudy') || cloudPct >= 30) {
-    return { conditionEn: 'Partly Cloudy', conditionBn: 'আংশিক মেঘলা', iconSrc: night ? '/icons/weather/partly-cloudy-night.svg' : '/icons/weather/partly-cloudy.svg', rainChance: Math.min(25, Math.max(10, Math.round(cloudPct * 0.25))) };
+    return { conditionEn: 'Partly Cloudy', conditionBn: 'আংশিক মেঘলা', iconSrc: night ? '/icons/weather/partly-cloudy-night.svg' : '/icons/weather/partly-cloudy.svg', rainChance: dryRainChance };
   }
   if (s.includes('fair') || cloudPct >= 12) {
-    return { conditionEn: night ? 'Clear Night Sky' : 'Mostly Clear', conditionBn: night ? 'পরিষ্কার রাতের আকাশ' : 'প্রায় পরিষ্কার আকাশ', iconSrc: night ? '/icons/weather/clear-night.svg' : '/icons/weather/sunny.svg', rainChance: 5 };
+    return { conditionEn: night ? 'Clear Night Sky' : 'Mostly Clear', conditionBn: night ? 'পরিষ্কার রাতের আকাশ' : 'প্রায় পরিষ্কার আকাশ', iconSrc: night ? '/icons/weather/clear-night.svg' : '/icons/weather/sunny.svg', rainChance: dryRainChance };
   }
-  return { conditionEn: night ? 'Clear Night Sky' : 'Clear Sky', conditionBn: night ? 'পরিষ্কার রাতের আকাশ' : 'পরিষ্কার রৌদ্রোজ্জ্বল', iconSrc: night ? '/icons/weather/clear-night.svg' : '/icons/weather/sunny.svg', rainChance: 2 };
+  return { conditionEn: night ? 'Clear Night Sky' : 'Clear Sky', conditionBn: night ? 'পরিষ্কার রাতের আকাশ' : 'পরিষ্কার রৌদ্রোজ্জ্বল', iconSrc: night ? '/icons/weather/clear-night.svg' : '/icons/weather/sunny.svg', rainChance: dryRainChance };
 }
 
 function classifyWmoCode(code: number, precipProb = 0, isNight = false) {
@@ -442,7 +443,7 @@ async function fetchFromMetNorway(district: string, coord: DistrictCoord): Promi
     current: {
       temp: curTemp,
       tempExact: curTempExact,
-      humidity: Math.round(Number(inst.relative_humidity) || 65),
+      humidity: Number.isFinite(Number(inst.relative_humidity)) ? Math.round(Number(inst.relative_humidity)) : 65,
       windSpeed: Math.round((Number(inst.wind_speed) || 0) * 3.6),
       rainChance: curClass.rainChance,
       cloudCover: Math.round(curCloud),
@@ -459,30 +460,37 @@ async function fetchFromOpenMeteo(district: string, coord: DistrictCoord): Promi
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lon}` +
     `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m` +
-    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,precipitation_sum,precipitation_probability_max,wind_speed_10m_max` +
     `&timezone=auto&forecast_days=7`;
   const json = await fetchJson(url, 3500);
   const cur = json?.current;
   const daily = json?.daily;
   if (!cur || !Array.isArray(daily?.time)) return null;
 
-  const curProb = Array.isArray(daily.precipitation_probability_max) ? daily.precipitation_probability_max[0] ?? 10 : 10;
+  const rawCurProb = Array.isArray(daily.precipitation_probability_max) ? Number(daily.precipitation_probability_max[0]) : NaN;
+  const curProb = Number.isFinite(rawCurProb) ? rawCurProb : 0;
   const isNight = typeof cur.is_day === 'number' ? cur.is_day === 0 : isLocalNightNow(getOffsetMsForCoord(coord));
   const curCls = classifyWmoCode(Number(cur.weather_code ?? 0), cur.precipitation > 0 ? 75 : curProb, isNight);
   const curTempExact = Math.round(Number(cur.temperature_2m) * 10) / 10;
   const curTemp = Math.round(curTempExact);
+  const curHumidity = Number.isFinite(Number(cur.relative_humidity_2m)) ? Math.round(Number(cur.relative_humidity_2m)) : 65;
+  const curWind = Number.isFinite(Number(cur.wind_speed_10m)) ? Math.round(Number(cur.wind_speed_10m)) : 8;
+  const curCloud = Number.isFinite(Number(cur.cloud_cover)) ? Math.round(Number(cur.cloud_cover)) : 15;
 
   const forecast7d: DailyForecastItem[] = daily.time.slice(0, 7).map((dateStr: string, i: number) => {
     const [y, m, d] = dateStr.split('-').map(Number);
     const dayOfWeekIdx = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
     const maxT = Math.round(Number(daily.temperature_2m_max?.[i] ?? curTemp));
     const minT = Math.round(Number(daily.temperature_2m_min?.[i] ?? curTemp));
-    const rainProb = Math.round(Number(daily.precipitation_probability_max?.[i] ?? 10));
+    const rawRainProb = Number(daily.precipitation_probability_max?.[i]);
+    const rainProb = Number.isFinite(rawRainProb) ? Math.round(rawRainProb) : 0;
     const rainMm = Math.round(Number(daily.precipitation_sum?.[i] ?? 0) * 10) / 10;
     const windMax = Math.round(Number(daily.wind_speed_10m_max?.[i] ?? cur.wind_speed_10m ?? 8));
+    const rawDayHum = Number(daily.relative_humidity_2m_mean?.[i]);
+    const dayHum = Number.isFinite(rawDayHum) ? Math.round(rawDayHum) : curHumidity;
     const wmo = Number(daily.weather_code?.[i] ?? 0);
     const cls = classifyWmoCode(wmo, rainProb);
-    return { date: dateStr, dayOfWeekIdx, tempMax: maxT, tempMin: minT, temp: i === 0 ? curTemp : maxT, rainChance: rainProb, rainMm, windSpeed: windMax, humidity: Math.round(Number(cur.relative_humidity_2m) || 65), conditionEn: cls.conditionEn, conditionBn: cls.conditionBn, iconSrc: cls.iconSrc };
+    return { date: dateStr, dayOfWeekIdx, tempMax: maxT, tempMin: minT, temp: i === 0 ? curTemp : maxT, rainChance: rainProb, rainMm, windSpeed: windMax, humidity: dayHum, conditionEn: cls.conditionEn, conditionBn: cls.conditionBn, iconSrc: cls.iconSrc };
   });
 
   return {
@@ -496,10 +504,10 @@ async function fetchFromOpenMeteo(district: string, coord: DistrictCoord): Promi
       temp: curTemp,
       tempExact: curTempExact,
       feelsLike: typeof cur.apparent_temperature === 'number' ? Math.round(cur.apparent_temperature) : undefined,
-      humidity: Math.round(Number(cur.relative_humidity_2m) || 65),
-      windSpeed: Math.round(Number(cur.wind_speed_10m) || 8),
+      humidity: curHumidity,
+      windSpeed: curWind,
       rainChance: Math.round(Number(cur.precipitation > 0 ? Math.max(70, curProb) : curProb)),
-      cloudCover: Math.round(Number(cur.cloud_cover) || 15),
+      cloudCover: curCloud,
       conditionEn: curCls.conditionEn,
       conditionBn: curCls.conditionBn,
       iconSrc: curCls.iconSrc,
@@ -622,9 +630,9 @@ export default async function handler(req: any, res: any) {
 
   try {
     let result: LiveWeatherResult | null = null;
-    try { result = await fetchFromMetNorway(district, coord); } catch { result = null; }
+    try { result = await fetchFromOpenMeteo(district, coord); } catch { result = null; }
     if (!result) {
-      try { result = await fetchFromOpenMeteo(district, coord); } catch { result = null; }
+      try { result = await fetchFromMetNorway(district, coord); } catch { result = null; }
     }
     if (!result) {
       try { result = await fetchFromNasaPower(district, coord); } catch { result = null; }

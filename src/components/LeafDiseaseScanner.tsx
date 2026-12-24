@@ -404,11 +404,9 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
             { id: 'Mango', nameBn: '🥭 আম', nameEn: 'Mango' },
             { id: 'Eggplant', nameBn: '🍆 বেগুন', nameEn: 'Eggplant' },
             { id: 'Banana', nameBn: '🍌 কলা', nameEn: 'Banana' },
-            { id: 'Jute', nameBn: '🌿 পাট', nameEn: 'Jute' },
-            { id: 'Chili', nameBn: '🌶️ মরিচ', nameEn: 'Chili' },
             { id: 'Citrus', nameBn: '🍋 লেবু', nameEn: 'Lemon' },
             { id: 'Guava', nameBn: '🍈 পেয়ারা ও পেঁপে', nameEn: 'Guava/Papaya' },
-            { id: 'Cucurbit', nameBn: '🥒 শসা ও লাউ', nameEn: 'Cucurbits' },
+            { id: 'Cucurbit', nameBn: '🥒 শসা', nameEn: 'Cucumber' },
           ].map((c) => (
             <button
               key={c.id}

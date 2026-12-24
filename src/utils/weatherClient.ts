@@ -315,7 +315,7 @@ function makeCacheKey(district: string, coord?: DistrictCoord | null): string {
 }
 
 function storageKey(cacheKey: string) {
-  return `krishi_live_weather_v3_${cacheKey}`;
+  return `krishi_live_weather_v4_${cacheKey}`;
 }
 
 export function getCachedLiveWeather(
@@ -419,7 +419,7 @@ async function fetchOpenMeteoBrowserDirect(
     const url =
       `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lon}` +
       `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m` +
-      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,precipitation_sum,precipitation_probability_max,wind_speed_10m_max` +
       `&timezone=auto&forecast_days=7`;
     const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) return null;
@@ -428,20 +428,27 @@ async function fetchOpenMeteoBrowserDirect(
     const daily = json?.daily;
     if (!cur || !Array.isArray(daily?.time)) return null;
 
-    const curProb = Array.isArray(daily.precipitation_probability_max) ? daily.precipitation_probability_max[0] ?? 10 : 10;
+    const rawCurProb = Array.isArray(daily.precipitation_probability_max) ? Number(daily.precipitation_probability_max[0]) : NaN;
+    const curProb = Number.isFinite(rawCurProb) ? rawCurProb : 0;
     const isNight = typeof cur.is_day === 'number' ? cur.is_day === 0 : isLocalNightNow(coord);
     const curCls = classifyWmoDirect(Number(cur.weather_code ?? 0), cur.precipitation > 0 ? 75 : curProb, isNight);
     const curTempExact = Math.round(Number(cur.temperature_2m) * 10) / 10;
     const curTemp = Math.round(curTempExact);
+    const curHumidity = Number.isFinite(Number(cur.relative_humidity_2m)) ? Math.round(Number(cur.relative_humidity_2m)) : 65;
+    const curWind = Number.isFinite(Number(cur.wind_speed_10m)) ? Math.round(Number(cur.wind_speed_10m)) : 8;
+    const curCloud = Number.isFinite(Number(cur.cloud_cover)) ? Math.round(Number(cur.cloud_cover)) : 15;
 
     const forecast7d: DailyForecastItem[] = daily.time.slice(0, 7).map((dateStr: string, i: number) => {
       const [y, m, d] = dateStr.split('-').map(Number);
       const dayOfWeekIdx = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
       const maxT = Math.round(Number(daily.temperature_2m_max?.[i] ?? curTemp));
       const minT = Math.round(Number(daily.temperature_2m_min?.[i] ?? curTemp));
-      const rainProb = Math.round(Number(daily.precipitation_probability_max?.[i] ?? 10));
+      const rawRainProb = Number(daily.precipitation_probability_max?.[i]);
+      const rainProb = Number.isFinite(rawRainProb) ? Math.round(rawRainProb) : 0;
       const rainMm = Math.round(Number(daily.precipitation_sum?.[i] ?? 0) * 10) / 10;
       const windMax = Math.round(Number(daily.wind_speed_10m_max?.[i] ?? cur.wind_speed_10m ?? 8));
+      const rawDayHum = Number(daily.relative_humidity_2m_mean?.[i]);
+      const dayHum = Number.isFinite(rawDayHum) ? Math.round(rawDayHum) : curHumidity;
       const cls = classifyWmoDirect(Number(daily.weather_code?.[i] ?? 0), rainProb);
       return {
         date: dateStr,
@@ -452,7 +459,7 @@ async function fetchOpenMeteoBrowserDirect(
         rainChance: rainProb,
         rainMm,
         windSpeed: windMax,
-        humidity: Math.round(Number(cur.relative_humidity_2m) || 65),
+        humidity: dayHum,
         conditionEn: cls.conditionEn,
         conditionBn: cls.conditionBn,
         iconSrc: cls.iconSrc,
@@ -470,10 +477,10 @@ async function fetchOpenMeteoBrowserDirect(
         temp: curTemp,
         tempExact: curTempExact,
         feelsLike: typeof cur.apparent_temperature === 'number' ? Math.round(cur.apparent_temperature) : undefined,
-        humidity: Math.round(Number(cur.relative_humidity_2m) || 65),
-        windSpeed: Math.round(Number(cur.wind_speed_10m) || 8),
+        humidity: curHumidity,
+        windSpeed: curWind,
         rainChance: Math.round(Number(cur.precipitation > 0 ? Math.max(70, curProb) : curProb)),
-        cloudCover: Math.round(Number(cur.cloud_cover) || 15),
+        cloudCover: curCloud,
         conditionEn: curCls.conditionEn,
         conditionBn: curCls.conditionBn,
         iconSrc: curCls.iconSrc,

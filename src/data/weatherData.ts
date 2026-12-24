@@ -235,7 +235,111 @@ export interface DistrictLandData {
   aezNameBn: string;
 }
 
-export const getDistrictLandData = (districtName: string = 'Dhaka'): DistrictLandData => {
+/**
+ * SRDI / BARC approximate district-average topsoil pH (0–15 cm) by AEZ zone.
+ * Note: Individual plots can vary significantly; confirm via lab/SRDI soil test.
+ */
+const DISTRICT_AVG_SOIL_PH: Record<string, number> = {
+  bagerhat: 7.2,
+  bandarban: 5.1,
+  barguna: 6.7,
+  barishal: 6.5,
+  bhola: 6.8,
+  bogura: 6.2,
+  brahmanbaria: 5.9,
+  chandpur: 6.2,
+  chapainawabganj: 7.4,
+  chattogram: 5.5,
+  chuadanga: 7.5,
+  "cox's bazar": 5.4,
+  cumilla: 6.0,
+  dhaka: 5.8,
+  dinajpur: 5.7,
+  faridpur: 6.9,
+  feni: 5.8,
+  gaibandha: 6.1,
+  gazipur: 5.6,
+  gopalganj: 6.3,
+  habiganj: 5.2,
+  jamalpur: 6.1,
+  jashore: 7.3,
+  jhalokathi: 6.4,
+  jhenaidah: 7.2,
+  joypurhat: 6.0,
+  khagrachhari: 5.2,
+  khulna: 7.5,
+  kishoreganj: 5.8,
+  kurigram: 6.0,
+  kushtia: 7.5,
+  lakshmipur: 6.2,
+  lalmonirhat: 5.8,
+  madaripur: 6.7,
+  magura: 7.1,
+  manikganj: 6.6,
+  meherpur: 7.4,
+  moulvibazar: 4.9,
+  munshiganj: 6.3,
+  mymensingh: 5.9,
+  naogaon: 6.1,
+  narail: 7.0,
+  narayanganj: 6.1,
+  narsingdi: 6.0,
+  natore: 7.2,
+  netrokona: 5.6,
+  nilphamari: 5.8,
+  noakhali: 6.3,
+  pabna: 7.3,
+  panchagarh: 5.4,
+  patuakhali: 6.6,
+  pirojpur: 6.3,
+  rajbari: 7.0,
+  rajshahi: 7.3,
+  rangamati: 5.0,
+  rangpur: 5.9,
+  satkhira: 7.8,
+  shariatpur: 6.6,
+  sherpur: 5.7,
+  sirajganj: 6.7,
+  sunamganj: 5.1,
+  sylhet: 5.0,
+  tangail: 6.0,
+  thakurgaon: 5.6,
+};
+
+const DISTRICT_PH_ALIASES: Record<string, string> = {
+  barisal: 'barishal',
+  bogra: 'bogura',
+  comilla: 'cumilla',
+  jessore: 'jashore',
+  chittagong: 'chattogram',
+  'chapai nawabganj': 'chapainawabganj',
+  nawabganj: 'chapainawabganj',
+  coxsbazar: "cox's bazar",
+  'coxs bazar': "cox's bazar",
+  jhalokati: 'jhalokathi',
+};
+
+function resolveDistrictAvgPh(districtName: string, fallbackPh: number): number {
+  const key = (districtName || '').toLowerCase().trim();
+  if (key in DISTRICT_AVG_SOIL_PH) return DISTRICT_AVG_SOIL_PH[key];
+  const alias = DISTRICT_PH_ALIASES[key];
+  if (alias && alias in DISTRICT_AVG_SOIL_PH) return DISTRICT_AVG_SOIL_PH[alias];
+  for (const [k, ph] of Object.entries(DISTRICT_AVG_SOIL_PH)) {
+    if (key.includes(k)) return ph;
+  }
+  return fallbackPh;
+}
+
+function classifySoilPhStatus(ph: number): { en: string; bn: string } {
+  if (ph < 5.5) return { en: 'Strongly Acidic', bn: 'তীব্র অম্লীয়' };
+  if (ph < 6.0) return { en: 'Moderately Acidic', bn: 'মাঝারি অম্লীয়' };
+  if (ph < 6.5) return { en: 'Slightly Acidic', bn: 'মৃদু অম্লীয়' };
+  if (ph <= 7.2) return { en: 'Optimal Neutral', bn: 'আদর্শ নিরপেক্ষ' };
+  if (ph <= 7.6) return { en: 'Slightly Alkaline', bn: 'মৃদু ক্ষারীয়' };
+  return { en: 'Saline / Alkaline', bn: 'লবণাক্ত ক্ষারীয়' };
+}
+
+const getRegionalLandData = (districtName: string = 'Dhaka'): DistrictLandData => {
   const d = (districtName || '').toLowerCase().trim();
 
   // 1. Dinajpur & Northern Piedmont (Dinajpur, Panchagarh, Thakurgaon, Nilphamari)
@@ -684,6 +788,18 @@ export const getDistrictLandData = (districtName: string = 'Dhaka'): DistrictLan
     potassiumBn: 'মাঝারি',
     aezNameEn: 'AEZ-28 Madhupur Tract',
     aezNameBn: 'মধুপুর গড় ও অববাহিকা অঞ্চল',
+  };
+};
+
+export const getDistrictLandData = (districtName: string = 'Dhaka'): DistrictLandData => {
+  const base = getRegionalLandData(districtName);
+  const soilPh = resolveDistrictAvgPh(districtName, base.soilPh);
+  const phStatus = classifySoilPhStatus(soilPh);
+  return {
+    ...base,
+    soilPh,
+    soilPhStatusEn: phStatus.en,
+    soilPhStatusBn: phStatus.bn,
   };
 };
 

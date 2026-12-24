@@ -653,6 +653,10 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
               language={language}
               district={currentDistrict}
               weather={weather}
+              liveNdvi={liveNdvi}
+              liveSoilMoisture={powerSurface?.modis?.soilWetnessPct ?? modisData?.modis?.soilWetnessPct ?? null}
+              liveLst={liveLst}
+              skipLiveFetch
               onSelectCrop={onNavigateToCropGuide}
             />
 

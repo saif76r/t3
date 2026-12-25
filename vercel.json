@@ -7,6 +7,14 @@
       "destination": "/api/ai/diagnose-leaf"
     },
     {
+      "source": "/api/science/crops/:cropId/cultivars",
+      "destination": "/api/science/crops?cropId=:cropId"
+    },
+    {
+      "source": "/api/science/results/:id",
+      "destination": "/api/science/results?id=:id"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

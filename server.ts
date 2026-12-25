@@ -23,6 +23,7 @@ import { getLiveImergForDistrict } from "./src/services/imergService";
 import { getLiveWeatherForDistrict } from "./src/services/weatherService";
 import { queryCropDiseaseModelRouter, DiseaseRouterResult } from "./src/services/diseaseModelRouter";
 import yieldAdviceHandler from "./api/gemini/yield-advice";
+import { isSafeIdSegment, proxyScienceRequest } from "./api/science/_proxy";
 
 const app = express();
 const PORT = 3000;
@@ -390,6 +391,26 @@ Keep paragraphs concise and bulleted for easy reading on mobile screens by farme
 
 // Structured AI Yield Growth Advice endpoint (shared with Vercel api/gemini/yield-advice.ts)
 app.all("/api/gemini/yield-advice", yieldAdviceHandler);
+
+// Scientific FAO AquaCrop backend proxy endpoints (forwarded to SCIENTIFIC_ENGINE_URL on Render)
+app.get("/api/science/crops", (req, res) => proxyScienceRequest(req, res, "/api/science/crops", "GET"));
+app.get("/api/science/crops/:cropId/cultivars", (req, res) => {
+  const { cropId } = req.params;
+  if (!isSafeIdSegment(cropId)) {
+    return res.status(400).json({ error: "Invalid crop id", reason: "invalid_id" });
+  }
+  return proxyScienceRequest(req, res, `/api/science/crops/${encodeURIComponent(cropId)}/cultivars`, "GET");
+});
+app.get("/api/science/soil-profiles", (req, res) => proxyScienceRequest(req, res, "/api/science/soil-profiles", "GET"));
+app.post("/api/science/simulate", (req, res) => proxyScienceRequest(req, res, "/api/science/simulate", "POST"));
+app.post("/api/science/scenarios", (req, res) => proxyScienceRequest(req, res, "/api/science/scenarios", "POST"));
+app.get("/api/science/results/:id", (req, res) => {
+  const { id } = req.params;
+  if (!isSafeIdSegment(id)) {
+    return res.status(400).json({ error: "Valid simulation result id is required", reason: "invalid_id" });
+  }
+  return proxyScienceRequest(req, res, `/api/science/results/${encodeURIComponent(id)}`, "GET");
+});
 
 // Crop-specific Hugging Face Spaces & Inference API router (YOLOv8, YOLO26m, ConvNeXtV2, ResNet-50, EfficientNet, YOLOS, MobileNetV2)
 async function queryHuggingFacePlantModel(

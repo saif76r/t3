@@ -96,6 +96,43 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["userId", "totalCost", "totalRevenue", "netProfitLoss"]
+    },
+    "ScienceSimulationSummary": {
+      "title": "ScienceSimulationSummary",
+      "description": "Verified FAO AquaCrop simulation summary metadata stored per farmer for history and auditability",
+      "type": "object",
+      "properties": {
+        "resultId": { "type": "string" },
+        "userId": { "type": "string" },
+        "cropId": { "type": "string" },
+        "cultivarId": { "type": "string" },
+        "district": { "type": "string" },
+        "soilProfileId": { "type": "string" },
+        "plantingDate": { "type": "string" },
+        "yieldTonHa": { "type": "number" },
+        "biomassTonHa": { "type": "number" },
+        "harvestIndex": { "type": "number" },
+        "waterProductivityKgM3": { "type": "number" },
+        "validationStatus": { "type": "string" },
+        "weatherDataQuality": { "type": "string" },
+        "soilDataQuality": { "type": "string" },
+        "modelVersion": { "type": "string" },
+        "parameterVersion": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": [
+        "resultId",
+        "userId",
+        "cropId",
+        "cultivarId",
+        "district",
+        "soilProfileId",
+        "plantingDate",
+        "yieldTonHa",
+        "validationStatus",
+        "modelVersion",
+        "parameterVersion"
+      ]
     }
   },
   "firestore": {
@@ -122,6 +159,10 @@
     "/farmers/{userId}/calculator_summary/current": {
       "schema": "CalculatorSummary",
       "description": "Summary of active supplies expenses and profit/loss calculation"
+    },
+    "/farmers/{userId}/science_simulations/{resultId}": {
+      "schema": "ScienceSimulationSummary",
+      "description": "Optional persisted summaries of verified FAO AquaCrop runs (covered by existing /farmers/{userId}/{allChildren=**} rule)"
     }
   }
 }

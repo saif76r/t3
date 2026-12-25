@@ -1,4 +1,6 @@
-import { isSafeIdSegment, proxyScienceRequest } from './_proxy';
+export const maxDuration = 30;
+
+import { isSafeIdSegment, proxyScienceRequest } from './_proxy.js';
 
 function extractSubPath(req: any): string {
   const qp = req?.query?.__path;

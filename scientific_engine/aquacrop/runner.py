@@ -107,7 +107,43 @@ def _build_soil(ac: Any, profile: SoilProfileSpec) -> Any:
     raise ValueError(f"Soil profile '{profile.id}' has no valid AquaCrop soil type mapping.")
 
 
-def _extract_growth_timeline(growth_df: Optional[pd.DataFrame]) -> Tuple[List[GrowthMilestone], Dict[str, Optional[float]]]:
+def _infer_biomass_divisor(
+    biomass_raw: float,
+    yield_ton_ha: Optional[float] = None,
+    hi_val: Optional[float] = None,
+) -> float:
+    """Infer exact divisor to convert AquaCrop biomass into tonne/ha.
+
+    AquaCrop-OSPy versions report biomass as either g/m² (divide by 100),
+    kg/ha (divide by 1000), or tonne/ha (divide by 1). When yield and HI
+    are both available, verify the unit dimensionally via Y = B * HI.
+    """
+    if (
+        yield_ton_ha is not None
+        and yield_ton_ha > 0
+        and hi_val is not None
+        and hi_val > 0
+        and biomass_raw > 0
+    ):
+        ratio = (biomass_raw * hi_val) / yield_ton_ha
+        if 500.0 <= ratio <= 2000.0:
+            return 1000.0
+        if 50.0 <= ratio <= 200.0:
+            return 100.0
+        if 0.5 <= ratio <= 2.0:
+            return 1.0
+    # AquaCrop-OSPy internal default for crop_growth['biomass'] is g/m² (÷100 = tonne/ha)
+    if biomass_raw > 5000.0:
+        return 1000.0
+    if biomass_raw > 100.0:
+        return 100.0
+    return 1.0
+
+
+def _extract_growth_timeline(
+    growth_df: Optional[pd.DataFrame],
+    biomass_divisor: float = 100.0,
+) -> Tuple[List[GrowthMilestone], Dict[str, Optional[float]]]:
     if growth_df is None or growth_df.empty:
         return [], {}
 
@@ -131,8 +167,7 @@ def _extract_growth_timeline(growth_df: Optional[pd.DataFrame]) -> Tuple[List[Gr
         cc_val = _safe_float(row[cc_col], 3) if cc_col else None
         cc_pct = round(cc_val * 100.0, 1) if cc_val is not None and cc_val <= 1.05 else cc_val
         bm_raw = _safe_float(row[bm_col], 3) if bm_col else None
-        # AquaCrop-OSPy growth df reports biomass in kg/ha -> convert to tonne/ha if > 100
-        bm_ton_ha = round(bm_raw / 1000.0, 3) if bm_raw is not None and bm_raw > 100.0 else bm_raw
+        bm_ton_ha = round(bm_raw / biomass_divisor, 3) if bm_raw is not None else None
         milestones.append(
             GrowthMilestone(
                 dap=dap_val,
@@ -313,27 +348,63 @@ def run_aquacrop_simulation(
     if yield_ton_ha is None:
         raise RuntimeError("AquaCrop produced a non-numeric yield value.")
 
-    biomass_col = _pick_column(results_df, ["Biomass (tonne/ha)", "Biomass"])
-    biomass_raw = _safe_float(final_row[biomass_col], 3) if biomass_col else None
-    if biomass_raw is None:
-        raise RuntimeError("AquaCrop output table did not contain a valid biomass value.")
-    # Ensure tonne/ha (some versions report kg/ha > 100)
-    biomass_ton_ha = round(biomass_raw / 1000.0, 3) if biomass_raw > 100.0 else biomass_raw
+    growth_df = model.get_crop_growth() if hasattr(model, "get_crop_growth") else None
+    flux_df = model.get_water_flux() if hasattr(model, "get_water_flux") else None
 
     hi_col = _pick_column(results_df, ["Harvest index", "Harvest Index", "HI"])
     hi_val = _safe_float(final_row[hi_col], 4) if hi_col else None
+    if hi_val is None and growth_df is not None and not growth_df.empty:
+        g_hi_col = _pick_column(
+            growth_df, ["harvest_index_adj", "HI_adj", "harvest_index", "HI"]
+        )
+        if g_hi_col:
+            hi_series = pd.to_numeric(growth_df[g_hi_col], errors="coerce").dropna()
+            if not hi_series.empty:
+                hi_val = _safe_float(hi_series.iloc[-1], 4)
+    if hi_val is not None and hi_val > 1.0:
+        hi_val = round(hi_val / 100.0, 4)
+
+    biomass_col = _pick_column(
+        results_df, ["Biomass (tonne/ha)", "Biomass (t/ha)", "Biomass"]
+    )
+    biomass_raw = _safe_float(final_row[biomass_col], 3) if biomass_col else None
+    biomass_divisor = 1.0
+    if biomass_raw is not None:
+        biomass_divisor = (
+            1.0
+            if biomass_col and "tonne" in biomass_col.lower()
+            else _infer_biomass_divisor(biomass_raw, yield_ton_ha, hi_val)
+        )
+    elif growth_df is not None and not growth_df.empty:
+        g_bm_col = _pick_column(growth_df, ["biomass", "B", "Biomass"])
+        if g_bm_col:
+            bm_series = pd.to_numeric(growth_df[g_bm_col], errors="coerce").dropna()
+            if not bm_series.empty:
+                biomass_raw = _safe_float(bm_series.max(), 3)
+                if biomass_raw is not None:
+                    biomass_divisor = _infer_biomass_divisor(
+                        biomass_raw, yield_ton_ha, hi_val
+                    )
+
+    if biomass_raw is None:
+        logger.error(
+            "Missing biomass column. results_cols=%s growth_cols=%s",
+            list(results_df.columns),
+            list(growth_df.columns) if growth_df is not None else None,
+        )
+        raise RuntimeError(
+            "AquaCrop output tables did not contain a valid biomass value."
+        )
+
+    biomass_ton_ha = round(biomass_raw / biomass_divisor, 3)
+
     if hi_val is None:
         hi_val = round(yield_ton_ha / biomass_ton_ha, 4) if biomass_ton_ha > 0 else 0.0
-    elif hi_val > 1.0:
-        hi_val = round(hi_val / 100.0, 4)
 
     harvest_date_col = _pick_column(results_df, ["Harvest Date (YYYY/MM/DD)", "Harvest Date"])
     harvest_date_str = str(final_row[harvest_date_col])[:10] if harvest_date_col and pd.notna(final_row[harvest_date_col]) else None
 
-    growth_df = model.get_crop_growth() if hasattr(model, "get_crop_growth") else None
-    flux_df = model.get_water_flux() if hasattr(model, "get_water_flux") else None
-
-    growth_timeline, growth_summary = _extract_growth_timeline(growth_df)
+    growth_timeline, growth_summary = _extract_growth_timeline(growth_df, biomass_divisor=biomass_divisor)
     water_stress = _extract_water_stress(growth_df, flux_df, final_row, weather_df)
 
     # Water productivity (kg grain dry yield per m³ crop transpiration, else total water supply)

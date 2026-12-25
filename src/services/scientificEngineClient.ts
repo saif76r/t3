@@ -41,6 +41,7 @@ export interface CropRegistryEntry {
   aquacrop_template?: string | null;
   supported_seasons: string[];
   model_notes: string;
+  model_notes_bn?: string;
   scientific_references: string[];
   cultivars: CultivarInfo[];
 }

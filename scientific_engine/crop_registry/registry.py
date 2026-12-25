@@ -45,6 +45,10 @@ CROP_REGISTRY: Dict[str, CropRegistryEntry] = {
             "field trials, so outputs reflect FAO default PaddyRice parameterization and carry "
             "'unvalidated_default_fao' status."
         ),
+        model_notes_bn=(
+            "অফিশিয়াল FAO AquaCrop-OSPy 'PaddyRice' টেমপ্লেট ব্যবহৃত হয়েছে (জলাবদ্ধ ধানের জমি ও আইলবেষ্টিত সেচ ব্যবস্থাপনাসহ)। "
+            "বাংলাদেশের BRRI জাতগুলোর স্থানীয় মাঠপর্যায়ের ক্যালিব্রেশন এখনো বাকি থাকায় ফলাফল FAO-এর মূল টেমপ্লেটের ওপর ভিত্তি করে দেখানো হচ্ছে।"
+        ),
         scientific_references=FAO_REFERENCES + BRRI_REFERENCES,
         cultivars=[
             CultivarInfo(
@@ -144,6 +148,9 @@ CROP_REGISTRY: Dict[str, CropRegistryEntry] = {
             "Built-in FAO AquaCrop-OSPy 'Wheat' template available. Not yet calibrated for Bangladesh BARI Gom "
             "cultivars; pending independent field-trial validation."
         ),
+        model_notes_bn=(
+            "FAO AquaCrop-OSPy-এর বিল্ট-ইন 'Wheat' টেমপ্লেট চালু আছে। বাংলাদেশের বারি গম (BARI Gom) জাতের জন্য স্থানীয় ক্যালিব্রেশন ও মাঠপর্যায়ের যাচাই এখনো বাকি আছে।"
+        ),
         scientific_references=FAO_REFERENCES,
         cultivars=[
             CultivarInfo(
@@ -171,6 +178,9 @@ CROP_REGISTRY: Dict[str, CropRegistryEntry] = {
         supported_seasons=["rabi", "kharif1", "kharif2"],
         model_notes=(
             "Built-in FAO AquaCrop-OSPy 'Maize' template available. Pending Bangladesh hybrid cultivar calibration."
+        ),
+        model_notes_bn=(
+            "FAO AquaCrop-OSPy-এর বিল্ট-ইন 'Maize' টেমপ্লেট চালু আছে। বাংলাদেশের হাইব্রিড ভুট্টা জাতের জন্য স্থানীয় ক্যালিব্রেশন এখনো বাকি আছে।"
         ),
         scientific_references=FAO_REFERENCES,
         cultivars=[
@@ -201,6 +211,9 @@ CROP_REGISTRY: Dict[str, CropRegistryEntry] = {
             "Built-in FAO AquaCrop-OSPy 'Potato' template available (dry tuber yield). "
             "Pending Bangladesh BARI Alu cultivar calibration; late blight disease loss is outside AquaCrop scope."
         ),
+        model_notes_bn=(
+            "FAO AquaCrop-OSPy-এর বিল্ট-ইন 'Potato' টেমপ্লেট চালু আছে (শুষ্ক কন্দের ফলন হিসাব করে)। বারি আলু জাতের স্থানীয় ক্যালিব্রেশন বাকি আছে এবং নাবী ধসা রোগের ক্ষতি এই মডেলে ধরা হয় না।"
+        ),
         scientific_references=FAO_REFERENCES,
         cultivars=[
             CultivarInfo(
@@ -229,6 +242,9 @@ CROP_REGISTRY: Dict[str, CropRegistryEntry] = {
         model_notes=(
             "Built-in FAO AquaCrop-OSPy 'Tomato' template exists in select versions. Availability is checked "
             "dynamically at runtime; if absent in the installed aquacrop version, simulation fails cleanly without fake values."
+        ),
+        model_notes_bn=(
+            "FAO AquaCrop-OSPy-এর বিল্ট-ইন 'Tomato' টেমপ্লেট রানটাইমে যাচাই করে চালানো হয়। বারি টমেটো জাতের স্থানীয় ক্যালিব্রেশন এখনো বাকি আছে।"
         ),
         scientific_references=FAO_REFERENCES,
         cultivars=[
@@ -259,6 +275,9 @@ CROP_REGISTRY: Dict[str, CropRegistryEntry] = {
             "UNSUPPORTED in FAO AquaCrop-OSPy: Banana is a perennial multi-cycle herbaceous crop without a "
             "validated built-in AquaCrop-OSPy parameter set. Requires a separately validated perennial crop model."
         ),
+        model_notes_bn=(
+            "FAO AquaCrop-OSPy-তে অসমর্থিত: কলা একটি বহুবর্ষজীবী ফসল হওয়ায় এর জন্য যাচাইকৃত AquaCrop প্যারামিটার নেই। এর জন্য আলাদা বহুবর্ষজীবী ফসল মডেল প্রয়োজন।"
+        ),
         scientific_references=FAO_REFERENCES,
         cultivars=[],
     ),
@@ -273,6 +292,9 @@ CROP_REGISTRY: Dict[str, CropRegistryEntry] = {
             "UNSUPPORTED in FAO AquaCrop-OSPy: No verified built-in Brinjal/Eggplant crop parameter file exists "
             "in AquaCrop-OSPy. Do NOT substitute Tomato parameters as validated Brinjal predictions."
         ),
+        model_notes_bn=(
+            "FAO AquaCrop-OSPy-তে অসমর্থিত: বেগুনের জন্য যাচাইকৃত নিজস্ব AquaCrop প্যারামিটার ফাইল নেই। টমেটোর প্যারামিটার কপি করে বেগুনের ভুয়া ফলন দেখানো হয় না।"
+        ),
         scientific_references=FAO_REFERENCES,
         cultivars=[],
     ),
@@ -286,6 +308,9 @@ CROP_REGISTRY: Dict[str, CropRegistryEntry] = {
         model_notes=(
             "UNSUPPORTED in FAO AquaCrop-OSPy: No verified built-in Cucumber crop parameter file exists "
             "in AquaCrop-OSPy. Requires a separately validated horticultural model or peer-reviewed parameterization."
+        ),
+        model_notes_bn=(
+            "FAO AquaCrop-OSPy-তে অসমর্থিত: শসার জন্য যাচাইকৃত নিজস্ব AquaCrop প্যারামিটার ফাইল নেই। এর জন্য আলাদা উদ্যানতাত্ত্বিক ফসল মডেল প্রয়োজন।"
         ),
         scientific_references=FAO_REFERENCES,
         cultivars=[],

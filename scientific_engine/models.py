@@ -70,6 +70,7 @@ class CropRegistryEntry(BaseModel):
     aquacrop_template: Optional[str] = None
     supported_seasons: List[str]
     model_notes: str
+    model_notes_bn: Optional[str] = None
     scientific_references: List[str]
     cultivars: List[CultivarInfo] = Field(default_factory=list)
 

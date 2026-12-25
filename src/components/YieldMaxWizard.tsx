@@ -131,6 +131,7 @@ const FALLBACK_CROP_REGISTRY: CropRegistryEntry[] = [
     aquacrop_template: 'PaddyRice',
     supported_seasons: ['boro', 'aman', 'aus'],
     model_notes: 'FAO AquaCrop-OSPy PaddyRice template. Pending BRRI multi-location cultivar calibration.',
+    model_notes_bn: "অফিশিয়াল FAO AquaCrop-OSPy 'PaddyRice' টেমপ্লেট ব্যবহৃত হয়েছে। বাংলাদেশের BRRI জাতগুলোর স্থানীয় মাঠপর্যায়ের ক্যালিব্রেশন এখনো বাকি আছে।",
     scientific_references: ['Steduto et al. (2009) Agronomy Journal', 'FAO AquaCrop Reference Manual (2023)', 'FAO-56 (Allen et al., 1998)'],
     cultivars: [
       { id: 'brri_dhan28', crop_id: 'rice', name_en: 'BRRI dhan28', name_bn: 'ব্রি ধান ২৮', season_tag: 'boro', parameter_version: 'fao-paddyrice-default-v1.0', validation_status: 'unvalidated_default_fao', maturity_days_reference: '140 days (BRRI)', provenance: 'FAO PaddyRice default', notes: '' },
@@ -149,6 +150,7 @@ const FALLBACK_CROP_REGISTRY: CropRegistryEntry[] = [
     aquacrop_template: 'Wheat',
     supported_seasons: ['rabi'],
     model_notes: 'FAO AquaCrop-OSPy Wheat template. Pending BWMRI/BARI calibration.',
+    model_notes_bn: "FAO AquaCrop-OSPy-এর বিল্ট-ইন 'Wheat' টেমপ্লেট চালু আছে। বাংলাদেশের বারি গম (BARI Gom) জাতের জন্য স্থানীয় ক্যালিব্রেশন ও মাঠপর্যায়ের যাচাই এখনো বাকি আছে।",
     scientific_references: ['Steduto et al. (2009)', 'FAO AquaCrop Reference Manual (2023)'],
     cultivars: [
       { id: 'bari_gom33', crop_id: 'wheat', name_en: 'BARI Gom 33', name_bn: 'বারি গম ৩৩', season_tag: 'rabi', parameter_version: 'fao-wheat-default-v1.0', validation_status: 'unvalidated_default_fao', maturity_days_reference: '110–115 days', provenance: 'FAO Wheat default', notes: '' },
@@ -162,6 +164,7 @@ const FALLBACK_CROP_REGISTRY: CropRegistryEntry[] = [
     aquacrop_template: 'Maize',
     supported_seasons: ['rabi', 'kharif1', 'kharif2'],
     model_notes: 'FAO AquaCrop-OSPy Maize template. Pending BARI calibration.',
+    model_notes_bn: "FAO AquaCrop-OSPy-এর বিল্ট-ইন 'Maize' টেমপ্লেট চালু আছে। বাংলাদেশের হাইব্রিড ভুট্টা জাতের জন্য স্থানীয় ক্যালিব্রেশন এখনো বাকি আছে।",
     scientific_references: ['Steduto et al. (2009)', 'FAO AquaCrop Reference Manual (2023)'],
     cultivars: [
       { id: 'bari_hybrid_maize9', crop_id: 'maize', name_en: 'BARI Hybrid Maize-9', name_bn: 'বারি হাইব্রিড ভুট্টা-৯', season_tag: 'rabi', parameter_version: 'fao-maize-default-v1.0', validation_status: 'unvalidated_default_fao', maturity_days_reference: '140–150 days', provenance: 'FAO Maize default', notes: '' },
@@ -175,6 +178,7 @@ const FALLBACK_CROP_REGISTRY: CropRegistryEntry[] = [
     aquacrop_template: 'Potato',
     supported_seasons: ['rabi'],
     model_notes: 'FAO AquaCrop-OSPy Potato template (dry tuber yield). Pending BARI calibration.',
+    model_notes_bn: "FAO AquaCrop-OSPy-এর বিল্ট-ইন 'Potato' টেমপ্লেট চালু আছে (শুষ্ক কন্দের ফলন হিসাব করে)। বারি আলু জাতের স্থানীয় ক্যালিব্রেশন বাকি আছে এবং নাবী ধসা রোগের ক্ষতি এই মডেলে ধরা হয় না।",
     scientific_references: ['Steduto et al. (2009)', 'FAO AquaCrop Reference Manual (2023)'],
     cultivars: [
       { id: 'bari_alu7_diamant', crop_id: 'potato', name_en: 'BARI Alu-7 (Diamant)', name_bn: 'ডায়মন্ড (বারি আলু-৭)', season_tag: 'rabi', parameter_version: 'fao-potato-default-v1.0', validation_status: 'unvalidated_default_fao', maturity_days_reference: '90–95 days', provenance: 'FAO Potato default', notes: '' },
@@ -188,6 +192,7 @@ const FALLBACK_CROP_REGISTRY: CropRegistryEntry[] = [
     aquacrop_template: 'Tomato',
     supported_seasons: ['rabi', 'summer'],
     model_notes: 'FAO AquaCrop-OSPy Tomato template (checked dynamically at runtime). Pending BARI calibration.',
+    model_notes_bn: "FAO AquaCrop-OSPy-এর বিল্ট-ইন 'Tomato' টেমপ্লেট রানটাইমে যাচাই করে চালানো হয়। বারি টমেটো জাতের স্থানীয় ক্যালিব্রেশন এখনো বাকি আছে।",
     scientific_references: ['Steduto et al. (2009)', 'FAO AquaCrop Reference Manual (2023)'],
     cultivars: [
       { id: 'bari_tomato14', crop_id: 'tomato', name_en: 'BARI Tomato-14', name_bn: 'বারি টমেটো-১৪', season_tag: 'rabi', parameter_version: 'fao-tomato-default-v1.0', validation_status: 'unvalidated_default_fao', maturity_days_reference: 'BARI winter cycle', provenance: 'FAO Tomato default', notes: '' },
@@ -201,6 +206,7 @@ const FALLBACK_CROP_REGISTRY: CropRegistryEntry[] = [
     aquacrop_template: null,
     supported_seasons: ['year_round'],
     model_notes: 'Unsupported in FAO AquaCrop-OSPy: requires a separately validated perennial crop model.',
+    model_notes_bn: 'FAO AquaCrop-OSPy-তে অসমর্থিত: কলা একটি বহুবর্ষজীবী ফসল হওয়ায় এর জন্য যাচাইকৃত AquaCrop প্যারামিটার নেই। এর জন্য আলাদা বহুবর্ষজীবী ফসল মডেল প্রয়োজন।',
     scientific_references: ['FAO AquaCrop Reference Manual (2023)'],
     cultivars: [],
   },
@@ -212,6 +218,7 @@ const FALLBACK_CROP_REGISTRY: CropRegistryEntry[] = [
     aquacrop_template: null,
     supported_seasons: ['rabi', 'kharif', 'year_round'],
     model_notes: 'Unsupported in FAO AquaCrop-OSPy: no validated default Eggplant parameter file. Tomato parameters are NOT substituted.',
+    model_notes_bn: 'FAO AquaCrop-OSPy-তে অসমর্থিত: বেগুনের জন্য যাচাইকৃত নিজস্ব AquaCrop প্যারামিটার ফাইল নেই। টমেটোর প্যারামিটার কপি করে বেগুনের ভুয়া ফলন দেখানো হয় না।',
     scientific_references: ['FAO AquaCrop Reference Manual (2023)'],
     cultivars: [],
   },
@@ -223,10 +230,15 @@ const FALLBACK_CROP_REGISTRY: CropRegistryEntry[] = [
     aquacrop_template: null,
     supported_seasons: ['rabi', 'kharif'],
     model_notes: 'Unsupported in FAO AquaCrop-OSPy: requires a separately validated horticultural model.',
+    model_notes_bn: 'FAO AquaCrop-OSPy-তে অসমর্থিত: শসার জন্য যাচাইকৃত নিজস্ব AquaCrop প্যারামিটার ফাইল নেই। এর জন্য আলাদা উদ্যানতাত্ত্বিক ফসল মডেল প্রয়োজন।',
     scientific_references: ['FAO AquaCrop Reference Manual (2023)'],
     cultivars: [],
   },
 ];
+
+const CROP_MODEL_NOTES_BN: Record<string, string> = Object.fromEntries(
+  FALLBACK_CROP_REGISTRY.filter((c) => c.model_notes_bn).map((c) => [c.id, c.model_notes_bn as string])
+);
 
 const FALLBACK_SOIL_PROFILES: SoilProfileSpec[] = [
   { id: 'paddy_soil', name_en: 'Puddled Paddy Soil (Bunded Lowland)', name_bn: 'কাদাযুক্ত ধানের জমি (আইলবেষ্টিত)', texture_class: 'Paddy', aquacrop_soil_type: 'Paddy', layer_depth_m: 1.0, sat_vol_pct: 55, fc_vol_pct: 50, pwp_vol_pct: 32, ksat_mm_day: 15, groundwater_note: 'Lowland plow-pan reference', data_source: 'FAO AquaCrop Paddy default', data_quality: 'moderate', is_lab_measured: false },
@@ -346,7 +358,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       setSimulationError({
         status: 422,
         reason: 'unsupported_crop',
-        message: currentCrop.model_notes,
+        message: getCropModelNote(currentCrop),
       });
       setIsAnalyzing(false);
       setStep(5);
@@ -557,20 +569,16 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const renderCompatibilityBadge = (compat: AquaCropCompatibility) => {
-    if (compat === 'supported_calibrated') {
-      return (
-        <span className="bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
-          {isBn ? 'ক্যালিব্রেটেড AquaCrop' : 'Calibrated AquaCrop'}
-        </span>
-      );
+  const getCropModelNote = (crop: CropRegistryEntry): string => {
+    if (isBn) {
+      return crop.model_notes_bn || CROP_MODEL_NOTES_BN[crop.id] || crop.model_notes;
     }
-    if (compat === 'supported_default_fao') {
-      return (
-        <span className="bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-200 border border-sky-300 dark:border-sky-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
-          {isBn ? 'FAO ডিফল্ট (ক্যালিব্রেশন বাকি)' : 'FAO Default (Uncalibrated)'}
-        </span>
-      );
+    return crop.model_notes;
+  };
+
+  const renderCompatibilityBadge = (compat: AquaCropCompatibility) => {
+    if (compat !== 'unsupported') {
+      return null;
     }
     return (
       <span className="bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -691,14 +699,14 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                   <strong className="block mb-0.5">
                     {isBn ? 'এই ফসলের জন্য বৈজ্ঞানিক AquaCrop প্যারামিটার নেই' : 'No Validated AquaCrop Model for This Crop'}
                   </strong>
-                  <span>{currentCrop.model_notes}</span>
+                  <span>{getCropModelNote(currentCrop)}</span>
                 </div>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    {isBn ? 'জাত (Cultivar Registry)' : 'Cultivar (Registry)'}
+                    {isBn ? 'জাত নির্বাচন করুন' : 'Cultivar (Registry)'}
                   </span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium font-mono-tabular">
                     {currentCultivar?.parameter_version}
@@ -710,16 +718,32 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                   onChange={(e) => setCultivarId(e.target.value)}
                   className="w-full glass-input border-2 border-[#0D7A4F] dark:border-emerald-500/70 rounded-xl px-3.5 py-3 text-sm font-bold text-slate-900 dark:text-slate-100 cursor-pointer"
                 >
-                  {currentCrop.cultivars.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {isBn ? `${v.name_bn} [${v.season_tag}]` : `${v.name_en} [${v.season_tag}]`}
-                    </option>
-                  ))}
+                  {currentCrop.cultivars.map((v) => {
+                    const seasonTagBnMap: Record<string, string> = {
+                      boro: 'বোরো',
+                      aman: 'আমন',
+                      aus: 'আউশ',
+                      rabi: 'রবি',
+                      kharif: 'খরিপ',
+                      kharif1: 'খরিপ-১',
+                      kharif2: 'খরিপ-২',
+                      summer: 'গ্রীষ্ম',
+                      year_round: 'সারা বছর',
+                    };
+                    const seasonTagLabel = isBn
+                      ? seasonTagBnMap[v.season_tag.toLowerCase()] || v.season_tag
+                      : v.season_tag;
+                    return (
+                      <option key={v.id} value={v.id}>
+                        {isBn ? `${v.name_bn} [${seasonTagLabel}]` : `${v.name_en} [${seasonTagLabel}]`}
+                      </option>
+                    );
+                  })}
                 </select>
 
                 <div className="bg-white/80 dark:bg-white/[0.06] border border-emerald-200 dark:border-white/15 rounded-xl p-3 flex items-start gap-2 text-xs text-[#0B5334] dark:text-emerald-200 leading-relaxed">
                   <FlaskConical className="w-4 h-4 text-[#10B981] dark:text-emerald-400 flex-shrink-0 mt-0.5" />
-                  <span>{currentCrop.model_notes}</span>
+                  <span>{getCropModelNote(currentCrop)}</span>
                 </div>
               </>
             )}

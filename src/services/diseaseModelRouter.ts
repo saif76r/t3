@@ -573,7 +573,7 @@ async function fetchTomatoYolov10AnnotatedImage(imageBuffer: Buffer, mimeType: s
 // 3. Rice (6 classes): anhtd20/rice-leaf-diseases (YOLOv8 Detection & Segmentation)
 const runRiceYolov8: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'anhtd20/rice-leaf-diseases';
-  const out = await callGradioSpace(spaceId, '/predict', imageBuffer, mimeType, [], 6000);
+  const out = await callGradioSpace(spaceId, '/predict', imageBuffer, mimeType, [], 9500);
   if (!out) return null;
 
   const text = typeof out[1] === 'string' ? out[1] : '';
@@ -609,33 +609,10 @@ const runRiceYolov8: ModelRunner = async (imageBuffer, mimeType) => {
   };
 };
 
-// 3b. Rice YOLO + Grad-CAM: kumarS81/mustard-wheat-disease-api (/predict/rice)
-const runRiceYoloGradCam: ModelRunner = async (imageBuffer, mimeType) => {
-  const spaceId = 'kumarS81/mustard-wheat-disease-api';
-  const json = await callDockerMultipartSpace(spaceId, '/predict/rice', imageBuffer, mimeType, {}, 6000);
-  const extracted = extractFromDockerJson(json);
-  if (!extracted) return null;
-
-  const annotatedUrl = resolveSpaceFileUrl(spaceId, extracted.annotatedImage);
-  const annotatedImage = annotatedUrl ? await fetchImageAsDataUrl(annotatedUrl) : extracted.annotatedImage;
-
-  return {
-    model: `${spaceId} (Rice YOLO + Grad-CAM)`,
-    modelId: spaceId,
-    architecture: 'YOLO + Grad-CAM',
-    label: extracted.label,
-    confidence: extracted.confidence,
-    topCandidates: extracted.candidates.slice(0, 3),
-    detections: extracted.candidates.filter((c) => c.box),
-    annotatedImage,
-    source: 'live_hf_space',
-  };
-};
-
-// 3c. Rice DINOv2 Specialist: DevDenz/rice-detection-api (8-class field photo specialist)
+// 3b. Rice DINOv2 Specialist: DevDenz/rice-detection-api (8-class field photo specialist)
 const runRiceDinov2: ModelRunner = async (imageBuffer, mimeType) => {
   const spaceId = 'DevDenz/rice-detection-api';
-  const out = await callGradioSpace(spaceId, '/predict', imageBuffer, mimeType, [], 6500);
+  const out = await callGradioSpace(spaceId, '/predict', imageBuffer, mimeType, [], 9000);
   if (!out || !out[0] || typeof out[0] !== 'object' || out[0].detail) return null;
 
   const extracted = extractFromDockerJson(out[0]);
@@ -1415,7 +1392,6 @@ function getModelChainForCrop(cropLower: string): Array<{ name: string; run: Mod
   if (has('rice', 'paddy', 'ধান')) {
     return [
       { name: 'anhtd20/rice-leaf-diseases', run: runRiceYolov8 },
-      { name: 'kumarS81/mustard-wheat-disease-api (/predict/rice)', run: runRiceYoloGradCam },
       { name: 'DevDenz/rice-detection-api', run: runRiceDinov2 },
       { name: 'jay6565/Rice_Leaf_Diseases_Prediction', run: runRiceCnnBackup },
     ];

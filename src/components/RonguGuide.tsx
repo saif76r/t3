@@ -52,9 +52,9 @@ export const RONGU_TOUR_STEPS: RonguTourStep[] = [
     chapterBn: 'আজকের আবহাওয়া',
     chapterEn: 'Today',
     messageBn:
-      'আসসালামু আলাইকুম! আমি রঙ্গু। এখানে আপনার জেলার আজকের তাপমাত্রা, আর্দ্রতা, বৃষ্টির সম্ভাবনা ও জমির তথ্য এক নজরে দেখতে পাবেন।',
+      'আসসালামু আলাইকুম! আমি ঝুপু। এখানে আপনার জেলার আজকের তাপমাত্রা, আর্দ্রতা, বৃষ্টির সম্ভাবনা ও জমির তথ্য এক নজরে দেখতে পাবেন।',
     messageEn:
-      'Assalamu Alaikum! I am Rongu. Here you can see today’s temperature, humidity, rain chance, and farm area at a glance.',
+      'Assalamu Alaikum! I am Jhupu. Here you can see today’s temperature, humidity, rain chance, and farm area at a glance.',
     gesture: 'salam',
     mood: 'happy',
     tabletMode: 'home',
@@ -901,10 +901,10 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
           passThrough: true,
           carry: true,
           followPointer: !coarse,
-          lookAtViewer: true,
+          lookAtViewer: !mobilePerf,
           shadows: !mobilePerf,
-          maxPixelRatio: mobilePerf ? 1.25 : 2,
-          quality: mobilePerf ? 0.62 : 0.9,
+          maxPixelRatio: mobilePerf ? 1 : 2,
+          quality: mobilePerf ? 0.5 : 0.9,
           restYaw: -0.52,
         });
 
@@ -914,7 +914,7 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
         }
 
         controllerRef.current = ctrl;
-        ctrl.setFrameRate(mobilePerf ? 24 : 45);
+        ctrl.setFrameRate(mobilePerf ? 20 : 45);
         ctrl.setTablet('home', { title: 'Krishi Guide' });
         ctrl.gesture('wave');
         setIsWebGLReady(true);
@@ -1004,8 +1004,8 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
   const messageText = (() => {
     if (currentTab === 'home' && stepIndex === 0 && farmerName) {
       return isBn
-        ? `আসসালামু আলাইকুম, ${farmerName}! আমি রঙ্গু। এখানে আপনার জেলার আজকের তাপমাত্রা, আর্দ্রতা, বৃষ্টির সম্ভাবনা ও জমির তথ্য এক নজরে দেখতে পাবেন।`
-        : `Assalamu Alaikum, ${farmerName}! I am Rongu. Here you can see today’s temperature, humidity, rain chance, and farm area at a glance.`;
+        ? `আসসালামু আলাইকুম, ${farmerName}! আমি ঝুপু। এখানে আপনার জেলার আজকের তাপমাত্রা, আর্দ্রতা, বৃষ্টির সম্ভাবনা ও জমির তথ্য এক নজরে দেখতে পাবেন।`
+        : `Assalamu Alaikum, ${farmerName}! I am Jhupu. Here you can see today’s temperature, humidity, rain chance, and farm area at a glance.`;
     }
     return isBn ? currentStep.messageBn : currentStep.messageEn;
   })();
@@ -1108,7 +1108,7 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
           role="dialog"
           aria-modal="true"
           data-rongu-dialog="true"
-          aria-label={isBn ? 'রঙ্গু পোর্টাল গাইড' : 'Rongu Portal Guide'}
+          aria-label={isBn ? 'ঝুপু পোর্টাল গাইড' : 'Jhupu Portal Guide'}
         >
           {targetRect ? (
             <div
@@ -1359,7 +1359,7 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
           </button>
 
           <p className="text-[11px] font-black text-[#0B4643] dark:text-[#BFE84C] mb-1 pr-5 truncate">
-            {isBn ? `রঙ্গু · ${activeGuide.titleBn}` : `Rongu · ${activeGuide.titleEn}`}
+            {isBn ? `ঝুপু · ${activeGuide.titleBn}` : `Jhupu · ${activeGuide.titleEn}`}
           </p>
           <p className="text-xs leading-relaxed font-medium text-slate-800 dark:text-slate-200 pr-2">
             {isBn ? activeGuide.introBn : activeGuide.introEn}
@@ -1404,7 +1404,7 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
             <button
               type="button"
               onClick={handleHideRongu}
-              title={isBn ? 'রঙ্গুকে লুকান' : 'Hide Rongu'}
+              title={isBn ? 'ঝুপুকে লুকান' : 'Hide Jhupu'}
               className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
             >
               <EyeOff className="w-3 h-3" />
@@ -1432,7 +1432,7 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
         >
           <canvas
             ref={canvasRef}
-            aria-label={isBn ? 'রঙ্গু - মুক্ত কৃষি সহচর' : 'Rongu - Free Companion'}
+            aria-label={isBn ? 'ঝুপু - মুক্ত কৃষি সহচর' : 'Jhupu - Free Companion'}
             className={`w-full h-full block transition-opacity duration-300 ${
               isWebGLReady ? 'opacity-100' : 'opacity-0'
             }`}
@@ -1446,11 +1446,11 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
           type="button"
           onClick={handleSummonRongu}
           className="fixed right-4 sm:right-6 bottom-[88px] lg:bottom-6 z-[38] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--kg-surface)] text-[#1F6F50] dark:text-[#D9E8A0] border border-[var(--kg-border)] shadow-[var(--kg-shadow-card)] hover:brightness-105 active:scale-95 transition-all duration-200 cursor-pointer"
-          aria-label={isBn ? 'রঙ্গুকে ডাকুন' : 'Call Rongu'}
+          aria-label={isBn ? 'ঝুপুকে ডাকুন' : 'Call Jhupu'}
         >
-          <RonguAvatar alt="Rongu" className="w-6 h-6 object-contain shrink-0" />
+          <RonguAvatar alt="Jhupu" className="w-6 h-6 object-contain shrink-0" />
           <span className="text-[14px] font-semibold whitespace-nowrap">
-            {isBn ? 'রঙ্গুকে ডাকুন' : 'Call Rongu'}
+            {isBn ? 'ঝুপুকে ডাকুন' : 'Call Jhupu'}
           </span>
         </button>
       )}

@@ -93,6 +93,8 @@ export const DynamicIconPic: React.FC<DynamicIconPicProps> = ({
     <img
       src={sources[currentIndex]}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       className={className}
       onError={() => {
         if (currentIndex < sources.length - 1) {

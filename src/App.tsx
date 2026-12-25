@@ -227,10 +227,22 @@ export function App() {
   const [showAiPresenceBubble, setShowAiPresenceBubble] = useState<boolean>(false);
   const [isRonguGuideOpen, setIsRonguGuideOpen] = useState<boolean>(false);
   const [shouldMountRongu, setShouldMountRongu] = useState<boolean>(false);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
 
-  // Defer 3D Rongu WebGL initialization until after initial paint / browser idle
   useEffect(() => {
-    if (!currentUser) return;
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Defer 3D Rongu WebGL initialization until idle on desktop only (keeps mobile light & fast)
+  useEffect(() => {
+    if (!currentUser || !isDesktop) return;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
@@ -241,7 +253,7 @@ export function App() {
     }
     const timer = window.setTimeout(() => setShouldMountRongu(true), 900);
     return () => window.clearTimeout(timer);
-  }, [currentUser]);
+  }, [currentUser, isDesktop]);
 
   const handleStartRonguGuide = useCallback(() => {
     setIsChatOpen(false);
@@ -837,52 +849,58 @@ export function App() {
                 </div>
               </section>
 
-              {/* 5. Crop Guides Showcase (Desktop Home) */}
-              <div className="hidden lg:block">
-                <MyFieldsShowcaseCard
-                  language={language}
-                  onSelectCrop={handleNavigateToCrop}
-                  onSeeAll={() => setCurrentTab('crops')}
-                />
-              </div>
-
-              {/* 6. Cultivation Hub + 7-Day Weather Analysis (Desktop Home) */}
-              <div className="hidden lg:grid lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-6">
-                  <MyCultivationHubCard
+              {/* 5. Crop Guides Showcase (Desktop Home only - unmounted on mobile) */}
+              {isDesktop && (
+                <div>
+                  <MyFieldsShowcaseCard
                     language={language}
-                    currentUser={currentUser}
-                    agronomicUpdates={agronomicUpdates}
                     onSelectCrop={handleNavigateToCrop}
-                    onOpenHub={() => setCurrentTab('hub')}
+                    onSeeAll={() => setCurrentTab('crops')}
                   />
                 </div>
-                <div className="lg:col-span-6">
-                  <WeatherAnalysisInsightCard
-                    language={language}
-                    liveWeather={liveWeather}
-                    fallbackWeather={currentWeather}
-                    onOpenNasa={() => setCurrentTab('nasa')}
-                    onOpenChat={(topic) => openChatWithTopic(topic || '')}
-                  />
+              )}
+
+              {/* 6. Cultivation Hub + 7-Day Weather Analysis (Desktop Home only) */}
+              {isDesktop && (
+                <div className="grid grid-cols-12 gap-6 items-stretch">
+                  <div className="col-span-6">
+                    <MyCultivationHubCard
+                      language={language}
+                      currentUser={currentUser}
+                      agronomicUpdates={agronomicUpdates}
+                      onSelectCrop={handleNavigateToCrop}
+                      onOpenHub={() => setCurrentTab('hub')}
+                    />
+                  </div>
+                  <div className="col-span-6">
+                    <WeatherAnalysisInsightCard
+                      language={language}
+                      liveWeather={liveWeather}
+                      fallbackWeather={currentWeather}
+                      onOpenNasa={() => setCurrentTab('nasa')}
+                      onOpenChat={(topic) => openChatWithTopic(topic || '')}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* 7. Map + Orbital Banner + Calculator + Awareness Video */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className="hidden lg:block lg:col-span-6">
-                  <Suspense fallback={<div className="kg-skeleton h-80 w-full rounded-[20px]" />}>
-                    <BangladeshDistrictMap
-                      language={language}
-                      selectedDistrict={effectiveDistrict}
-                      onSelectDistrict={handleDistrictChange}
-                      variant={theme === 'dark' ? 'dark' : 'light'}
-                      compact
-                      liveTemp={currentWeather.temp}
-                      liveCondition={isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
-                    />
-                  </Suspense>
-                </div>
+                {isDesktop && (
+                  <div className="lg:col-span-6">
+                    <Suspense fallback={<div className="kg-skeleton h-80 w-full rounded-[20px]" />}>
+                      <BangladeshDistrictMap
+                        language={language}
+                        selectedDistrict={effectiveDistrict}
+                        onSelectDistrict={handleDistrictChange}
+                        variant={theme === 'dark' ? 'dark' : 'light'}
+                        compact
+                        liveTemp={currentWeather.temp}
+                        liveCondition={isBn ? currentWeather.conditionBn : currentWeather.conditionEn}
+                      />
+                    </Suspense>
+                  </div>
+                )}
 
                 <div className="lg:col-span-6 space-y-6">
                   {/* Satellite Telemetry Banner */}
@@ -903,7 +921,7 @@ export function App() {
                       <img
                         src="/images/satellite_earth.jpg"
                         alt="NASA Satellite Earth Imagery"
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover object-center opacity-35"

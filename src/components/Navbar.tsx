@@ -56,10 +56,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenGuide}
               className="hidden sm:inline-flex items-center gap-2 px-4 h-10 rounded-full bg-[var(--kg-surface-subtle)] hover:bg-[#1F6F50]/12 dark:hover:bg-[#D9E8A0]/18 text-[14px] font-semibold text-[#1F6F50] dark:text-[#D9E8A0] transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
-              title={isBn ? 'রঙ্গু পোর্টাল গাইড চালু করুন' : 'Start Rongu Portal Guide'}
+              title={isBn ? 'ঝুপু পোর্টাল গাইড চালু করুন' : 'Start Jhupu Portal Guide'}
             >
-              <RonguAvatar alt="Rongu" className="w-5 h-5 shrink-0" />
-              <span>{isBn ? 'রঙ্গু গাইড' : 'Guide'}</span>
+              <RonguAvatar alt="Jhupu" className="w-5 h-5 shrink-0" />
+              <span>{isBn ? 'ঝুপু গাইড' : 'Jhupu Guide'}</span>
             </button>
           )}
 

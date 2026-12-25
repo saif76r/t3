@@ -99,7 +99,7 @@ interface RonguAvatarProps {
 }
 
 const Rongu3DCanvas: React.FC<RonguAvatarProps> = ({
-  alt = 'Rongu Guide Mascot',
+  alt = 'Jhupu Guide Mascot',
   className = 'w-44 h-56',
   reactionKey,
   interactive = true,
@@ -235,7 +235,7 @@ export const RonguAvatar: React.FC<RonguAvatarProps> = (props) => {
     return (
       <img
         src={portraitUrl}
-        alt={props.alt || 'Rongu'}
+        alt={props.alt || 'Jhupu'}
         draggable={false}
         className={`rounded-full object-cover select-none pointer-events-none ${props.className || 'w-6 h-6'}`}
       />
@@ -247,7 +247,7 @@ export const RonguAvatar: React.FC<RonguAvatarProps> = (props) => {
       className={`inline-flex items-center justify-center rounded-full bg-emerald-500/15 text-[#0B5334] dark:text-[#BFE84C] shrink-0 select-none pointer-events-none ${
         props.className || 'w-6 h-6'
       }`}
-      aria-label={props.alt || 'Rongu'}
+      aria-label={props.alt || 'Jhupu'}
     >
       <Sparkles className="w-3.5 h-3.5" />
     </span>

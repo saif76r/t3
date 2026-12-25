@@ -187,75 +187,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setNotRegisteredAttempt(null);
   };
 
-  // One-tap Quick Login for NASA Space Apps judges / demo reviewers
-  const handleQuickLogin = async () => {
-    const demoPhone = '01967927088';
-    const demoPin = '111111';
-
-    setLoginError(null);
-    setNotRegisteredAttempt(null);
-    setLoginPhone(demoPhone);
-    setLoginPassword(demoPin);
-    setIsLoading(true);
-
-    try {
-      const loginRes = await verifyFarmerLogin(demoPhone, demoPin);
-      if (loginRes.success && loginRes.user) {
-        setSuccessNotice(
-          isBn ? `স্বাগতম, ${loginRes.user.name}!` : `Welcome, ${loginRes.user.name}!`
-        );
-        setTimeout(() => {
-          onLoginSuccess(loginRes.user!);
-        }, 400);
-        return;
-      }
-
-      if (loginRes.errorType === 'NOT_REGISTERED') {
-        const regRes = await registerFarmerAccount({
-          name: 'Demo Farmer (Judge)',
-          phone: demoPhone,
-          pin: demoPin,
-          district: 'Rajshahi',
-          landSize: '2.5',
-          crop: 'Rice (Aman)',
-        });
-        if (regRes.success && regRes.user) {
-          setSuccessNotice(
-            isBn ? `স্বাগতম, ${regRes.user.name}!` : `Welcome, ${regRes.user.name}!`
-          );
-          setTimeout(() => {
-            onLoginSuccess(regRes.user!);
-          }, 400);
-          return;
-        }
-      }
-
-      // Fallback if Firestore/network is unreachable or PIN differs remotely
-      const fallbackUser: FarmerUser = {
-        name: 'Demo Farmer (Judge)',
-        phone: demoPhone,
-        district: 'Rajshahi',
-        landSize: '2.5',
-      };
-      setSuccessNotice(
-        isBn ? 'ডেমো অ্যাকাউন্টে প্রবেশ করা হচ্ছে...' : 'Signing into Judge Demo account...'
-      );
-      setTimeout(() => {
-        onLoginSuccess(fallbackUser);
-      }, 400);
-    } catch (err) {
-      console.warn('Quick login fallback:', err);
-      onLoginSuccess({
-        name: 'Demo Farmer (Judge)',
-        phone: demoPhone,
-        district: 'Rajshahi',
-        landSize: '2.5',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen w-full relative overflow-hidden bg-[#061A10] flex flex-col justify-center items-center px-3 sm:px-4 py-3 sm:py-6 pt-safe pb-safe overflow-y-auto">
       {/* Live Scenic Day (Sun + Crop Field) / Night (Moon + Crop Field) Backdrop */}
@@ -499,23 +430,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       <span>{isBn ? 'লগইন করুন' : 'Sign In'}</span>
                     </>
                   )}
-                </button>
-              </div>
-
-              {/* Quick Login Option for Judges & Demo Reviewers */}
-              <div className="pt-2.5 border-t border-slate-200 dark:border-white/10">
-                <button
-                  id="quick-judge-login-btn"
-                  type="button"
-                  onClick={handleQuickLogin}
-                  disabled={isLoading}
-                  className="w-full py-2.5 px-3.5 bg-emerald-50/85 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 active:scale-[0.99] text-[#1E5128] dark:text-emerald-200 border border-emerald-300 dark:border-emerald-400/30 font-bold rounded-2xl transition-all flex items-center justify-center text-xs sm:text-sm cursor-pointer disabled:opacity-60 shadow-xs whitespace-nowrap"
-                >
-                  <span>
-                    {isBn
-                      ? 'কুইক লগইন (জাজ / ডেমো অ্যাকাউন্ট)'
-                      : 'Quick Login (Judge / Demo)'}
-                  </span>
                 </button>
               </div>
             </form>

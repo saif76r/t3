@@ -1442,7 +1442,17 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => onOpenChatWithTopic?.(`Explain BARC Fertilizer Recommendation Guide (FRG) split schedule for ${barcCrop} in ${currentDistrict} (${landData.aezNameEn}, soil pH ${landData.soilPh}): Urea ${doseValues.urea} ${unitLabel}, TSP ${doseValues.tsp} ${unitLabel}, MoP ${doseValues.mop} ${unitLabel}.`)}
+                  onClick={() => {
+                    const selectedBarcCrop = BARC_CROPS.find((c) => c.id === barcCrop);
+                    const cropLabel = isBn
+                      ? selectedBarcCrop?.nameBn || barcCrop
+                      : selectedBarcCrop?.nameEn || barcCrop;
+                    onOpenChatWithTopic?.(
+                      isBn
+                        ? `${getDistrictNameBn(currentDistrict)} (${landData.aezNameBn}, মাটির pH ${toBnDigits(landData.soilPh)}) অঞ্চলে ${cropLabel} চাষে BARC সার প্রয়োগের কিস্তি ও নিয়ম বিস্তারিত বুঝিয়ে বলুন: ইউরিয়া ${toBnDigits(doseValues.urea)} ${unitLabel}, টিএসপি ${toBnDigits(doseValues.tsp)} ${unitLabel}, এমওপি ${toBnDigits(doseValues.mop)} ${unitLabel}।`
+                        : `Explain BARC Fertilizer Recommendation Guide (FRG) split schedule for ${cropLabel} in ${currentDistrict} (${landData.aezNameEn}, soil pH ${landData.soilPh}): Urea ${doseValues.urea} ${unitLabel}, TSP ${doseValues.tsp} ${unitLabel}, MoP ${doseValues.mop} ${unitLabel}.`
+                    );
+                  }}
                   className="w-full py-2.5 glass-hero-emerald hover:brightness-110 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 shadow-sm cursor-pointer"
                 >
                   <span>{isBn ? `${getDistrictNameBn(currentDistrict)} মাটির জন্য বিস্তারিত এআই পরামর্শ নিন` : `Ask AI Agronomist About ${currentDistrict} Soil`}</span>

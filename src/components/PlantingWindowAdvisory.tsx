@@ -610,7 +610,9 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
             <button
               type="button"
               onClick={() => {
-                const topic = `I need practical guidance on shifting the transplanting window for ${advisory.cropNameEn} in ${advisory.district} by ${advisory.onsetShiftDays} days. What are the best seedling nursery management and supplemental irrigation steps?`;
+                const topic = isBn
+                  ? `${getDistrictNameBn(advisory.district)} জেলায় ${advisory.cropNameBn} রোপণের সময় ${toBnDigits(Math.abs(advisory.onsetShiftDays))} দিন ${advisory.onsetShiftDays >= 0 ? 'পেছানোর' : 'এগিয়ে আনার'} জন্য চারা ব্যবস্থাপনা ও সম্পূরক সেচের কার্যকর পরামর্শ দিন।`
+                  : `I need practical guidance on shifting the transplanting window for ${advisory.cropNameEn} in ${advisory.district} by ${advisory.onsetShiftDays} days. What are the best seedling nursery management and supplemental irrigation steps?`;
                 onOpenChatWithTopic?.(topic);
               }}
               className="w-full sm:flex-1 py-3 px-4 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black rounded-xl text-xs sm:text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"

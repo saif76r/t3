@@ -167,7 +167,13 @@ export const MarketPriceView: React.FC<MarketPriceViewProps> = ({
 
       <button
         type="button"
-        onClick={() => onOpenChatWithTopic?.(`What is the price forecast for Aman rice and potato in ${selectedDistrict}? When is the best time to sell?`)}
+        onClick={() =>
+          onOpenChatWithTopic?.(
+            isBn
+              ? `${getDistrictNameBn(selectedDistrict)} জেলায় আমন ধান ও আলুর বাজারদরের পূর্বাভাস কী এবং ফসল বিক্রির সেরা সময় কখন?`
+              : `What is the price forecast for Aman rice and potato in ${selectedDistrict}? When is the best time to sell?`
+          )
+        }
         className="w-full py-3.5 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 shadow-md cursor-pointer"
       >
         <span>{isBn ? 'বাজার পূর্বাভাস ও ফসল বিক্রির সেরা সময় জানুন' : 'Get Crop Selling Strategy & Price Forecast'}</span>

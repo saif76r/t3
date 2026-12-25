@@ -527,7 +527,11 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    onOpenChatWithTopic?.(`Give me cultivation and fertilizer tips for ${prediction.best_crop} in ${district}`)
+                    onOpenChatWithTopic?.(
+                      isBn
+                        ? `${getDistrictNameBn(district)} জেলায় ${getCropDisplayName(prediction.best_crop, true)} চাষপদ্ধতি ও সার ব্যবস্থাপনা সম্পর্কে বিস্তারিত পরামর্শ দিন।`
+                        : `Give me cultivation and fertilizer tips for ${prediction.best_crop} in ${district}`
+                    )
                   }
                   className="text-xs font-semibold text-slate-700 dark:text-slate-100 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1 bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-slate-200/80 dark:border-white/15 px-3 py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                 >

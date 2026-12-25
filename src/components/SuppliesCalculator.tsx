@@ -1093,7 +1093,9 @@ ${cropSale.quantity ? `পরিমাণ: ${cropSale.quantity} ${cropSale.unit}
               <button
                 type="button"
                 onClick={() => {
-                  const prompt = `আমার ${cropSale.cropName || 'ফসল'} চাষে মোট উপকরণ খরচ হয়েছে ৳${totalCost} এবং বিক্রি করেছি ৳${totalRevenue} টাকায়। নিট ফলাফল: ${isProfit ? `লাভ ৳${netResult}` : `ক্ষতি ৳${Math.abs(netResult)}`}। সামনের মৌসুমে সার ও কীটনাশকের অপ্রয়োজনীয় খরচ কমিয়ে লাভ আরও বাড়ানোর উপায় কী?`;
+                  const prompt = isBn
+                    ? `আমার ${cropSale.cropName || 'ফসল'} চাষে মোট উপকরণ খরচ হয়েছে ৳${toBnDigits(totalCost)} এবং বিক্রি করেছি ৳${toBnDigits(totalRevenue)} টাকায়। নিট ফলাফল: ${isProfit ? `লাভ ৳${toBnDigits(netResult)}` : `ক্ষতি ৳${toBnDigits(Math.abs(netResult))}`}। সামনের মৌসুমে সার ও কীটনাশকের অপ্রয়োজনীয় খরচ কমিয়ে লাভ আরও বাড়ানোর উপায় কী?`
+                    : `My total input cost for ${cropSale.cropName || 'my crop'} was ৳${totalCost} and total sales were ৳${totalRevenue}. Net result: ${isProfit ? `Profit ৳${netResult}` : `Loss ৳${Math.abs(netResult)}`}. How can I reduce unnecessary fertilizer and pesticide costs to increase profit next season?`;
                   onOpenChatWithTopic?.(prompt);
                 }}
                 className="w-full mt-2 py-3 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-md"

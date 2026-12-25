@@ -1136,7 +1136,9 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                   type="button"
                   onClick={() =>
                     onOpenChatWithTopic(
-                      `${currentVariety.nameBn} (${currentCrop.nameBn}) চাষে সর্বোচ্চ ফলন পেতে আমার করণীয় কী?`
+                      isBn
+                        ? `${currentVariety.nameBn} (${currentCrop.nameBn}) চাষে সর্বোচ্চ ফলন পেতে আমার করণীয় কী?`
+                        : `What steps should I follow to achieve maximum yield for ${currentVariety.nameEn} (${currentCrop.nameEn})?`
                     )
                   }
                   className="text-[11px] font-bold text-[#0D7A4F] dark:text-emerald-300 hover:underline cursor-pointer flex-shrink-0"

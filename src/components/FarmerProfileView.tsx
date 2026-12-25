@@ -390,7 +390,13 @@ export const FarmerProfileView: React.FC<FarmerProfileViewProps> = ({
       {/* AI Advisory Call to Action */}
       <button
         type="button"
-        onClick={() => onOpenChatWithTopic?.(`Analyze my ${displayLand}-acre farm in ${displayDistrict} and suggest a seasonal crop plan for maximum net profit`)}
+        onClick={() =>
+          onOpenChatWithTopic?.(
+            isBn
+              ? `${getDistrictNameBn(displayDistrict)} জেলায় আমার ${toBnDigits(displayLand)} একর জমির জন্য মৌসুমভিত্তিক ফসল পরিকল্পনা ও সর্বোচ্চ লাভের এআই পরামর্শ দিন।`
+              : `Analyze my ${displayLand}-acre farm in ${displayDistrict} and suggest a seasonal crop plan for maximum net profit`
+          )
+        }
         className="w-full py-3 glass-hero-emerald hover:brightness-110 active:scale-[0.99] text-white rounded-2xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
       >
         <span>{isBn ? 'আমার খামারের জন্য এআই পরামর্শ নিন' : 'Request Personalized Agronomy Plan'}</span>

@@ -939,7 +939,13 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => onOpenChatWithTopic?.(`How to treat ${diagnostic.diseaseName} (${diagnostic.diseaseNameBn}) in my field? What exact fungicide dosage should I spray?`)}
+                  onClick={() =>
+                    onOpenChatWithTopic?.(
+                      isBn
+                        ? `আমার জমিতে ${diagnostic.diseaseNameBn || diagnostic.diseaseName} রোগের প্রতিকার কীভাবে করব এবং কোন ছত্রাকনাশক কত মাত্রায় স্প্রে করব?`
+                        : `How to treat ${diagnostic.diseaseName} (${diagnostic.diseaseNameBn}) in my field? What exact fungicide dosage should I spray?`
+                    )
+                  }
                   className="text-xs font-semibold text-[#1E5128] dark:text-emerald-300 hover:underline flex items-center space-x-1 cursor-pointer"
                 >
                   <span>{isBn ? 'কৃষিবিদের সাহায্য নিন' : 'Ask Agronomist'}</span>

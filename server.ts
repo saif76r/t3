@@ -22,6 +22,7 @@ import { getLiveModisForDistrict } from "./src/services/modisService";
 import { getLiveImergForDistrict } from "./src/services/imergService";
 import { getLiveWeatherForDistrict } from "./src/services/weatherService";
 import { queryCropDiseaseModelRouter, DiseaseRouterResult } from "./src/services/diseaseModelRouter";
+import yieldAdviceHandler from "./api/gemini/yield-advice";
 
 const app = express();
 const PORT = 3000;
@@ -359,8 +360,8 @@ Keep paragraphs concise and bulleted for easy reading on mobile screens by farme
         : `🌾 **Standard Fertilizer Schedule for Rice & Crops (per Bigha):**\n\n• **Urea:** 28-32 kg (Split doses: 15-20 days, 30-35 days, and panicle initiation).\n• **TSP / DAP:** 13-15 kg (at final land preparation).\n• **MoP (Potash):** 12-14 kg (50% basal, 50% panicle initiation).\n• **Gypsum:** 8-10 kg & **Zinc Sulphate:** 1.5 kg at final plowing.`;
     } else if (lower.includes("পোকা") || lower.includes("pest") || lower.includes("মাজরা") || lower.includes("কীটপতঙ্গ") || lower.includes("দমন") || lower.includes("কারেন্ট")) {
       smartReply = isBn
-        ? `🐛 **কীটপতঙ্গ ও মাজরা পোকা সমন্বিত দমন ব্যবস্থাপনা:**\n\n১. **জৈব ও প্রাকৃতিক দমন:**\n   • জমিতে ডালপালা বা কঞ্চি পুঁতে পার্চিং করুন (পাখি বসে পোকা খাবে)।\n   • ডিমের গাদা হাত দিয়ে সংগ্রহ করে ধ্বংস করুন এবং আলোক ফাঁদ ব্যবহার করুন।\n   • নিম পাতার নির্যাস (৫%) স্প্রে করুন।\n\n২. **অনুমোদিত রাসায়নিক বালাইনাশক:**\n   • মাজরা পোকার আক্রমণে: কার্বোফিউরান ৫জি (ফুরাডান বিঘায় ১.৫ কেজি) অথবা ভিরতাকো অনুমোদিত মাত্রায় দিন।\n   • স্প্রে করার জন্য: কার্বোসালফান (মার্শাল ২০ ইসি ২ মিলি/লিটার) বা কারটাপ (সানটাপ ১.২ গ্রাম/লিটার)।\n   • বাদামি গাছফড়িং (কারেন্ট পোকা) দেখা দিলে অবিলম্বে পানি শুকিয়ে পাইমেট্রোজিন (চেস ০.৬ গ্রাম/লিটার) গোড়ায় স্প্রে করুন।`
-        : `🐛 **Pest Management Protocols:**\n\n1. **Integrated Pest Management (IPM):** Set up bamboo perches for birds; use light traps and 5% neem extract.\n2. **Chemical Control:** For stem borers, apply Carbofuran 5G @ 1.5kg/bigha or spray Carbosulfan (Marshal 20 EC @ 2ml/L). For brown planthoppers (BPH), drain water and apply Pymetrozine (Chess 50 WG @ 0.6g/L).`;
+        ? `🐛 **কীটপতঙ্গ ও মাজরা পোকা সমন্বিত দমন ব্যবস্থাপনা:**\n\n১. **জৈব ও প্রাকৃতিক দমন:**\n   • জমিতে ডালপালা বা কঞ্চি পুঁতে পার্চিং করুন (পাখি বসে পোকা খাবে)।\n   • ডিমের গাদা হাত দিয়ে সংগ্রহ করে ধ্বংস করুন এবং আলোক ফাঁদ ব্যবহার করুন।\n   • নিম পাতার নির্যাস (৫%) স্প্রে করুন।\n\n২. **পরামর্শ ও অনুমোদিত ব্যবস্থাপনা:**\n   • মাজরা পোকার আক্রমণ বেশি হলে কোনো রাসায়নিক প্রয়োগের আগে স্থানীয় উপ-সহকারী কৃষি কর্মকর্তা (DAE)-এর পরামর্শ নিন।\n   • স্প্রে করার জন্য: কার্বোসালফান (মার্শাল ২০ ইসি ২ মিলি/লিটার) বা কারটাপ (সানটাপ ১.২ গ্রাম/লিটার)।\n   • বাদামি গাছফড়িং (কারেন্ট পোকা) দেখা দিলে অবিলম্বে পানি শুকিয়ে পাইমেট্রোজিন (চেস ০.৬ গ্রাম/লিটার) গোড়ায় স্প্রে করুন।`
+        : `🐛 **Pest Management Protocols:**\n\n1. **Integrated Pest Management (IPM):** Set up bamboo perches for birds; use light traps and 5% neem extract.\n2. **Approved Management:** For severe stem borer infestations, consult your local DAE officer before applying any crop protection product, or follow approved options such as Carbosulfan (Marshal 20 EC @ 2ml/L). For brown planthoppers (BPH), drain water and apply Pymetrozine (Chess 50 WG @ 0.6g/L).`;
     } else if (lower.includes("blast") || lower.includes("ব্লাস্ট") || lower.includes("রোগ") || lower.includes("ছত্রাক") || lower.includes("পচা") || lower.includes("ধসা") || lower.includes("blight")) {
       smartReply = isBn
         ? `🔬 **ধানের ব্লাস্ট ও ছত্রাকজনিত রোগ নিরাময়ের পরামর্শ:**\n\n• **অনুমোদিত ছত্রাকনাশক:** ট্রাইসাইক্লাজোল ৭৫% ডব্লিউপি (যেমন ট্রুপার / বিম) প্রতি লিটার পানিতে ০.৭৫ গ্রাম বা নেটিভো ৭৫ ডব্লিউজি প্রতি লিটার পানিতে ০.৬ গ্রাম মিশিয়ে বিকেলের দিকে স্প্রে করুন। ৭-১০ দিন পর আরেকবার স্প্রে করুন।\n• **সার ব্যবস্থাপনা:** জমিতে অতিরিক্ত ইউরিয়া সার দেওয়া বন্ধ রাখুন এবং বিঘা প্রতি ৫ কেজি অতিরিক্ত পটাশ সার কিস্তিতে দিন।\n• **জৈব সমাধান ও নিষ্কাশন:** নিম পাতার নির্যাস ৫% স্প্রে করুন এবং জমির পানি ২-৩ দিন শুকিয়ে নিন।`
@@ -386,6 +387,9 @@ Keep paragraphs concise and bulleted for easy reading on mobile screens by farme
     return res.json({ reply: smartReply });
   }
 });
+
+// Structured AI Yield Growth Advice endpoint (shared with Vercel api/gemini/yield-advice.ts)
+app.all("/api/gemini/yield-advice", yieldAdviceHandler);
 
 // Crop-specific Hugging Face Spaces & Inference API router (YOLOv8, YOLO26m, ConvNeXtV2, ResNet-50, EfficientNet, YOLOS, MobileNetV2)
 async function queryHuggingFacePlantModel(

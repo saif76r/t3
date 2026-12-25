@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -240,6 +240,14 @@ const CROP_CONFIGS: CropConfig[] = [
   },
 ];
 
+interface YieldAdvice {
+  tasks: string[];
+  alerts: string[];
+  fertilizer: string[];
+  spacing: string[];
+  pest: string[];
+}
+
 export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
   language,
   onBack,
@@ -279,6 +287,17 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
   const [currentStage, setCurrentStage] = useState<string>('transplanting');
   const [extraNotes, setExtraNotes] = useState<string>('');
 
+  const [aiAdvice, setAiAdvice] = useState<YieldAdvice | null>(null);
+  const [isAdviceFallback, setIsAdviceFallback] = useState<boolean>(false);
+  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+  const analysisAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      analysisAbortRef.current?.abort();
+    };
+  }, []);
+
   const handleCropChange = (newCropId: string) => {
     setCropId(newCropId);
     const found = CROP_CONFIGS.find((c) => c.id === newCropId) || CROP_CONFIGS[0];
@@ -288,11 +307,79 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
     setSeedQuantity(String(midSeed));
   };
 
-  const handleRunAnalysis = () => {
+  const handleRunAnalysis = async () => {
+    analysisAbortRef.current?.abort();
+    const controller = new AbortController();
+    analysisAbortRef.current = controller;
+
+    setAiAdvice(null);
+    setIsAdviceFallback(false);
+    setIsAnalyzing(true);
     setStep(4);
-    setTimeout(() => {
-      setStep(5);
-    }, 1800);
+
+    const selectedSeason = currentCrop.seasons.find((s) => s.id === seasonId) || currentCrop.seasons[0];
+
+    try {
+      const response = await fetch('/api/gemini/yield-advice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          crop: isBn ? currentCrop.nameBn : currentCrop.nameEn,
+          variety: isBn ? currentVariety.nameBn : currentVariety.nameEn,
+          season: isBn ? selectedSeason.nameBn : selectedSeason.nameEn,
+          district: isBn ? districtBn : district,
+          soilType,
+          soilPh: hasPhReport ? soilPh : '',
+          sowingDate,
+          irrigationMode,
+          currentStage,
+          extraNotes,
+          score: results.score,
+          language,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const advice = data?.advice;
+      const isValid =
+        advice &&
+        Array.isArray(advice.tasks) &&
+        advice.tasks.length > 0 &&
+        Array.isArray(advice.alerts) &&
+        advice.alerts.length > 0 &&
+        Array.isArray(advice.fertilizer) &&
+        advice.fertilizer.length > 0 &&
+        Array.isArray(advice.spacing) &&
+        advice.spacing.length > 0 &&
+        Array.isArray(advice.pest) &&
+        advice.pest.length > 0;
+
+      if (!controller.signal.aborted) {
+        if (isValid) {
+          setAiAdvice(advice as YieldAdvice);
+          setIsAdviceFallback(false);
+        } else {
+          setAiAdvice(null);
+          setIsAdviceFallback(true);
+        }
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
+      if (!controller.signal.aborted) {
+        setAiAdvice(null);
+        setIsAdviceFallback(true);
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setIsAnalyzing(false);
+        setStep(5);
+      }
+    }
   };
 
   // Dynamic Agronomic Yield, Score & Profit Engine
@@ -345,8 +432,13 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
         ? 2.471
         : 0.01;
 
-    const currentYieldPerUnit = Math.round(currentYieldPerAcre * unitFactor * 10) / 10;
-    const maxYieldPerUnit = Math.round(maxYieldPerAcre * unitFactor * 10) / 10;
+    const isDecimalUnit = landUnit === 'decimal';
+    const currentYieldPerUnit = isDecimalUnit
+      ? Math.round(currentYieldPerAcre * 0.01 * 1000 * 10) / 10
+      : Math.round(currentYieldPerAcre * unitFactor * 10) / 10;
+    const maxYieldPerUnit = isDecimalUnit
+      ? Math.round(maxYieldPerAcre * 0.01 * 1000 * 10) / 10
+      : Math.round(maxYieldPerAcre * unitFactor * 10) / 10;
 
     // Added profit if farmer adopts full recommendations across their total land area
     const yieldGainTons = Math.max(0.2, (maxYieldPerAcre - currentYieldPerAcre) * acres);
@@ -356,6 +448,8 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       landUnit === 'acre' ? 'একর' : landUnit === 'bigha' ? 'বিঘা' : landUnit === 'hectare' ? 'হেক্টর' : 'শতাংশ';
     const unitLabelEn =
       landUnit === 'acre' ? 'Acre' : landUnit === 'bigha' ? 'Bigha' : landUnit === 'hectare' ? 'Hectare' : 'Decimal';
+    const yieldUnitBn = isDecimalUnit ? 'কেজি/শতাংশ' : `টন/${unitLabelBn}`;
+    const yieldUnitEn = isDecimalUnit ? 'kg/Decimal' : `Ton/${unitLabelEn}`;
 
     const selectedSeasonObj = currentCrop.seasons.find((s) => s.id === seasonId) || currentCrop.seasons[0];
 
@@ -366,10 +460,54 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       addedProfitBdt,
       unitLabelBn,
       unitLabelEn,
+      yieldUnitBn,
+      yieldUnitEn,
       selectedSeasonObj,
       idealSeedRange: `${currentVariety.idealSeedKgPerAcre[0]}-${currentVariety.idealSeedKgPerAcre[1]}`,
     };
   }, [landArea, landUnit, soilType, hasPhReport, soilPh, irrigationMode, seedQuantity, currentVariety, currentCrop, seasonId]);
+
+  const defaultAdvice: YieldAdvice = useMemo(
+    () => ({
+      tasks: [
+        isBn
+          ? 'জমিতে পরিমিত পানির স্তর (২-৩ সেমি) বজায় রাখা'
+          : 'Maintain optimal 2-3 cm field moisture level',
+        isBn
+          ? 'চারা রোপণ ও গাছের ফাঁকা জায়গায় পুনরায় চারা লাগানো'
+          : 'Inspect spacing and fill any missing gaps promptly',
+        isBn
+          ? 'আগাছা পরিষ্কার রাখা ও পাতার স্বাস্থ্য পর্যবেক্ষণ'
+          : 'Keep plot weed-free and monitor early leaf health',
+      ],
+      alerts: [
+        isBn
+          ? `${districtBn} অঞ্চলে ${results.selectedSeasonObj.nameBn} মৌসুমে আবহাওয়া পরিবর্তনের দিকে খেয়াল রাখুন।`
+          : `Monitor weather shifts during ${results.selectedSeasonObj.nameEn} season in ${district}.`,
+        isBn
+          ? `${currentVariety.nameBn} জাতটি সঠিক সময়ে রোপণ ও সেচ পরিচালনা করা জরুরি, অতিরিক্ত দেরি করলে ফলন কমে যেতে পারে।`
+          : `Timely planting and irrigation for ${currentVariety.nameEn} is critical to prevent yield loss.`,
+      ],
+      fertilizer: [
+        isBn
+          ? `${currentVariety.nameBn} এর জন্য অনুমোদিত মাত্রায় টিএসপি এবং এমওপি সার জমি তৈরির শেষ চাষের সময় প্রয়োগ নিশ্চিত করুন।`
+          : `Ensure recommended basal TSP and MoP application during final land preparation for ${currentVariety.nameEn}.`,
+      ],
+      spacing: [
+        isBn
+          ? 'সারিবদ্ধভাবে ২৫ সেমি x ১৫ সেমি দূরত্ব বজায় রেখে চারা বা বীজ রোপণ করুন যাতে পর্যাপ্ত আলো-বাতাস চলাচল করতে পারে।'
+          : 'Maintain proper 25 cm x 15 cm row-to-plant spacing to maximize sunlight and airflow.',
+      ],
+      pest: [
+        isBn
+          ? 'রোপণের পর নিয়মিত জমি পর্যবেক্ষণ করুন এবং ক্ষতিকর পোকার ডিমের গাদা বা প্রাথমিক আক্রমণ দেখলে তা সংগ্রহ করে ধ্বংস করুন। কোনো ব্যবস্থা নেওয়ার আগে স্থানীয় উপ-সহকারী কৃষি কর্মকর্তা (DAE)-এর পরামর্শ নিন।'
+          : 'Inspect fields weekly after establishment and remove egg masses or early pest infestations. Consult your local DAE officer before taking any crop protection action.',
+      ],
+    }),
+    [isBn, districtBn, district, results.selectedSeasonObj.nameBn, results.selectedSeasonObj.nameEn, currentVariety.nameBn, currentVariety.nameEn]
+  );
+
+  const activeAdvice: YieldAdvice = aiAdvice && !isAdviceFallback ? aiAdvice : defaultAdvice;
 
   const fmtNum = (v: string | number) => (isBn ? toBnDigits(v) : String(v));
 
@@ -383,8 +521,8 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       `${isBn ? 'মৌসুম' : 'Season'}: ${isBn ? results.selectedSeasonObj.nameBn : results.selectedSeasonObj.nameEn}`,
       `${isBn ? 'জমির পরিমাণ' : 'Land Size'}: ${landArea} ${isBn ? results.unitLabelBn : results.unitLabelEn}`,
       `${isBn ? 'স্কোর' : 'Score'}: ${results.score}/100`,
-      `${isBn ? 'বর্তমান সম্ভাব্য ফলন' : 'Current Est. Yield'}: ${results.currentYieldPerUnit} ${isBn ? `টন/${results.unitLabelBn}` : `Ton/${results.unitLabelEn}`}`,
-      `${isBn ? 'সর্বোচ্চ সম্ভাব্য ফলন' : 'Max Potential Yield'}: ${results.maxYieldPerUnit} ${isBn ? `টন/${results.unitLabelBn}` : `Ton/${results.unitLabelEn}`}`,
+      `${isBn ? 'বর্তমান সম্ভাব্য ফলন' : 'Current Est. Yield'}: ${results.currentYieldPerUnit} ${isBn ? results.yieldUnitBn : results.yieldUnitEn}`,
+      `${isBn ? 'সর্বোচ্চ সম্ভাব্য ফলন' : 'Max Potential Yield'}: ${results.maxYieldPerUnit} ${isBn ? results.yieldUnitBn : results.yieldUnitEn}`,
       `${isBn ? 'সম্ভাব্য অতিরিক্ত লাভ' : 'Potential Added Profit'}: BDT ${results.addedProfitBdt.toLocaleString()}`,
     ].join('\n');
 
@@ -909,14 +1047,22 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       {step === 5 && (
         <div className="space-y-4">
           {/* Header Row */}
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white">
-              {isBn ? 'ফলাফল' : 'Results'}
-            </h2>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                {isBn ? 'ফলাফল' : 'Results'}
+              </h2>
+              {isAdviceFallback && (
+                <span className="bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-400/35 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                  {isBn ? 'সাধারণ পরামর্শ (AI নয়)' : 'General Advice (Not AI)'}
+                </span>
+              )}
+            </div>
             <button
               type="button"
+              disabled={isAnalyzing}
               onClick={() => setStep(1)}
-              className="bg-emerald-50/85 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-400/30 text-[#0B5334] dark:text-emerald-200 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="bg-emerald-50/85 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-400/30 text-[#0B5334] dark:text-emerald-200 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>{isBn ? 'পুনরায় পরীক্ষা' : 'Recalculate'}</span>
@@ -1030,7 +1176,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                   {fmtNum(results.currentYieldPerUnit)}
                 </span>
                 <span className="text-xs font-bold text-[#C2410C] dark:text-amber-300">
-                  {isBn ? `টন/${results.unitLabelBn}` : `Ton/${results.unitLabelEn}`}
+                  {isBn ? results.yieldUnitBn : results.yieldUnitEn}
                 </span>
               </div>
             </div>
@@ -1044,7 +1190,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                   {fmtNum(results.maxYieldPerUnit)}
                 </span>
                 <span className="text-xs font-bold text-[#0D7A4F] dark:text-emerald-300">
-                  {isBn ? `টন/${results.unitLabelBn}` : `Ton/${results.unitLabelEn}`}
+                  {isBn ? results.yieldUnitBn : results.yieldUnitEn}
                 </span>
               </div>
             </div>
@@ -1076,17 +1222,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               {isBn ? 'আজকের কাজ (Daily Tasks)' : "Today's Tasks (Daily Tasks)"}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {[
-                isBn
-                  ? 'জমিতে পরিমিত পানির স্তর (২-৩ সেমি) বজায় রাখা'
-                  : 'Maintain optimal 2-3 cm field moisture level',
-                isBn
-                  ? 'চারা রোপণ ও গাছের ফাঁকা জায়গায় পুনরায় চারা লাগানো'
-                  : 'Inspect spacing and fill any missing gaps promptly',
-                isBn
-                  ? 'আগাছা পরিষ্কার রাখা ও পাতার স্বাস্থ্য পর্যবেক্ষণ'
-                  : 'Keep plot weed-free and monitor early leaf health',
-              ].map((task, idx) => (
+              {activeAdvice.tasks.map((task, idx) => (
                 <div
                   key={idx}
                   className="bg-emerald-50/75 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-400/25 rounded-xl p-2.5 flex items-start gap-2 text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug"
@@ -1105,31 +1241,29 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
               <span>{isBn ? 'জরুরি সতর্কতা (Alerts)' : 'Urgent Alerts'}</span>
             </div>
             <ul className="space-y-1.5 text-xs text-amber-950 dark:text-amber-100 font-medium pl-1">
-              <li className="flex items-start gap-1.5">
-                <span>•</span>
-                <span>
-                  {isBn
-                    ? `${districtBn} অঞ্চলে ${results.selectedSeasonObj.nameBn} মৌসুমে আবহাওয়া পরিবর্তনের দিকে খেয়াল রাখুন।`
-                    : `Monitor weather shifts during ${results.selectedSeasonObj.nameEn} season in ${district}.`}
-                </span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <span>•</span>
-                <span>
-                  {isBn
-                    ? `${currentVariety.nameBn} জাতটি সঠিক সময়ে রোপণ ও সেচ পরিচালনা করা জরুরি, অতিরিক্ত দেরি করলে ফলন কমে যেতে পারে।`
-                    : `Timely planting and irrigation for ${currentVariety.nameEn} is critical to prevent yield loss.`}
-                </span>
-              </li>
+              {activeAdvice.alerts.map((alertItem, idx) => (
+                <li key={idx} className="flex items-start gap-1.5">
+                  <span>•</span>
+                  <span>{alertItem}</span>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* AI Actionable Recommendations Card */}
           <div className="glass-panel-subtle rounded-2xl p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-sm font-black text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 text-sm font-black text-slate-900 dark:text-white flex-wrap">
                 <Sprout className="w-4 h-4 text-[#10B981] dark:text-emerald-400" />
-                <span>{isBn ? 'AI কৃষি পরামর্শ (Actionable Recommendations)' : 'AI Actionable Recommendations'}</span>
+                <span>
+                  {isAdviceFallback
+                    ? isBn
+                      ? 'সাধারণ পরামর্শ (AI নয়)'
+                      : 'General Advice (Not AI)'
+                    : isBn
+                    ? 'AI কৃষি পরামর্শ (Actionable Recommendations)'
+                    : 'AI Actionable Recommendations'}
+                </span>
               </div>
               {onOpenChatWithTopic && (
                 <button
@@ -1158,11 +1292,13 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                     {isBn ? 'সুষম সার প্রয়োগ' : 'Balanced Fertilization'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {isBn
-                    ? `${currentVariety.nameBn} এর জন্য অনুমোদিত মাত্রায় টিএসপি এবং এমওপি সার জমি তৈরির শেষ চাষের সময় প্রয়োগ নিশ্চিত করুন।`
-                    : `Ensure recommended basal TSP and MoP application during final land preparation for ${currentVariety.nameEn}.`}
-                </p>
+                <div className="space-y-1">
+                  {activeAdvice.fertilizer.map((tip, idx) => (
+                    <p key={idx} className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {activeAdvice.fertilizer.length > 1 ? `• ${tip}` : tip}
+                    </p>
+                  ))}
+                </div>
               </div>
 
               <div className="bg-slate-50/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 rounded-xl p-3.5 space-y-1.5">
@@ -1174,11 +1310,13 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                     {isBn ? 'রোপণ ঘনত্ব' : 'Planting Density'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {isBn
-                    ? 'সারিবদ্ধভাবে ২৫ সেমি x ১৫ সেমি দূরত্ব বজায় রেখে চারা বা বীজ রোপণ করুন যাতে পর্যাপ্ত আলো-বাতাস চলাচল করতে পারে।'
-                    : 'Maintain proper 25 cm x 15 cm row-to-plant spacing to maximize sunlight and airflow.'}
-                </p>
+                <div className="space-y-1">
+                  {activeAdvice.spacing.map((tip, idx) => (
+                    <p key={idx} className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {activeAdvice.spacing.length > 1 ? `• ${tip}` : tip}
+                    </p>
+                  ))}
+                </div>
               </div>
 
               <div className="bg-slate-50/75 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 rounded-xl p-3.5 space-y-1.5">
@@ -1190,11 +1328,13 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                     {isBn ? 'মাজরা ও ক্ষতিকর পোকা দমন' : 'Proactive Pest Control'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {isBn
-                    ? 'রোপণের পর নিয়মিত জমি পর্যবেক্ষণ করুন এবং ক্ষতিকর পোকার ডিমের গাদা বা প্রাথমিক আক্রমণ দেখলে তা সংগ্রহ করে ধ্বংস করুন।'
-                    : 'Inspect fields weekly after establishment and remove egg masses or early pest infestations.'}
-                </p>
+                <div className="space-y-1">
+                  {activeAdvice.pest.map((tip, idx) => (
+                    <p key={idx} className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {activeAdvice.pest.length > 1 ? `• ${tip}` : tip}
+                    </p>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

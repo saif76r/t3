@@ -516,14 +516,14 @@ export const NasaEarthView: React.FC<NasaEarthViewProps> = ({
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <div className="w-11 h-11 rounded-2xl bg-cyan-400/15 backdrop-blur-md shadow-lg flex items-center justify-center flex-shrink-0 border border-cyan-300/35">
-                <Satellite className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-300" />
+              <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-cyan-400/15 backdrop-blur-md shadow-lg items-center justify-center flex-shrink-0 border border-cyan-300/35">
+                <Satellite className="w-6 h-6 text-cyan-300" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-mono-tabular uppercase tracking-widest text-cyan-300 font-semibold truncate">
+                <p className="text-[10px] sm:text-[11px] font-mono-tabular uppercase tracking-wide sm:tracking-widest text-cyan-300 font-semibold leading-snug">
                   NASA POWER · MODIS MOD13Q1 · GPM IMERG
                 </p>
-                <h1 className="text-lg sm:text-2xl font-black text-white leading-tight truncate mt-0.5">
+                <h1 className="text-[17px] sm:text-2xl font-black text-white leading-snug sm:leading-tight mt-0.5">
                   {isBn ? 'স্যাটেলাইট ক্লাইমেট ও আর্থ অবজারভেশন' : 'Satellite Earth Observation Console'}
                 </h1>
               </div>

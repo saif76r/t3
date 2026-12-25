@@ -240,18 +240,20 @@ export function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Defer 3D Rongu WebGL initialization until idle on desktop only (keeps mobile light & fast)
+  // Defer 3D Rongu WebGL initialization until after initial paint / browser idle (lightweight settings on mobile)
   useEffect(() => {
-    if (!currentUser || !isDesktop) return;
+    if (!currentUser) return;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
+    const idleTimeout = isDesktop ? 1500 : 2200;
+    const fallbackDelay = isDesktop ? 900 : 1400;
     if (win.requestIdleCallback) {
-      const id = win.requestIdleCallback(() => setShouldMountRongu(true), { timeout: 1500 });
+      const id = win.requestIdleCallback(() => setShouldMountRongu(true), { timeout: idleTimeout });
       return () => win.cancelIdleCallback?.(id);
     }
-    const timer = window.setTimeout(() => setShouldMountRongu(true), 900);
+    const timer = window.setTimeout(() => setShouldMountRongu(true), fallbackDelay);
     return () => window.clearTimeout(timer);
   }, [currentUser, isDesktop]);
 
@@ -615,7 +617,7 @@ export function App() {
               {/* 1. Primary Hero Card (Single high-quality image + large Scan Leaf CTA) */}
               <div
                 id="hero-todays-weather-widget"
-                className="group w-full text-left rounded-[20px] text-white p-6 sm:p-8 relative overflow-hidden border border-[var(--kg-border)] shadow-[var(--kg-shadow-card)]"
+                className="group w-full text-left rounded-[20px] text-white p-4 sm:p-8 relative overflow-hidden border border-[var(--kg-border)] shadow-[var(--kg-shadow-card)]"
               >
                 <img
                   src={
@@ -731,41 +733,52 @@ export function App() {
                         setCurrentTab('nasa');
                       }
                     }}
-                    className="rounded-[12px] media-scrim-glass hover:bg-black/62 p-4 grid grid-cols-3 gap-4 transition-colors duration-200 cursor-pointer"
+                    className="rounded-[12px] media-scrim-glass hover:bg-black/62 p-3 sm:p-4 grid grid-cols-3 gap-2 sm:gap-4 transition-colors duration-200 cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <span className="block text-[14px] font-normal text-white/80 truncate">
+                      <span className="block text-[11px] sm:text-[14px] font-normal text-white/80 leading-tight whitespace-nowrap">
                         {isBn ? 'আবাদি জমি' : 'Area'}
                       </span>
-                      <span className="block text-[20px] font-bold font-mono-tabular text-white mt-0.5 truncate">
+                      <span className="block text-[15px] sm:text-[20px] font-bold font-mono-tabular text-white mt-0.5 leading-tight whitespace-nowrap">
                         {(() => {
                           const landVal = currentUser.landSize || '2.5';
-                          return isBn ? `${toBnDigits(landVal)} একর` : `${landVal} ac`;
+                          return isBn ? (
+                            <>
+                              {toBnDigits(landVal)}{' '}
+                              <span className="text-[11px] sm:text-[20px] font-semibold sm:font-bold">একর</span>
+                            </>
+                          ) : (
+                            <>
+                              {landVal}{' '}
+                              <span className="text-[11px] sm:text-[20px] font-semibold sm:font-bold">ac</span>
+                            </>
+                          );
                         })()}
                       </span>
                     </div>
 
-                    <div className="min-w-0 border-l border-white/20 pl-4">
-                      <span className="block text-[14px] font-normal text-white/80 truncate">
+                    <div className="min-w-0 border-l border-white/20 pl-2 sm:pl-4">
+                      <span className="block text-[11px] sm:text-[14px] font-normal text-white/80 leading-tight whitespace-nowrap">
                         {isBn ? 'আর্দ্রতা' : 'Humidity'}
                       </span>
                       {isWeatherLoading && !isWeatherLive ? (
-                        <span className="kg-skeleton-dark block w-16 h-6 mt-1" />
+                        <span className="kg-skeleton-dark block w-12 sm:w-16 h-5 sm:h-6 mt-1" />
                       ) : (
-                        <span className="block text-[20px] font-bold font-mono-tabular text-[#D9E8A0] mt-0.5 truncate">
+                        <span className="block text-[15px] sm:text-[20px] font-bold font-mono-tabular text-[#D9E8A0] mt-0.5 leading-tight whitespace-nowrap">
                           {isBn ? `${toBnDigits(currentWeather.humidity)}%` : `${currentWeather.humidity}%`}
                         </span>
                       )}
                     </div>
 
-                    <div className="min-w-0 border-l border-white/20 pl-4">
-                      <span className="block text-[14px] font-normal text-white/80 truncate">
-                        {isBn ? 'বৃষ্টির সম্ভাবনা' : 'Rain Chance'}
+                    <div className="min-w-0 border-l border-white/20 pl-2 sm:pl-4">
+                      <span className="block text-[11px] sm:text-[14px] font-normal text-white/80 leading-tight whitespace-nowrap">
+                        <span className="sm:hidden">{isBn ? 'বৃষ্টি' : 'Rain'}</span>
+                        <span className="hidden sm:inline">{isBn ? 'বৃষ্টির সম্ভাবনা' : 'Rain Chance'}</span>
                       </span>
                       {isWeatherLoading && !isWeatherLive ? (
-                        <span className="kg-skeleton-dark block w-16 h-6 mt-1" />
+                        <span className="kg-skeleton-dark block w-12 sm:w-16 h-5 sm:h-6 mt-1" />
                       ) : (
-                        <span className="block text-[20px] font-bold font-mono-tabular text-white mt-0.5 truncate">
+                        <span className="block text-[15px] sm:text-[20px] font-bold font-mono-tabular text-white mt-0.5 leading-tight whitespace-nowrap">
                           {isBn ? `${toBnDigits(currentWeather.rainChance)}%` : `${currentWeather.rainChance}%`}
                         </span>
                       )}

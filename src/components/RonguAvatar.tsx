@@ -75,12 +75,26 @@ export function loadRonguModule(): Promise<RonguModule> {
   return ronguModulePromise;
 }
 
-let cachedPortraitUrl: string | null = null;
+const PORTRAIT_CACHE_KEY = 'krishi_jhupu_portrait_v1';
+
+let cachedPortraitUrl: string | null = (() => {
+  try {
+    const saved = localStorage.getItem(PORTRAIT_CACHE_KEY);
+    return saved && saved.startsWith('data:image/') ? saved : null;
+  } catch {
+    return null;
+  }
+})();
 const portraitListeners = new Set<(url: string) => void>();
 
 export function publishRonguPortrait(url: string | null | undefined) {
   if (!url || !url.startsWith('data:image/')) return;
   cachedPortraitUrl = url;
+  try {
+    localStorage.setItem(PORTRAIT_CACHE_KEY, url);
+  } catch {
+    // storage quota optional
+  }
   portraitListeners.forEach((fn) => fn(url));
 }
 

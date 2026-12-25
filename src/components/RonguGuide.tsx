@@ -901,10 +901,10 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
           passThrough: true,
           carry: true,
           followPointer: !coarse,
-          lookAtViewer: !mobilePerf,
+          lookAtViewer: true,
           shadows: !mobilePerf,
-          maxPixelRatio: mobilePerf ? 1 : 2,
-          quality: mobilePerf ? 0.5 : 0.9,
+          maxPixelRatio: 2,
+          quality: mobilePerf ? 0.8 : 0.9,
           restYaw: -0.52,
         });
 
@@ -914,7 +914,7 @@ export const RonguGuideOverlay: React.FC<RonguGuideOverlayProps> = ({
         }
 
         controllerRef.current = ctrl;
-        ctrl.setFrameRate(mobilePerf ? 20 : 45);
+        ctrl.setFrameRate(mobilePerf ? 24 : 45);
         ctrl.setTablet('home', { title: 'Krishi Guide' });
         ctrl.gesture('wave');
         setIsWebGLReady(true);

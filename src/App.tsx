@@ -38,6 +38,7 @@ import { LoginScreen } from './components/LoginScreen';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { DynamicIconPic } from './components/DynamicIconPic';
 import { MyFieldAerialCard } from './components/MyFieldAerialCard';
+import { RonguAvatar } from './components/RonguAvatar';
 import {
   TodaysAiSuggestionCard,
   MyFieldsShowcaseCard,
@@ -240,22 +241,30 @@ export function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Defer 3D Rongu WebGL initialization until after initial paint / browser idle (lightweight settings on mobile)
+  // Defer 3D Rongu WebGL initialization until idle on desktop only.
+  // Mobile defaults to the lightweight "ঝুপুকে ডাকুন" pill and loads 3D on demand when clicked.
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || !isDesktop) return;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-    const idleTimeout = isDesktop ? 1500 : 2200;
-    const fallbackDelay = isDesktop ? 900 : 1400;
     if (win.requestIdleCallback) {
-      const id = win.requestIdleCallback(() => setShouldMountRongu(true), { timeout: idleTimeout });
+      const id = win.requestIdleCallback(() => setShouldMountRongu(true), { timeout: 1500 });
       return () => win.cancelIdleCallback?.(id);
     }
-    const timer = window.setTimeout(() => setShouldMountRongu(true), fallbackDelay);
+    const timer = window.setTimeout(() => setShouldMountRongu(true), 900);
     return () => window.clearTimeout(timer);
   }, [currentUser, isDesktop]);
+
+  const handleSummonJhupuOnMobile = useCallback(() => {
+    try {
+      localStorage.removeItem('krishi_rongu_hidden');
+    } catch {
+      // ignore storage errors
+    }
+    setShouldMountRongu(true);
+  }, []);
 
   const handleStartRonguGuide = useCallback(() => {
     setIsChatOpen(false);
@@ -1165,8 +1174,8 @@ export function App() {
         </main>
       </div>
 
-      {/* PERSISTENT FREE-ROAMING 3D RONGU COMPANION (Idle-deferred mount) */}
-      {(shouldMountRongu || isRonguGuideOpen) && (
+      {/* PERSISTENT FREE-ROAMING 3D RONGU COMPANION (Auto on desktop, on-demand on mobile) */}
+      {(shouldMountRongu || isRonguGuideOpen) ? (
         <Suspense fallback={null}>
           <RonguGuideOverlay
             isOpen={isRonguGuideOpen}
@@ -1189,6 +1198,21 @@ export function App() {
             onNavigateTab={(tab) => setCurrentTab(tab)}
           />
         </Suspense>
+      ) : (
+        !isDesktop && !isChatOpen && !isNotificationsOpen && !isSettingsOpen && (
+          <button
+            type="button"
+            id="mobile-call-jhupu-btn"
+            onClick={handleSummonJhupuOnMobile}
+            className="fixed right-4 sm:right-6 bottom-[88px] lg:bottom-6 z-[38] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--kg-surface)] text-[#1F6F50] dark:text-[#D9E8A0] border border-[var(--kg-border)] shadow-[var(--kg-shadow-card)] hover:brightness-105 active:scale-95 transition-all duration-200 cursor-pointer"
+            aria-label={isBn ? 'ঝুপুকে ডাকুন' : 'Call Jhupu'}
+          >
+            <RonguAvatar alt="Jhupu" className="w-6 h-6 object-contain shrink-0" />
+            <span className="text-[14px] font-semibold whitespace-nowrap">
+              {isBn ? 'ঝুপুকে ডাকুন' : 'Call Jhupu'}
+            </span>
+          </button>
+        )
       )}
 
       {/* MODULE 3: GEMINI AI AGRONOMIST CHATBOT DRAWER */}

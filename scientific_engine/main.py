@@ -1,8 +1,8 @@
-
 """FastAPI entrypoint for KrishiGuide FAO AquaCrop Scientific Engine (Render deployment)."""
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from datetime import date, timedelta
@@ -120,56 +120,89 @@ def api_list_soil_profiles() -> List[SoilProfileSpec]:
 
 
 # Weather Preparation
-async def _prepare_weather_for_request(req: SimulationRequest):
+HISTORY_YEARS = 5
 
+
+def _latest_weather_date() -> date:
     # NASA POWER daily archive lags approximately 2-4 days
-    latest_available = date.today() - timedelta(days=3)
+    return date.today() - timedelta(days=5)
 
-    requested_end = req.planting_date + timedelta(
-        days=req.simulation_days
-    )
 
-    end_date = min(requested_end, latest_available)
+def _season_is_complete(req: SimulationRequest) -> bool:
+    end = req.planting_date + timedelta(days=req.simulation_days)
+    return end <= _latest_weather_date()
 
-    if req.planting_date >= latest_available - timedelta(days=29):
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                "Insufficient historical weather window for AquaCrop simulation. "
-                "Select a planting date at least 35 days in the past "
-                "(NASA POWER has a 2–4 day lag)."
-            ),
+
+def _past_requests(req: SimulationRequest) -> List[SimulationRequest]:
+    """Same planting day in the most recent years that have a full season of data."""
+    planting = req.planting_date
+    day = 28 if (planting.month, planting.day) == (2, 29) else planting.day
+    year = _latest_weather_date().year
+    past: List[SimulationRequest] = []
+
+    while len(past) < HISTORY_YEARS and year > 2000:
+        candidate = req.model_copy(
+            update={"planting_date": date(year, planting.month, day)}
         )
+        if _season_is_complete(candidate):
+            past.append(candidate)
+        year -= 1
 
+    return past
+
+
+async def _prepare_weather_for_request(req: SimulationRequest):
     try:
         return await fetch_aquacrop_weather(
             district=req.district,
             start_date=req.planting_date,
-            end_date=end_date,
+            end_date=req.planting_date + timedelta(days=req.simulation_days),
             latitude=req.latitude,
             longitude=req.longitude,
         )
 
     except ValueError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     except Exception as exc:
-        logger.exception(
-            "Weather fetch failed for %s: %s",
-            req.district,
-            exc
-        )
-
+        logger.exception("Weather fetch failed for %s: %s", req.district, exc)
         raise HTTPException(
             status_code=503,
-            detail=(
-                "Unable to fetch verified daily weather data "
-                f"from NASA POWER: {exc}"
-            ),
+            detail=f"Unable to fetch verified daily weather data from NASA POWER: {exc}",
         ) from exc
+
+
+async def _run_over_years(req: SimulationRequest, run, yield_of):
+    """Run once for a finished season, otherwise once per past year.
+
+    Returns (result, note). For future dates the result is the median-yield year.
+    """
+    if _season_is_complete(req):
+        weather_df, quality = await _prepare_weather_for_request(req)
+        return run(req, weather_df, quality), None
+
+    past = _past_requests(req)
+    weathers = await asyncio.gather(*[_prepare_weather_for_request(r) for r in past])
+    results = [run(r, df, q) for r, (df, q) in zip(past, weathers)]
+    results.sort(key=yield_of)
+    low, mid, high = results[0], results[len(results) // 2], results[-1]
+    years = sorted(r.planting_date.year for r in past)
+
+    note = (
+        f"পূর্বাভাস: {years[0]}–{years[-1]} সালের আবহাওয়ার ভিত্তিতে আনুমানিক ফলন "
+        f"{yield_of(low):.2f}–{yield_of(high):.2f} টন/হেক্টর "
+        f"(মাঝামাঝি {yield_of(mid):.2f})। এটি নিশ্চিত ফলন নয়।"
+    )
+    return mid, note
+
+
+def _mark_forecast(result: SimulationResult, req: SimulationRequest, note: str) -> None:
+    used = date.fromisoformat(result.planting_date)
+    if result.harvest_date:
+        harvest = date.fromisoformat(result.harvest_date.replace("/", "-"))
+        result.harvest_date = (req.planting_date + (harvest - used)).isoformat()
+    result.planting_date = req.planting_date.isoformat()
+    result.assumptions_and_limitations.insert(0, note)
 
 
 # Run AquaCrop Simulation
@@ -199,14 +232,19 @@ async def api_simulate(
             },
         )
 
-    weather_df, weather_quality = await _prepare_weather_for_request(req)
-
     try:
-        result = run_aquacrop_simulation(
-            req=req,
-            weather_df=weather_df,
-            weather_quality=weather_quality
+        result, note = await _run_over_years(
+            req,
+            lambda r, df, q: run_aquacrop_simulation(
+                req=r, weather_df=df, weather_quality=q
+            ),
+            lambda res: res.yield_ton_ha,
         )
+        if note:
+            _mark_forecast(result, req, note)
+
+    except HTTPException:
+        raise
 
     except AquaCropUnavailableError as exc:
         raise HTTPException(
@@ -277,14 +315,21 @@ async def api_scenarios(
             },
         )
 
-    weather_df, weather_quality = await _prepare_weather_for_request(req)
-
     try:
-        comparison = run_scenario_comparison(
-            base_req=req,
-            weather_df=weather_df,
-            weather_quality=weather_quality,
+        comparison, note = await _run_over_years(
+            req,
+            lambda r, df, q: run_scenario_comparison(
+                base_req=r, weather_df=df, weather_quality=q
+            ),
+            lambda res: res.scenarios[0].yield_ton_ha,
         )
+        if note:
+            for scenario in comparison.scenarios:
+                # the range in the note belongs to the current-practice scenario
+                _mark_forecast(scenario, req, note)
+
+    except HTTPException:
+        raise
 
     except AquaCropUnavailableError as exc:
         raise HTTPException(

@@ -63,8 +63,39 @@ function isValidAdvice(data: unknown): data is YieldAdvicePayload {
   return keys.every((k) => Array.isArray(obj[k]) && (obj[k] as unknown[]).length > 0);
 }
 
+function extractOutputText(interaction: any): string {
+  if (typeof interaction?.output_text === 'string' && interaction.output_text.trim()) {
+    return interaction.output_text.trim();
+  }
+  if (Array.isArray(interaction?.steps)) {
+    const parts: string[] = [];
+    for (const step of interaction.steps) {
+      if (step?.type === 'model_output' && Array.isArray(step?.content)) {
+        for (const item of step.content) {
+          if (item?.type === 'text' && typeof item?.text === 'string') {
+            parts.push(item.text);
+          }
+        }
+      }
+    }
+    if (parts.length > 0) return parts.join('').trim();
+  }
+  return '';
+}
+
+function stripJsonFence(text: string): string {
+  return text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+}
+
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey =
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_GENAI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.VITE_GEMINI_API_KEY ||
+    process.env.VITE_GOOGLE_API_KEY ||
+    process.env.GEMINI_KEY ||
+    process.env.API_KEY;
   if (!apiKey || !apiKey.trim()) {
     return null;
   }
@@ -78,10 +109,37 @@ function getGeminiClient(): GoogleGenAI | null {
   });
 }
 
+function classifyError(err: any): string {
+  const msg = String(err?.message || '').toLowerCase();
+  const status = Number(err?.status || err?.statusCode || 0);
+  if (status === 401 || status === 403 || msg.includes('api_key_invalid') || msg.includes('permission_denied')) {
+    return 'auth_error';
+  }
+  if (status === 429 || msg.includes('resource_exhausted') || msg.includes('quota')) {
+    return 'quota_exceeded';
+  }
+  if (status === 404 || msg.includes('not_found')) {
+    return 'model_not_found';
+  }
+  if (msg.includes('timed out') || msg.includes('timeout')) {
+    return 'timeout';
+  }
+  if (err instanceof SyntaxError) {
+    return 'invalid_json';
+  }
+  return 'model_error';
+}
+
 export default async function handler(req: any, res: any) {
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+  );
+
   if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     return res.status(200).end();
   }
 
@@ -124,7 +182,10 @@ export default async function handler(req: any, res: any) {
 
   const ai = getGeminiClient();
   if (!ai) {
-    return res.status(503).json({ error: 'GEMINI_API_KEY is not configured on the server' });
+    return res.status(503).json({
+      error: 'GEMINI_API_KEY is not configured on the server',
+      reason: 'missing_key',
+    });
   }
 
   const systemInstruction = `You are "Krishi Guide AI Agronomist" advising smallholder farmers in Bangladesh.
@@ -158,15 +219,21 @@ CRITICAL SAFETY AND ACCURACY RULES:
     .filter(Boolean)
     .join('\n');
 
-  // Same model chain already used in api/gemini/chat.ts
-  const candidateModels = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+  // Prioritize fast verified model so Vercel serverless calls stay well under 10s
+  // (gemini-4-hydrogen remains in the fallback chain; per-model timeout fits inside maxDuration = 30s)
+  const candidateModels = ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-4-hydrogen'];
+  let lastReason = 'model_error';
 
   for (const modelCandidate of candidateModels) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const apiPromise = ai.interactions.create({
         model: modelCandidate,
         input: userPrompt,
         system_instruction: systemInstruction,
+        generation_config: {
+          thinking_level: 'low',
+        },
         store: false,
         response_format: {
           type: 'text',
@@ -175,14 +242,15 @@ CRITICAL SAFETY AND ACCURACY RULES:
         },
       });
 
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Yield advice model timed out')), 12000)
-      );
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Yield advice model timed out')), 8500);
+      });
 
       const interaction: any = await Promise.race([apiPromise, timeoutPromise]);
-      const rawText = typeof interaction?.output_text === 'string' ? interaction.output_text.trim() : '';
+      const rawText = stripJsonFence(extractOutputText(interaction));
 
       if (!rawText) {
+        lastReason = 'empty_output';
         continue;
       }
 
@@ -196,12 +264,19 @@ CRITICAL SAFETY AND ACCURACY RULES:
       };
 
       if (isValidAdvice(cleaned)) {
-        return res.status(200).json({ advice: cleaned, source: 'ai' });
+        return res.status(200).json({ advice: cleaned, source: 'ai', model: modelCandidate });
       }
+      lastReason = 'invalid_schema';
     } catch (err: any) {
-      console.warn(`[Yield Advice ${modelCandidate} failed]:`, err?.message || err);
+      lastReason = classifyError(err);
+      console.warn(`[Yield Advice ${modelCandidate} failed (${lastReason})]:`, err?.message || err);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
-  return res.status(502).json({ error: 'Unable to generate AI yield advice at this time' });
+  return res.status(502).json({
+    error: 'Unable to generate AI yield advice at this time',
+    reason: lastReason,
+  });
 }

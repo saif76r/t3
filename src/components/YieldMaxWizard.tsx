@@ -289,6 +289,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
 
   const [aiAdvice, setAiAdvice] = useState<YieldAdvice | null>(null);
   const [isAdviceFallback, setIsAdviceFallback] = useState<boolean>(false);
+  const [adviceFallbackReason, setAdviceFallbackReason] = useState<string>('');
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const analysisAbortRef = useRef<AbortController | null>(null);
 
@@ -314,6 +315,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
 
     setAiAdvice(null);
     setIsAdviceFallback(false);
+    setAdviceFallbackReason('');
     setIsAnalyzing(true);
     setStep(4);
 
@@ -341,7 +343,16 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+        let serverReason = `http_${response.status}`;
+        try {
+          const errPayload = await response.json();
+          if (typeof errPayload?.reason === 'string' && errPayload.reason) {
+            serverReason = errPayload.reason;
+          }
+        } catch {
+          // ignore non-JSON error bodies
+        }
+        throw new Error(serverReason);
       }
 
       const data = await response.json();
@@ -363,16 +374,22 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
         if (isValid) {
           setAiAdvice(advice as YieldAdvice);
           setIsAdviceFallback(false);
+          setAdviceFallbackReason('');
         } else {
           setAiAdvice(null);
           setIsAdviceFallback(true);
+          setAdviceFallbackReason('invalid_response');
+          console.warn('[Yield Advice fallback]: invalid_response');
         }
       }
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
+      const reason = typeof err?.message === 'string' && err.message ? err.message : 'network_error';
+      console.warn('[Yield Advice fallback]:', reason);
       if (!controller.signal.aborted) {
         setAiAdvice(null);
         setIsAdviceFallback(true);
+        setAdviceFallbackReason(reason);
       }
     } finally {
       if (!controller.signal.aborted) {
@@ -382,18 +399,8 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
     }
   };
 
-  // Dynamic Agronomic Yield, Score & Profit Engine
+  // Dynamic Agronomic Yield & Score Engine
   const results = useMemo(() => {
-    const areaNum = Math.max(0.1, parseFloat(landArea) || 2);
-    const acres =
-      landUnit === 'acre'
-        ? areaNum
-        : landUnit === 'bigha'
-        ? areaNum * 0.33
-        : landUnit === 'hectare'
-        ? areaNum * 2.471
-        : areaNum * 0.01;
-
     let score = 91;
     // Soil type calibration
     if (soilType === 'sandy_loam') score -= 4;
@@ -440,10 +447,6 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       ? Math.round(maxYieldPerAcre * 0.01 * 1000 * 10) / 10
       : Math.round(maxYieldPerAcre * unitFactor * 10) / 10;
 
-    // Added profit if farmer adopts full recommendations across their total land area
-    const yieldGainTons = Math.max(0.2, (maxYieldPerAcre - currentYieldPerAcre) * acres);
-    const addedProfitBdt = Math.round(yieldGainTons * currentCrop.pricePerTonBdt * 1.215);
-
     const unitLabelBn =
       landUnit === 'acre' ? 'একর' : landUnit === 'bigha' ? 'বিঘা' : landUnit === 'hectare' ? 'হেক্টর' : 'শতাংশ';
     const unitLabelEn =
@@ -457,7 +460,6 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       score,
       currentYieldPerUnit,
       maxYieldPerUnit,
-      addedProfitBdt,
       unitLabelBn,
       unitLabelEn,
       yieldUnitBn,
@@ -465,7 +467,7 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       selectedSeasonObj,
       idealSeedRange: `${currentVariety.idealSeedKgPerAcre[0]}-${currentVariety.idealSeedKgPerAcre[1]}`,
     };
-  }, [landArea, landUnit, soilType, hasPhReport, soilPh, irrigationMode, seedQuantity, currentVariety, currentCrop, seasonId]);
+  }, [landUnit, soilType, hasPhReport, soilPh, irrigationMode, seedQuantity, currentVariety, currentCrop, seasonId]);
 
   const defaultAdvice: YieldAdvice = useMemo(
     () => ({
@@ -523,7 +525,6 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       `${isBn ? 'স্কোর' : 'Score'}: ${results.score}/100`,
       `${isBn ? 'বর্তমান সম্ভাব্য ফলন' : 'Current Est. Yield'}: ${results.currentYieldPerUnit} ${isBn ? results.yieldUnitBn : results.yieldUnitEn}`,
       `${isBn ? 'সর্বোচ্চ সম্ভাব্য ফলন' : 'Max Potential Yield'}: ${results.maxYieldPerUnit} ${isBn ? results.yieldUnitBn : results.yieldUnitEn}`,
-      `${isBn ? 'সম্ভাব্য অতিরিক্ত লাভ' : 'Potential Added Profit'}: BDT ${results.addedProfitBdt.toLocaleString()}`,
     ].join('\n');
 
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -1053,7 +1054,10 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                 {isBn ? 'ফলাফল' : 'Results'}
               </h2>
               {isAdviceFallback && (
-                <span className="bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-400/35 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                <span
+                  title={adviceFallbackReason || undefined}
+                  className="bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-400/35 text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+                >
                   {isBn ? 'সাধারণ পরামর্শ (AI নয়)' : 'General Advice (Not AI)'}
                 </span>
               )}
@@ -1193,26 +1197,6 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                   {isBn ? results.yieldUnitBn : results.yieldUnitEn}
                 </span>
               </div>
-            </div>
-          </div>
-
-          {/* Potential Added Profit Banner */}
-          <div className="bg-emerald-50/80 dark:bg-emerald-500/15 backdrop-blur-sm border border-emerald-300 dark:border-emerald-400/30 rounded-2xl p-4 flex items-center justify-between gap-2 shadow-xs">
-            <div>
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                {isBn ? 'সম্ভাব্য অতিরিক্ত লাভ' : 'Potential Added Profit'}
-              </h3>
-              <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
-                {isBn ? 'পরামর্শ অনুযায়ী ফলন বৃদ্ধি করলে' : 'If recommended yield protocol is followed'}
-              </p>
-            </div>
-            <div className="text-right flex-shrink-0">
-              <div className="text-xl sm:text-2xl font-black text-[#0B5334] dark:text-emerald-300 font-mono-tabular">
-                ৳ {fmtNum(results.addedProfitBdt.toLocaleString('en-IN'))}
-              </div>
-              <span className="text-[11px] text-slate-600 dark:text-slate-300 block">
-                {isBn ? 'BDT আনুমানিক' : 'BDT Estimated'}
-              </span>
             </div>
           </div>
 

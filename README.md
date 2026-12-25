@@ -27,25 +27,33 @@ Many farmers in Bangladesh still plan around traditional seasonal calendars, whi
 
 | Feature | What the farmer gets |
 | :--- | :--- |
-| 📅 **Planting Window Advisory** | Aman, Boro and Aus rice sowing windows, comparing earlier and recent rainfall onset and growing degree days |
+| 📅 **Planting Window Advisory** | Aman, Boro and Aus rice window guidance by district zone (currently illustrative estimates) |
 | 🛰️ **NASA Earth Data Hub** | District risk and crop suggestion, vegetation health (NDVI), surface temperature, 7-day rainfall |
 | 🌦️ **Weather Forecast** | 7-day district outlook with spraying and irrigation advice |
 | 🧪 **Soil & Fertilizer Calculator** | AEZ soil profile and BARC-based doses in kg/bigha and kg/ha |
 | 🔬 **Leaf Disease Scanner** | Photo-based disease detection with chemical, organic and preventive advice |
 | 🤖 **AI Agronomist Chat** | Questions and answers in Bengali or English |
-| 🧰 **Farmer Hub** | Crop guides, soil test, market prices, yield planner, supplies and profit/loss tracking |
+| 🧰 **Farmer Hub** | Crop guides, soil guide, reference market prices, yield planner, supplies and profit/loss tracking |
 
 ## 🛰️ Data Sources
 
 | Source | Product | Used for |
 | :--- | :--- | :--- |
-| **NASA POWER** | Daily agroclimatology | Risk and best-crop model, planting advisory |
+| **NASA POWER** | Daily agroclimatology | Risk and best-crop model |
 | **NASA MODIS Terra** (ORNL DAAC) | MOD13Q1 (250 m NDVI), MOD11A2 (1 km day LST) | Vegetation health and surface temperature |
 | **NASA GPM IMERG V07** (SERVIR ClimateSERV) | Early daily precipitation, 0.1° | 7-day accumulated rainfall |
 | **MET Norway, Open-Meteo, NASA POWER** | Forecast and observations | Weather view |
 | **BARC / BRRI** | Fertilizer Recommendation Guide, rice cultivation guidance | Fertilizer doses, varieties, crop management |
 
-> If the risk model is unreachable, the app shows a built-in regional estimate and labels the API response `agro_engine_fallback`. These are not live measurements.
+### What is live and what is not
+
+| Data | Status |
+| :--- | :--- |
+| Risk and best crop | Model API, with a fixed regional estimate if unreachable |
+| NDVI, surface temperature, rainfall | Live NASA requests, with a labelled regional fallback |
+| Weather | Live providers |
+| Planting windows | Illustrative estimates set by zone, **not** computed from NASA records |
+| Market prices | Static sample values |
 
 ## 🔬 How Disease Detection Works
 

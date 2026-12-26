@@ -329,6 +329,25 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
     const found = crops.find((c) => c.id === newCropId) || crops[0];
     setCultivarId(found.cultivars[0]?.id || '');
     setSeasonId(found.supported_seasons[0] || 'boro');
+
+    const cropDefaults: Record<
+      string,
+      { days: string; soil: string; plantingMethod: PlantingMethod; bunds: boolean }
+    > = {
+      rice: { days: '150', soil: 'paddy_soil', plantingMethod: 'transplanted', bunds: true },
+      wheat: { days: '215', soil: 'loam', plantingMethod: 'direct_seeded', bunds: false },
+      maize: { days: '160', soil: 'loam', plantingMethod: 'direct_seeded', bunds: false },
+      potato: { days: '145', soil: 'loam', plantingMethod: 'direct_seeded', bunds: false },
+      tomato: { days: '140', soil: 'loam', plantingMethod: 'transplanted', bunds: false },
+    };
+    const defs = cropDefaults[newCropId];
+    if (defs) {
+      setSimulationDays(defs.days);
+      setSoilProfileId(defs.soil);
+      setPlantingMethod(defs.plantingMethod);
+      setBundsEnabled(defs.bunds);
+    }
+
     setSimulationError(null);
     setScenarioResult(null);
   };

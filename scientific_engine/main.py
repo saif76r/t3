@@ -122,6 +122,24 @@ def api_list_soil_profiles() -> List[SoilProfileSpec]:
 # Weather Preparation
 HISTORY_YEARS = 5
 
+# Minimum simulation days needed for uncalibrated FAO AquaCrop-OSPy built-in crop templates
+# to reach physiological maturity under Bangladesh temperatures (verified against AquaCrop-OSPy).
+MIN_TEMPLATE_SIM_DAYS: Dict[str, int] = {
+    "rice": 150,
+    "wheat": 220,
+    "maize": 165,
+    "potato": 150,
+    "tomato": 140,
+}
+
+
+def _with_template_window(req: SimulationRequest) -> tuple[SimulationRequest, int | None]:
+    min_days = MIN_TEMPLATE_SIM_DAYS.get(req.crop_id.strip().lower(), req.simulation_days)
+    if req.simulation_days >= min_days:
+        return req, None
+    extended = min(365, min_days)
+    return req.model_copy(update={"simulation_days": extended}), extended
+
 
 def _latest_weather_date() -> date:
     # NASA POWER daily archive lags approximately 2-4 days
@@ -232,16 +250,22 @@ async def api_simulate(
             },
         )
 
+    effective_req, extended_days = _with_template_window(req)
     try:
         result, note = await _run_over_years(
-            req,
+            effective_req,
             lambda r, df, q: run_aquacrop_simulation(
                 req=r, weather_df=df, weather_quality=q
             ),
             lambda res: res.yield_ton_ha,
         )
         if note:
-            _mark_forecast(result, req, note)
+            _mark_forecast(result, effective_req, note)
+        if extended_days is not None:
+            result.assumptions_and_limitations.insert(
+                0,
+                f"Simulation window automatically extended from {req.simulation_days} to {extended_days} days so the uncalibrated FAO '{crop.aquacrop_template}' template could reach physiological harvest maturity.",
+            )
 
     except HTTPException:
         raise
@@ -315,9 +339,10 @@ async def api_scenarios(
             },
         )
 
+    effective_req, extended_days = _with_template_window(req)
     try:
         comparison, note = await _run_over_years(
-            req,
+            effective_req,
             lambda r, df, q: run_scenario_comparison(
                 base_req=r, weather_df=df, weather_quality=q
             ),
@@ -326,7 +351,14 @@ async def api_scenarios(
         if note:
             for scenario in comparison.scenarios:
                 # the range in the note belongs to the current-practice scenario
-                _mark_forecast(scenario, req, note)
+                _mark_forecast(scenario, effective_req, note)
+        if extended_days is not None:
+            ext_note = (
+                f"Simulation window automatically extended from {req.simulation_days} to {extended_days} days "
+                f"so the uncalibrated FAO '{crop.aquacrop_template}' template could reach physiological harvest maturity."
+            )
+            for scenario in comparison.scenarios:
+                scenario.assumptions_and_limitations.insert(0, ext_note)
 
     except HTTPException:
         raise

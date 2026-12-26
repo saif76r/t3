@@ -337,7 +337,10 @@ def run_aquacrop_simulation(
 
     results_df = model.get_simulation_results()
     if results_df is None or results_df.empty:
-        raise RuntimeError("AquaCrop finished without returning simulation results for the requested window.")
+        raise RuntimeError(
+            f"AquaCrop '{template_name}' finished {sim_start}–{sim_end} without reaching harvest maturity. "
+            "Increase simulation_days (e.g., 210+ days for Wheat, 160+ for Maize) so the crop cycle completes."
+        )
 
     final_row = results_df.iloc[0]
     yield_col = _pick_column(results_df, ["Dry yield (tonne/ha)", "Yield (tonne/ha)", "Dry yield"])

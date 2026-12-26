@@ -437,6 +437,9 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
 
         if (response.ok) {
           const data = await response.json();
+          if (data?.source === 'fallback' && data?.reason) {
+            console.warn('[Gemini Chat server fallback]:', data.reason);
+          }
           if (data && typeof data.reply === 'string' && data.reply.trim().length > 0) {
             botReply = data.reply;
           }

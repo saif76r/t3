@@ -110,17 +110,33 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
 
   // Active chat messages on screen (starts fresh on open)
   const [messages, setMessages] = useState<ChatMessage[]>([getGreetingMessage(language)]);
+  const prevIsOpenRef = useRef<boolean>(false);
+  const lastHandledPromptRef = useRef<string | null>(null);
+  const activeRequestAbortRef = useRef<AbortController | null>(null);
 
-  // Reset to fresh chat whenever drawer is freshly opened (like ChatGPT / Gemini)
+  // Reset to fresh chat ONLY when drawer transitions from closed -> open (not when weather updates mid-chat)
   useEffect(() => {
-    if (isOpen) {
+    const justOpened = isOpen && !prevIsOpenRef.current;
+    prevIsOpenRef.current = isOpen;
+
+    if (justOpened) {
       setShowHistoryView(false);
       setLoadedConversationInfo(null);
       if (!initialPrompt) {
         setMessages([getGreetingMessage(chatLanguage)]);
       }
+    } else if (!isOpen) {
+      lastHandledPromptRef.current = null;
+      activeRequestAbortRef.current?.abort();
     }
-  }, [isOpen, resolvedDistrict, weatherCondition, weatherTemp]);
+  }, [isOpen]);
+
+  // Keep fresh greeting updated with live weather/district ONLY if user hasn't started chatting yet
+  useEffect(() => {
+    if (isOpen && messages.length === 1 && messages[0]?.id === 'init-greeting') {
+      setMessages([getGreetingMessage(chatLanguage)]);
+    }
+  }, [resolvedDistrict, weatherCondition, weatherTemp]);
 
   // Group user questions and bot responses from all Firebase history
   const historyConversations = useMemo(() => {
@@ -184,7 +200,8 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
 
   // Handle external topic triggers (e.g. from weather or disease alerts)
   useEffect(() => {
-    if (initialPrompt && isOpen) {
+    if (initialPrompt && isOpen && lastHandledPromptRef.current !== initialPrompt) {
+      lastHandledPromptRef.current = initialPrompt;
       setMessages([getGreetingMessage(chatLanguage)]);
       setLoadedConversationInfo(null);
       setShowHistoryView(false);
@@ -387,9 +404,16 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
           text: m.text,
         }));
 
-      // 1. First attempt: Standard server / Vercel Serverless Function endpoint with 6s timeout
+      // 1. First attempt: Standard server / Vercel Serverless Function endpoint (25s timeout fits 30s server limit)
+      activeRequestAbortRef.current?.abort();
       const controller = new AbortController();
-      const abortTimer = setTimeout(() => controller.abort(), 6000);
+      activeRequestAbortRef.current = controller;
+      const abortTimer = setTimeout(() => controller.abort(), 25000);
+
+      const farmerCrop =
+        currentUser?.primaryCrop ||
+        (currentUser?.primaryCrops && currentUser.primaryCrops[0]) ||
+        undefined;
 
       try {
         const response = await fetch('/api/gemini/chat', {
@@ -399,6 +423,12 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
             message: query,
             language: chatLanguage,
             history: historyPayload,
+            context: {
+              district: resolvedDistrict,
+              crop: farmerCrop,
+              weatherCondition,
+              weatherTemp,
+            },
           }),
           signal: controller.signal,
         });
@@ -411,8 +441,11 @@ export const GeminiChatbotDrawer: React.FC<GeminiChatbotDrawerProps> = ({
             botReply = data.reply;
           }
         }
-      } catch (fetchErr) {
+      } catch (fetchErr: any) {
         clearTimeout(abortTimer);
+        if (fetchErr?.name === 'AbortError' && !isOpen) {
+          return;
+        }
         console.warn('Backend /api/gemini/chat endpoint slow or unreachable, trying client fallback...', fetchErr);
       }
 

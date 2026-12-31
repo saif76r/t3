@@ -135,8 +135,8 @@ export const PlantingWindowAdvisory: React.FC<PlantingWindowAdvisoryProps> = ({
             </h1>
             <p className="text-xs sm:text-sm text-emerald-100/90 font-medium leading-relaxed">
               {isBn
-                ? 'গত ২৫ বছরের কার্যকর বৃষ্টিপাত ও ক্রমবর্ধমান তাপ সূচকের (GDD) পরিবর্তনের ওপর ভিত্তি করে ধানের পরিবর্তিত রোপণ দিন।'
-                : 'Scientific 25-year satellite reanalysis of usable rainfall onset and Growing Degree Days for Bangladeshi rice.'}
+                ? 'কার্যকর বৃষ্টিপাত ও তাপ সূচকের (GDD) আঞ্চলিক প্রবণতার মডেলকৃত ক্লাইমাটোলজিক্যাল রেফারেন্স (লাইভ আবহাওয়ার পূর্বাভাস নয়)।'
+                : 'Modeled regional climatological reference for rainfall onset and Growing Degree Days (not a live daily forecast or raw satellite archive).'}
             </p>
           </div>
         </div>

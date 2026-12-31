@@ -60,7 +60,7 @@ function cleanLabel(raw: string): string {
     .trim();
 }
 
-function normalizeScore(val: unknown, fallback = 88.5): number {
+function normalizeScore(val: unknown, fallback = 0): number {
   const n = typeof val === 'number' ? val : parseFloat(String(val ?? ''));
   if (!Number.isFinite(n) || n <= 0) return fallback;
   const pct = n <= 1.001 ? n * 100 : n;
@@ -211,7 +211,7 @@ function extractFromGradioLabel(obj: any): { label: string; confidence: number; 
       .slice(0, 4)
       .map((c: any) => ({
         label: cleanLabel(c.label || c.class),
-        score: normalizeScore(c.confidence ?? c.score, 85),
+        score: normalizeScore(c.confidence ?? c.score, 0),
       }));
     if (candidates.length > 0) {
       return {
@@ -225,8 +225,8 @@ function extractFromGradioLabel(obj: any): { label: string; confidence: number; 
   if (typeof obj.label === 'string' && obj.label.trim()) {
     return {
       label: cleanLabel(obj.label),
-      confidence: normalizeScore(obj.confidence ?? obj.score, 90),
-      candidates: [{ label: cleanLabel(obj.label), score: normalizeScore(obj.confidence ?? obj.score, 90) }],
+      confidence: normalizeScore(obj.confidence ?? obj.score, 0),
+      candidates: [{ label: cleanLabel(obj.label), score: normalizeScore(obj.confidence ?? obj.score, 0) }],
     };
   }
 
@@ -301,7 +301,7 @@ function extractFromDockerJson(data: any): {
     const rawCandidates: DiseaseModelCandidate[] = detArray
       .map((d: any) => ({
         label: cleanLabel(d.label || d.class_name || d.class || d.name || d.disease || ''),
-        score: normalizeScore(d.confidence ?? d.score ?? d.probability ?? d.prob, 88),
+        score: normalizeScore(d.confidence ?? d.score ?? d.probability ?? d.prob, 0),
         box: parseBoxObject(d.box ?? d.bbox ?? d.xyxy ?? d.coordinates),
       }))
       .filter((c) => c.label.length > 0)
@@ -333,12 +333,12 @@ function extractFromDockerJson(data: any): {
     data.result;
 
   if (typeof rawLabel === 'string' && rawLabel.trim() && !rawLabel.toLowerCase().includes('no disease detected')) {
-    const conf = normalizeScore(data.confidence ?? data.score ?? data.probability ?? data.prob, 91.5);
+    const conf = normalizeScore(data.confidence ?? data.score ?? data.probability ?? data.prob, 0);
     const candidates: DiseaseModelCandidate[] = [{ label: cleanLabel(rawLabel), score: conf }];
 
     if (data.probabilities && typeof data.probabilities === 'object') {
       const extra = Object.entries(data.probabilities)
-        .map(([k, v]) => ({ label: cleanLabel(k), score: normalizeScore(v, 50) }))
+        .map(([k, v]) => ({ label: cleanLabel(k), score: normalizeScore(v, 0) }))
         .sort((a, b) => b.score - a.score)
         .slice(0, 4);
       if (extra.length > 0) {
@@ -461,7 +461,7 @@ const runTomatoYolo26: ModelRunner = async (imageBuffer) => {
 
     if (typeof nativeDisease === 'string' && nativeDisease.trim() && !/no detection/i.test(nativeDisease)) {
       const label = cleanLabel(nativeDisease.toLowerCase() === 'healthy' ? 'Tomato Healthy' : `Tomato ${nativeDisease}`);
-      const confidence = normalizeScore(nativeConf, 88.5);
+      const confidence = normalizeScore(nativeConf, 0);
       return {
         model: `${spaceId} (YOLO26m 10-Class)`,
         modelId: spaceId,
@@ -562,7 +562,7 @@ const runRiceYolov8: ModelRunner = async (imageBuffer, mimeType) => {
       const rawName = m[1].trim();
       const parenMatch = rawName.match(/\(([^)]+)\)/);
       const label = parenMatch ? `Rice ${cleanLabel(parenMatch[1])}` : cleanLabel(rawName);
-      candidates.push({ label, score: normalizeScore(m[2], 85) });
+      candidates.push({ label, score: normalizeScore(m[2], 0) });
     }
   }
 
@@ -733,7 +733,7 @@ const runCornEfficientNet: ModelRunner = async (imageBuffer, mimeType) => {
   const labelLine = text.split('\n')[0].replace(/\(.*?\)/g, '').replace(/[:\-–]\s*\d.*$/, '').trim();
   if (!labelLine) return null;
 
-  const confidence = confMatch ? normalizeScore(confMatch[1], 88) : 88.0;
+  const confidence = confMatch ? normalizeScore(confMatch[1], 0) : 0;
   return {
     model: `${spaceId} (EfficientNet-B0)`,
     modelId: spaceId,
@@ -1025,7 +1025,7 @@ const runBananaCnn: ModelRunner = async (imageBuffer, mimeType) => {
 
   const confMatch = text.match(/(\d+(?:\.\d+)?)\s*%/);
   const label = cleanLabel(text.replace(/confidence.*$/i, '').replace(/\(.*?\)/g, ''));
-  const confidence = confMatch ? normalizeScore(confMatch[1], 89) : 89.0;
+  const confidence = confMatch ? normalizeScore(confMatch[1], 0) : 0;
 
   return {
     model: `${spaceId} (Banana CNN)`,
@@ -1088,7 +1088,7 @@ const runBananaBariFusion: ModelRunner = async (imageBuffer, mimeType) => {
       const diseaseCell = textCells.find((t: string) => /healthy|panama|sigatoka|cordana|pestalotiopsis|xanthomonas/i.test(t));
       if (diseaseCell) label = `Banana ${cleanLabel(diseaseCell)}`;
       const confCell = textCells.find((t: string) => /^\d+(\.\d+)?%?$/.test(t) && parseFloat(t) > 10);
-      if (confCell) confidence = normalizeScore(confCell, 90);
+      if (confCell) confidence = normalizeScore(confCell, 0);
     }
     if (!label && htmlStr) {
       const m = htmlStr.match(/(Healthy|Panama|Sigatoka|Cordana|Pestalotiopsis)/i);
@@ -1181,7 +1181,7 @@ const runYolosHfTokenBackup: ModelRunner = async (imageBuffer) => {
       .slice(0, 5)
       .map((item: any) => ({
         label: cleanLabel(item.label || ''),
-        score: normalizeScore(item.score, 90),
+        score: normalizeScore(item.score, 0),
         box: parseBoxObject(item.box),
       }))
       .filter((c) => c.label.length > 0);
@@ -1240,7 +1240,7 @@ const runLeafEigenCam: ModelRunner = async (imageBuffer, mimeType) => {
   if (!rawDisease) return null;
 
   const label = rawCrop ? `${rawCrop} - ${rawDisease}` : rawDisease;
-  const confidence = confMatch ? normalizeScore(confMatch[1], 80) : 80;
+  const confidence = confMatch ? normalizeScore(confMatch[1], 0) : 0;
   const annotatedUrl = resolveSpaceFileUrl(spaceId, out[0]);
   const annotatedImage = await fetchImageAsDataUrl(annotatedUrl);
 
@@ -1270,7 +1270,7 @@ const runAuto38ClassFallback: ModelRunner = async (imageBuffer, mimeType) => {
   for (const m of itemMatches.slice(0, 3)) {
     candidates.push({
       label: cleanLabel(m[1]),
-      score: normalizeScore(m[2], 70),
+      score: normalizeScore(m[2], 0),
     });
   }
 
@@ -1662,7 +1662,7 @@ function getCropFallbackDiagnosis(cropType: string = 'All') {
       diseaseName: 'Rice Blast (Pyricularia oryzae)',
       diseaseNameBn: 'ধানের পাতা ব্লাস্ট রোগ',
       severity: 'Moderate',
-      geminiConfidence: 96,
+      geminiConfidence: undefined,
       description: 'Spindle-shaped spots with gray/ash centers and brown borders observed on leaf blade. Characteristic of fungal blast in humid conditions.',
       descriptionBn: 'ধানের পাতায় দুপ্রান্ত সূচালো চোখের মতো বাদামি দাগ ও ছাই রঙের কেন্দ্র দেখা যাচ্ছে। মেঘলা ও আর্দ্র আবহাওয়ায় এর বিস্তার ঘটে।',
       symptoms: [
@@ -1716,7 +1716,7 @@ function getCropFallbackDiagnosis(cropType: string = 'All') {
       diseaseName: 'Late Blight (Phytophthora infestans)',
       diseaseNameBn: 'আলুর নাবি ধসা (লেট ব্লাইট) রোগ',
       severity: 'High',
-      geminiConfidence: 95,
+      geminiConfidence: undefined,
       description: 'Water-soaked irregular necrotic lesions expanding rapidly from leaf margins with white downy fungal growth on undersides.',
       descriptionBn: 'পাতার কিনারায় ভেজা বাদামি ক্ষত এবং নিচের পিঠে সাদা তুলোর মতো ছত্রাক লক্ষ্য করা যাচ্ছে। কুয়াশাচ্ছন্ন ঠান্ডায় দ্রুত ছড়ায়।',
       symptoms: [
@@ -1770,7 +1770,7 @@ function getCropFallbackDiagnosis(cropType: string = 'All') {
       diseaseName: 'Early Blight (Alternaria solani)',
       diseaseNameBn: 'টমেটোর আগাম ধসা (আর্লি ব্লাইট) রোগ',
       severity: 'Moderate',
-      geminiConfidence: 94,
+      geminiConfidence: undefined,
       description: 'Concentric ring spots (target-board appearance) appearing on older leaves, surrounded by chlorotic yellow halos.',
       descriptionBn: 'নিচের দিকের পুরনো পাতায় বলয়াকারে বাদামি লক্ষ্যভেদী দাগ (Target board) এবং পাতার কিনারা হলুদ হয়ে যাওয়া।',
       symptoms: [
@@ -1824,7 +1824,7 @@ function getCropFallbackDiagnosis(cropType: string = 'All') {
       diseaseName: 'Shoot & Fruit Borer / Phomopsis Blight',
       diseaseNameBn: 'বেগুনের ডগা ও ফল ছিদ্রকারী পোকা ও ফোমোপসিস ব্লাইট',
       severity: 'Moderate',
-      geminiConfidence: 95,
+      geminiConfidence: undefined,
       description: 'Drooping/wilting shoot tips and circular brown spots on leaf blades with pycnidia specks.',
       descriptionBn: 'বেগুনের কচি ডগা নেতিয়ে পড়া ও পাতায় বাদামি দাগের সৃষ্টি। ফল ও পাতায় ছত্রাকের ক্ষত দেখা যায়।',
       symptoms: [
@@ -1878,7 +1878,7 @@ function getCropFallbackDiagnosis(cropType: string = 'All') {
       diseaseName: 'Corn Leaf Blight (Exserohilum turcicum)',
       diseaseNameBn: 'ভুট্টার পাতা ঝলসা রোগ',
       severity: 'Moderate',
-      geminiConfidence: 94,
+      geminiConfidence: undefined,
       description: 'Long cigar-shaped grayish-green to tan lesions developing along leaf veins.',
       descriptionBn: 'ভুট্টার পাতায় লম্বাটে ধূসর-সবুজ বা বাদামি দাগ দেখা যাচ্ছে যা পাতার শিরা বরাবর বিস্তৃত হয়।',
       symptoms: [
@@ -1931,7 +1931,7 @@ function getCropFallbackDiagnosis(cropType: string = 'All') {
     diseaseName: 'Foliar Leaf Blight & Spot Complex',
     diseaseNameBn: 'পাতার দাগ ও ঝলসা রোগ (ছত্রাকজনিত)',
     severity: 'Moderate',
-    geminiConfidence: 94,
+    geminiConfidence: undefined,
     description: 'Necrotic brownish lesions observed on foliage, common in elevated humidity and fluctuating temperatures.',
     descriptionBn: 'পাতায় ভেজা বাদামি দাগ ও ছত্রাকজনিত ক্ষত দেখা যাচ্ছে। আর্দ্র আবহাওয়া ও অতিরিক্ত নাইট্রোজেনে দ্রুত বিস্তার লাভ করে।',
     symptoms: [
@@ -2042,10 +2042,41 @@ export default async function handler(req: any, res: any) {
     const resultData = getCropFallbackDiagnosis(cropType);
     const lbl = hfResult.label;
     const bnInfo = formatYoloLabelBn(lbl, resultData.cropDetectedBn);
+    const realHfConfidence =
+      typeof hfResult.confidence === 'number' && hfResult.confidence > 0
+        ? hfResult.confidence
+        : undefined;
     resultData.diseaseName = lbl;
     resultData.diseaseNameBn = hfResult.labelBn || bnInfo.diseaseNameBn;
     if (bnInfo.isHealthy) {
       resultData.severity = 'None';
+      resultData.description = realHfConfidence
+        ? `Live vision model (${hfResult.model}) predicted healthy foliage (${realHfConfidence}% confidence). Confirm visually across multiple plants in the field.`
+        : `Live vision model (${hfResult.model}) predicted healthy foliage. Confirm visually across multiple plants in the field.`;
+      resultData.descriptionBn = realHfConfidence
+        ? `ভিশন মডেল (${hfResult.architecture}) সুস্থ পাতা শনাক্ত করেছে (${realHfConfidence}% নিশ্চয়তা)। জমির আরও কয়েকটি গাছ চোখে দেখে নিশ্চিত হোন।`
+        : `ভিশন মডেল (${hfResult.architecture}) সুস্থ পাতা শনাক্ত করেছে। জমির আরও কয়েকটি গাছ চোখে দেখে নিশ্চিত হোন।`;
+      resultData.symptoms = ['No active disease lesions detected in this image.'];
+      resultData.symptomsBn = ['এই ছবিতে সক্রিয় কোনো রোগের লক্ষণ ধরা পড়েনি।'];
+      resultData.solutions = {
+        chemical: ['No chemical spray recommended for healthy crops.'],
+        organic: ['Continue regular scouting and balanced organic soil care.'],
+        prevention: ['Maintain proper spacing, clean drainage, and periodic leaf monitoring.'],
+      };
+      resultData.solutionsBn = {
+        chemical: ['সুস্থ ফসলে কোনো রাসায়নিক স্প্রে করার প্রয়োজন নেই।'],
+        organic: ['নিয়মিত জমি পর্যবেক্ষণ ও সুষম জৈব পরিচর্যা চালিয়ে যান।'],
+        prevention: ['সঠিক দূরত্ব, নিষ্কাশন ব্যবস্থা ও নিয়মিত পাতা পরীক্ষা অব্যাহত রাখুন।'],
+      };
+    } else {
+      resultData.solutions.chemical = [
+        ...resultData.solutions.chemical,
+        'Confirm the exact disease and approved dosage with your local DAE officer before applying any pesticide.',
+      ];
+      resultData.solutionsBn.chemical = [
+        ...resultData.solutionsBn.chemical,
+        'যেকোনো বালাইনাশক স্প্রে করার আগে স্থানীয় উপ-সহকারী কৃষি কর্মকর্তা (DAE)-এর সাথে রোগ ও অনুমোদিত মাত্রা নিশ্চিত করুন।',
+      ];
     }
     if (cropType === 'All') {
       if (bnInfo.cropBn) {
@@ -2057,10 +2088,7 @@ export default async function handler(req: any, res: any) {
       }
     }
 
-    const realHfConfidence =
-      typeof hfResult.confidence === 'number' && hfResult.confidence > 0
-        ? hfResult.confidence
-        : undefined;
+    // realHfConfidence computed above
 
     return res.status(200).json({
       success: true,

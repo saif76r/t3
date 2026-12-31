@@ -73,8 +73,8 @@ const CATEGORIES: CategoryConfig[] = [
     bgLight: 'bg-amber-50/85 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30',
     textColor: 'text-amber-700 dark:text-amber-300',
     defaultUnit: 'প্যাকেট',
-    suggestionsBn: ['দানাদার কীটনাশক (কার্বোফুরান)', 'ভিরতাকো', 'ক্যারাটে ৫ ইসি', 'ইমিডাক্লোপ্রিড', 'মার্শাল ২০ ইসি'],
-    suggestionsEn: ['Carbofuran Granules', 'Virtako', 'Karate 5 EC', 'Imidacloprid', 'Marshal 20 EC'],
+    suggestionsBn: ['ক্লোরানট্রানিলিপ্রোল (কোরাজেন)', 'পাইমেট্রোজিন (চেস)', 'ইমিডাক্লোপ্রিড (DAE পরামর্শে)', 'নিম তেল (জৈব বালাইনাশক)', 'ফেরোমোন ফাঁদ'],
+    suggestionsEn: ['Chlorantraniliprole (Coragen)', 'Pymetrozine (Chess)', 'Imidacloprid (DAE advised)', 'Neem Oil (Organic)', 'Pheromone Trap'],
   },
   {
     id: 'fungicide',

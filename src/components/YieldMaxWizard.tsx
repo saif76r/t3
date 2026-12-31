@@ -302,6 +302,17 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
   const [aiAdvice, setAiAdvice] = useState<YieldAdvice | null>(null);
   const [isAdviceFallback, setIsAdviceFallback] = useState<boolean>(false);
   const [adviceFallbackReason, setAdviceFallbackReason] = useState<string>('');
+  const [econCostPerHa, setEconCostPerHa] = useState<string>('');
+  const [econPricePerTon, setEconPricePerTon] = useState<string>('');
+  const [savedOfflineSim, setSavedOfflineSim] = useState<ScenarioComparisonResponse | null>(() => {
+    try {
+      const raw = localStorage.getItem('krishi_yieldmax_last_sim');
+      if (raw) return JSON.parse(raw) as ScenarioComparisonResponse;
+    } catch {
+      // ignore storage errors
+    }
+    return null;
+  });
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -430,6 +441,12 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
 
     const comparison = simResponse.data;
     setScenarioResult(comparison);
+    setSavedOfflineSim(comparison);
+    try {
+      localStorage.setItem('krishi_yieldmax_last_sim', JSON.stringify(comparison));
+    } catch {
+      // ignore storage quota errors
+    }
     const baseline = comparison.scenarios[0];
 
     // Step 4b: Separate Gemini advisory layer receives verified AquaCrop outputs ONLY
@@ -689,6 +706,24 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
       {/* ================= STEP 1: Crop & Cultivar ================= */}
       {step === 1 && (
         <div className="space-y-4">
+          {savedOfflineSim?.scenarios?.[0] && (
+            <button
+              type="button"
+              onClick={() => {
+                setSimulationError(null);
+                setScenarioResult(savedOfflineSim);
+                setStep(5);
+              }}
+              className="w-full glass-panel-subtle rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-xs font-bold text-emerald-900 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-400/25 hover:bg-emerald-50/80 dark:hover:bg-emerald-500/15 transition-colors cursor-pointer"
+            >
+              <span className="truncate">
+                {isBn
+                  ? `সর্বশেষ সংরক্ষিত ফলাফল (অফলাইন): ${savedOfflineSim.scenarios[0].cultivar_name_bn} — ${savedOfflineSim.scenarios[0].yield_ton_ha} টন/হেক্টর`
+                  : `Last saved result (offline): ${savedOfflineSim.scenarios[0].cultivar_name_en} — ${savedOfflineSim.scenarios[0].yield_ton_ha} t/ha`}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </button>
+          )}
           <div id="tour-yield-crop-card" className="bg-emerald-50/75 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-400/25 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <h2 className="text-base font-black text-slate-900 dark:text-white">
@@ -1377,6 +1412,78 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                     <li key={i}>• {item}</li>
                   ))}
                 </ul>
+              </div>
+
+              {/* User-Editable Farm Economics Estimator (No Fabricated Prices) */}
+              <div className="glass-panel-subtle rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="text-sm font-black text-slate-900 dark:text-white">
+                    {isBn ? 'লাভ-ক্ষতি হিসাব (ব্যবহারকারীর অনুমানভিত্তিক)' : 'Farm Economics Scenario (User-Input)'}
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                    {isBn ? 'কোনো গ্যারান্টি নয়' : 'Scenario only'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label className="block space-y-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                    <span>{isBn ? 'মোট চাষ খরচ (টাকা/হেক্টর)' : 'Total Cultivation Cost (BDT/ha)'}</span>
+                    <input
+                      type="number"
+                      min="0"
+                      inputMode="numeric"
+                      placeholder={isBn ? 'যেমন: 85000' : 'e.g. 85000'}
+                      value={econCostPerHa}
+                      onChange={(e) => setEconCostPerHa(e.target.value)}
+                      className="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    />
+                  </label>
+                  <label className="block space-y-1 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                    <span>{isBn ? 'সম্ভাব্য বিক্রয়মূল্য (টাকা/টন)' : 'Expected Crop Price (BDT/ton)'}</span>
+                    <input
+                      type="number"
+                      min="0"
+                      inputMode="numeric"
+                      placeholder={isBn ? 'যেমন: 28000' : 'e.g. 28000'}
+                      value={econPricePerTon}
+                      onChange={(e) => setEconPricePerTon(e.target.value)}
+                      className="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    />
+                  </label>
+                </div>
+                {(() => {
+                  const cost = parseFloat(econCostPerHa);
+                  const price = parseFloat(econPricePerTon);
+                  const hasBoth = Number.isFinite(cost) && cost >= 0 && Number.isFinite(price) && price > 0;
+                  if (!hasBoth) {
+                    return (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {isBn
+                          ? 'আপনার স্থানীয় খরচ ও বাজারদর লিখুন — AquaCrop ফলনের ওপর ভিত্তি করে আনুমানিক আয় ও নিট মার্জিন হিসাব করা হবে (ভুয়া বাজারদর ব্যবহার করা হয় না)।'
+                          : 'Enter your local cost and market price to estimate gross revenue, net margin, and break-even yield from the simulated AquaCrop output (no invented prices).'}
+                      </p>
+                    );
+                  }
+                  const grossRev = baselineSim.yield_ton_ha * price;
+                  const netMargin = grossRev - cost;
+                  const breakEvenYield = cost / price;
+                  const bdtFmt = (n: number) => Math.round(n).toLocaleString(isBn ? 'bn-BD' : 'en-US');
+                  return (
+                    <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                      <div className="rounded-xl bg-emerald-50/75 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-400/25 p-2">
+                        <div className="text-[10px] font-bold text-slate-600 dark:text-slate-300">{isBn ? 'মোট আয়' : 'Gross Rev'}</div>
+                        <div className="text-xs font-black text-emerald-900 dark:text-emerald-200 font-mono-tabular">৳{bdtFmt(grossRev)}</div>
+                      </div>
+                      <div className={`rounded-xl border p-2 ${netMargin >= 0 ? 'bg-emerald-50/75 dark:bg-emerald-500/10 border-emerald-200/70 dark:border-emerald-400/25' : 'bg-red-50/75 dark:bg-red-500/10 border-red-200/70 dark:border-red-400/25'}`}>
+                        <div className="text-[10px] font-bold text-slate-600 dark:text-slate-300">{isBn ? 'নিট মার্জিন' : 'Net Margin'}</div>
+                        <div className={`text-xs font-black font-mono-tabular ${netMargin >= 0 ? 'text-emerald-900 dark:text-emerald-200' : 'text-red-700 dark:text-red-300'}`}>৳{bdtFmt(netMargin)}</div>
+                      </div>
+                      <div className="rounded-xl bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/15 p-2">
+                        <div className="text-[10px] font-bold text-slate-600 dark:text-slate-300">{isBn ? 'ব্রেক-ইভেন' : 'Break-even'}</div>
+                        <div className="text-xs font-black text-slate-900 dark:text-white font-mono-tabular">{breakEvenYield.toFixed(2)} t/ha</div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Separate Gemini AI Recommendations */}

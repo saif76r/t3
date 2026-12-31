@@ -249,50 +249,12 @@ app.post("/api/predict", async (req, res) => {
 
     throw new Error("NASA POWER ML endpoint unavailable or returned incomplete data");
   } catch (err: any) {
-    console.warn(`[KrishiGuide] Upstream API call failed (${err?.message}). Providing regional agro-ecological profile.`);
-
-    const month = parseInt(cleanDate.substring(4, 6), 10) || 6;
-    const isMonsoon = month >= 6 && month <= 9;
-    const isWinter = month >= 11 || month <= 2;
-
-    // District-specific AEZ crop intelligence
-    const lowerDist = district.toLowerCase();
-    let bestCrop = "Rice (Aman)";
-    let risk = "low";
-    let precip = 14.2;
-    let temp = 28.5;
-
-    if (lowerDist.includes("rajshahi") || lowerDist.includes("bogura") || lowerDist.includes("pabna")) {
-      bestCrop = isWinter ? "Wheat (BARI Gom-33) / Mustard" : isMonsoon ? "Maize / Transplanted Aman" : "Boro Rice / Watermelon";
-      temp = isWinter ? 16.5 : 31.2;
-      precip = isMonsoon ? 18.4 : 2.1;
-    } else if (lowerDist.includes("sylhet") || lowerDist.includes("sunamganj")) {
-      bestCrop = isWinter ? "Boro Rice (Haor Special)" : "Rice (Aman Rice) / Tea";
-      precip = isMonsoon ? 72.5 : 12.0;
-      temp = 27.8;
-      risk = isMonsoon ? "high" : "low";
-    } else if (lowerDist.includes("barishal") || lowerDist.includes("cox") || lowerDist.includes("chattogram")) {
-      bestCrop = isWinter ? "Pulse (Khesari) / Sunflower" : "Jute / Saline-Tolerant Rice";
-      precip = isMonsoon ? 58.0 : 8.5;
-      temp = 28.2;
-    }
-
-    return res.json({
-      success: true,
-      source: "agro_engine_fallback",
-      message: "Regional NASA AEZ profile applied.",
-      data: {
-        district,
-        date: cleanDate,
-        mode: "fallback",
-        risk,
-        risk_confidence: null,
-        best_crop: bestCrop,
-        precip_7d: precip,
-        temp_7d_avg: temp,
-        precipitation: Math.round((precip / 3) * 100) / 100,
-        temperature: temp,
-      },
+    console.warn(`[KrishiGuide] Upstream /api/predict call failed (${err?.message}). Returning honest unavailable status.`);
+    return res.status(503).json({
+      success: false,
+      source: "unavailable",
+      error: "Live NASA POWER risk model is currently unavailable. No fabricated weather or risk values are shown.",
+      errorBn: "লাইভ NASA POWER ঝুঁকি মডেলটি এই মুহূর্তে পাওয়া যাচ্ছে না। কোনো অনুমানকৃত বা ভুয়া আবহাওয়া তথ্য দেখানো হচ্ছে না।",
     });
   }
 });

@@ -184,7 +184,7 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
             ? 'fallback'
             : undefined;
 
-        setPrediction({
+        const nextPred = {
           risk: String(d.risk),
           best_crop: String(d.best_crop),
           mode: resolvedMode,
@@ -195,17 +195,46 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
           temperature: parseNullableNumber(d.temperature),
           risk_confidence: parseNullableNumber(d.risk_confidence),
           isFallback: resolvedMode === 'fallback' || result.source === 'agro_engine_fallback',
-        });
+        };
+        setPrediction(nextPred);
+        try {
+          localStorage.setItem(
+            `krishi_last_risk_${targetDistrict.toLowerCase()}`,
+            JSON.stringify({ savedAt: new Date().toISOString(), date: formattedDate, prediction: nextPred })
+          );
+        } catch {
+          // ignore storage quota errors
+        }
       } else {
-        throw new Error('Invalid response structure');
+        throw new Error(result?.error || 'Invalid response structure');
       }
     } catch {
-      setPrediction(null);
-      setErrorMsg(
-        isBn
-          ? 'পূর্বাভাস সার্ভার থেকে ডেটা আনা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
-          : 'Unable to fetch risk prediction from the server. Please try again.'
-      );
+      let restored = false;
+      try {
+        const cachedRaw = localStorage.getItem(`krishi_last_risk_${targetDistrict.toLowerCase()}`);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached?.prediction?.risk && cached?.prediction?.best_crop) {
+            setPrediction({ ...cached.prediction, isFallback: true, mode: 'fallback' });
+            setErrorMsg(
+              isBn
+                ? 'লাইভ সার্ভার অনুপলব্ধ — সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে। কোনো অনুমানকৃত বা ভুয়া মান যোগ করা হয়নি।'
+                : 'Live server unavailable — showing your last saved reading. No fabricated values are shown.'
+            );
+            restored = true;
+          }
+        }
+      } catch {
+        // ignore cache parse errors
+      }
+      if (!restored) {
+        setPrediction(null);
+        setErrorMsg(
+          isBn
+            ? 'লাইভ NASA POWER পূর্বাভাস এই মুহূর্তে পাওয়া যাচ্ছে না। কোনো ভুয়া তথ্য দেখানো হচ্ছে না—অনুগ্রহ করে পরে আবার চেষ্টা করুন।'
+            : 'Live NASA POWER risk model is currently unavailable. No fabricated weather or risk values are shown—please retry shortly.'
+        );
+      }
     } finally {
       clearSlowTimer();
       setLoading(false);
@@ -286,8 +315,8 @@ export const RiskPredictorCard: React.FC<RiskPredictorCardProps> = ({
     }
     if (mode === 'fallback') {
       return {
-        label: isBn ? 'অফলাইন কৃষি মডেল হিসেব' : 'Offline agro-model estimate',
-        className: 'text-slate-600 dark:text-slate-400',
+        label: isBn ? 'সর্বশেষ সংরক্ষিত তথ্য (অফলাইন)' : 'Last saved offline reading',
+        className: 'text-amber-700 dark:text-amber-300',
         tooltip: undefined,
       };
     }

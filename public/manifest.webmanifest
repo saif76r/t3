@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Krishi Guide - Smart Agriculture Assistant",
+  "short_name": "KrishiGuide",
+  "description": "Climate risk prediction, FAO AquaCrop yield simulation, AI leaf disease screening, and smart agronomy for Bangladesh farmers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0F2914",
+  "theme_color": "#1F6F50",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

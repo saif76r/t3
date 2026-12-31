@@ -892,17 +892,66 @@ export const LeafDiseaseScanner: React.FC<LeafDiseaseScannerProps> = ({
               </div>
             </div>
 
-            {/* Confidence Readout */}
-            {((typeof diagnostic.aiEngines?.ensembleConfidence === 'number' && diagnostic.aiEngines.ensembleConfidence > 0) ||
-              (typeof diagnostic.aiEngines?.huggingFace?.confidence === 'number' && diagnostic.aiEngines.huggingFace.confidence > 0)) && (
-              <div className="glass-panel-subtle rounded-xl px-3.5 py-2.5 text-xs flex items-center">
-                <span className="font-bold text-slate-800 dark:text-slate-100 font-mono-tabular">
-                  {isBn
-                    ? `নিশ্চয়তা: ${diagnostic.aiEngines?.ensembleConfidence ?? diagnostic.aiEngines?.huggingFace?.confidence}%`
-                    : `Confidence: ${diagnostic.aiEngines?.ensembleConfidence ?? diagnostic.aiEngines?.huggingFace?.confidence}%`}
-                </span>
-              </div>
-            )}
+            {/* Confidence, Uncertainty & Top Candidates */}
+            {(() => {
+              const conf =
+                typeof diagnostic.aiEngines?.ensembleConfidence === 'number' && diagnostic.aiEngines.ensembleConfidence > 0
+                  ? diagnostic.aiEngines.ensembleConfidence
+                  : typeof diagnostic.aiEngines?.huggingFace?.confidence === 'number' && diagnostic.aiEngines.huggingFace.confidence > 0
+                  ? diagnostic.aiEngines.huggingFace.confidence
+                  : null;
+              const isLowConf = conf !== null && conf < 70;
+              const candidates = (diagnostic.aiEngines?.huggingFace?.topCandidates || []).filter((c) => c && c.label).slice(0, 3);
+              return (
+                <div className="space-y-2">
+                  <div className={`rounded-xl px-3.5 py-2.5 text-xs border flex flex-col gap-1 ${
+                    conf === null || isLowConf
+                      ? 'bg-amber-50/85 dark:bg-amber-500/15 border-amber-300 dark:border-amber-400/40 text-amber-950 dark:text-amber-100'
+                      : 'glass-panel-subtle border-emerald-200/70 dark:border-emerald-400/25 text-slate-800 dark:text-slate-100'
+                  }`}>
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-bold font-mono-tabular">
+                        {conf !== null
+                          ? (isBn ? `মডেল নিশ্চয়তা: ${conf}%` : `Model confidence: ${conf}%`)
+                          : (isBn ? 'মডেল নিশ্চয়তা স্কোর দেয়নি' : 'Confidence score not provided by model')}
+                      </span>
+                      {(conf === null || isLowConf) && (
+                        <span className="font-bold">
+                          {isBn ? 'অনিশ্চিত — যাচাই করুন' : 'Uncertain — verify in field'}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] leading-snug opacity-90">
+                      {conf === null || isLowConf
+                        ? (isBn
+                            ? 'একটি ছবি থেকে চূড়ান্ত রোগ নির্ণয় নিশ্চিত নয়। ভালো আলোতে আরও কাছে থেকে ছবি তুলুন এবং ওষুধ প্রয়োগের আগে উপ-সহকারী কৃষি কর্মকর্তা (DAE)-এর সাথে নিশ্চিত করুন।'
+                            : 'Single-photo screening is uncertain. Retake a clear close-up in daylight and verify with a local DAE officer before applying pesticides.')
+                        : (isBn
+                            ? 'এটি প্রাথমিক AI স্ক্রিনিং। যেকোনো রাসায়নিক স্প্রে করার আগে জমির আরও কয়েকটি গাছ পরীক্ষা করুন ও স্থানীয় DAE কর্মকর্তার পরামর্শ নিন।'
+                            : 'Preliminary AI screening only. Inspect multiple plants and confirm with a local DAE officer before any chemical spray.')}
+                    </p>
+                  </div>
+
+                  {candidates.length > 1 && (
+                    <div className="glass-panel-subtle rounded-xl px-3.5 py-2.5 text-xs space-y-1.5">
+                      <span className="font-bold text-slate-700 dark:text-slate-200">
+                        {isBn ? 'সম্ভাব্য বিকল্প শনাক্তকরণ:' : 'Top alternative candidates:'}
+                      </span>
+                      <div className="space-y-1">
+                        {candidates.map((cand, idx) => (
+                          <div key={`${cand.label}-${idx}`} className="flex items-center justify-between gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+                            <span className="truncate">{cand.label}</span>
+                            <span className="font-mono-tabular font-semibold shrink-0">
+                              {cand.score > 0 ? `${cand.score}%` : '—'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* 2. Disease Description */}
             <div className="bg-purple-50/80 dark:bg-purple-500/12 backdrop-blur-sm border border-purple-200 dark:border-purple-400/30 rounded-2xl p-4 text-slate-900 dark:text-slate-100 shadow-xs">

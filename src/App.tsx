@@ -37,6 +37,7 @@ import { BottomNav } from './components/BottomNav';
 import { LoginScreen } from './components/LoginScreen';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { DynamicIconPic } from './components/DynamicIconPic';
+import { OfflineIndicator, PWAInstallButton } from './components/OfflineAndInstallBar';
 import { MyFieldAerialCard } from './components/MyFieldAerialCard';
 import { RonguAvatar } from './components/RonguAvatar';
 import {
@@ -616,6 +617,9 @@ export function App() {
               );
             })}
           </nav>
+          <div className="pt-4 mt-4 border-t border-[var(--kg-border)]">
+            <PWAInstallButton language={language} />
+          </div>
         </aside>
 
         {/* Main Screen Container */}
@@ -1262,6 +1266,9 @@ export function App() {
           />
         </Suspense>
       )}
+
+      {/* OFFLINE CONNECTIVITY INDICATOR */}
+      <OfflineIndicator language={language} />
 
       {/* BOTTOM PERSISTENT NAVIGATION BAR */}
       <BottomNav

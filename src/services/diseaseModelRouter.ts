@@ -61,7 +61,7 @@ function cleanLabel(raw: string): string {
     .trim();
 }
 
-function normalizeScore(val: unknown, fallback = 88.5): number {
+function normalizeScore(val: unknown, fallback = 0): number {
   const n = typeof val === 'number' ? val : parseFloat(String(val ?? ''));
   if (!Number.isFinite(n) || n <= 0) return fallback;
   const pct = n <= 1.001 ? n * 100 : n;
@@ -221,7 +221,7 @@ function extractFromGradioLabel(obj: any): { label: string; confidence: number; 
       .slice(0, 4)
       .map((c: any) => ({
         label: cleanLabel(c.label || c.class),
-        score: normalizeScore(c.confidence ?? c.score, 85),
+        score: normalizeScore(c.confidence ?? c.score, 0),
       }));
     if (candidates.length > 0) {
       return {
@@ -235,8 +235,8 @@ function extractFromGradioLabel(obj: any): { label: string; confidence: number; 
   if (typeof obj.label === 'string' && obj.label.trim()) {
     return {
       label: cleanLabel(obj.label),
-      confidence: normalizeScore(obj.confidence ?? obj.score, 90),
-      candidates: [{ label: cleanLabel(obj.label), score: normalizeScore(obj.confidence ?? obj.score, 90) }],
+      confidence: normalizeScore(obj.confidence ?? obj.score, 0),
+      candidates: [{ label: cleanLabel(obj.label), score: normalizeScore(obj.confidence ?? obj.score, 0) }],
     };
   }
 
@@ -315,7 +315,7 @@ function extractFromDockerJson(data: any): {
     const rawCandidates: DiseaseModelCandidate[] = detArray
       .map((d: any) => ({
         label: cleanLabel(d.label || d.class_name || d.class || d.name || d.disease || ''),
-        score: normalizeScore(d.confidence ?? d.score ?? d.probability ?? d.prob, 88),
+        score: normalizeScore(d.confidence ?? d.score ?? d.probability ?? d.prob, 0),
         box: parseBoxObject(d.box ?? d.bbox ?? d.xyxy ?? d.coordinates),
       }))
       .filter((c) => c.label.length > 0)
@@ -348,12 +348,12 @@ function extractFromDockerJson(data: any): {
     data.result;
 
   if (typeof rawLabel === 'string' && rawLabel.trim() && !rawLabel.toLowerCase().includes('no disease detected')) {
-    const conf = normalizeScore(data.confidence ?? data.score ?? data.probability ?? data.prob, 91.5);
+    const conf = normalizeScore(data.confidence ?? data.score ?? data.probability ?? data.prob, 0);
     const candidates: DiseaseModelCandidate[] = [{ label: cleanLabel(rawLabel), score: conf }];
 
     if (data.probabilities && typeof data.probabilities === 'object') {
       const extra = Object.entries(data.probabilities)
-        .map(([k, v]) => ({ label: cleanLabel(k), score: normalizeScore(v, 50) }))
+        .map(([k, v]) => ({ label: cleanLabel(k), score: normalizeScore(v, 0) }))
         .sort((a, b) => b.score - a.score)
         .slice(0, 4);
       if (extra.length > 0) {
@@ -484,7 +484,7 @@ const runTomatoYolo26: ModelRunner = async (imageBuffer) => {
 
     if (typeof nativeDisease === 'string' && nativeDisease.trim() && !/no detection/i.test(nativeDisease)) {
       const label = cleanLabel(nativeDisease.toLowerCase() === 'healthy' ? 'Tomato Healthy' : `Tomato ${nativeDisease}`);
-      const confidence = normalizeScore(nativeConf, 88.5);
+      const confidence = normalizeScore(nativeConf, 0);
       return {
         model: `${spaceId} (YOLO26m 10-Class)`,
         modelId: spaceId,
@@ -587,7 +587,7 @@ const runRiceYolov8: ModelRunner = async (imageBuffer, mimeType) => {
       const rawName = m[1].trim();
       const parenMatch = rawName.match(/\(([^)]+)\)/);
       const label = parenMatch ? `Rice ${cleanLabel(parenMatch[1])}` : cleanLabel(rawName);
-      candidates.push({ label, score: normalizeScore(m[2], 85) });
+      candidates.push({ label, score: normalizeScore(m[2], 0) });
     }
   }
 
@@ -760,7 +760,7 @@ const runCornEfficientNet: ModelRunner = async (imageBuffer, mimeType) => {
   const labelLine = text.split('\n')[0].replace(/\(.*?\)/g, '').replace(/[:\-–]\s*\d.*$/, '').trim();
   if (!labelLine) return null;
 
-  const confidence = confMatch ? normalizeScore(confMatch[1], 88) : 88.0;
+  const confidence = confMatch ? normalizeScore(confMatch[1], 0) : 0;
   return {
     model: `${spaceId} (EfficientNet-B0)`,
     modelId: spaceId,
@@ -1053,7 +1053,7 @@ const runBananaCnn: ModelRunner = async (imageBuffer, mimeType) => {
 
   const confMatch = text.match(/(\d+(?:\.\d+)?)\s*%/);
   const label = cleanLabel(text.replace(/confidence.*$/i, '').replace(/\(.*?\)/g, ''));
-  const confidence = confMatch ? normalizeScore(confMatch[1], 89) : 89.0;
+  const confidence = confMatch ? normalizeScore(confMatch[1], 0) : 0;
 
   return {
     model: `${spaceId} (Banana CNN)`,
@@ -1115,7 +1115,7 @@ const runBananaBariFusion: ModelRunner = async (imageBuffer, mimeType) => {
       const diseaseCell = textCells.find((t: string) => /healthy|panama|sigatoka|cordana|pestalotiopsis|xanthomonas/i.test(t));
       if (diseaseCell) label = `Banana ${cleanLabel(diseaseCell)}`;
       const confCell = textCells.find((t: string) => /^\d+(\.\d+)?%?$/.test(t) && parseFloat(t) > 10);
-      if (confCell) confidence = normalizeScore(confCell, 90);
+      if (confCell) confidence = normalizeScore(confCell, 0);
     }
     if (!label && htmlStr) {
       const m = htmlStr.match(/(Healthy|Panama|Sigatoka|Cordana|Pestalotiopsis)/i);
@@ -1208,7 +1208,7 @@ const runYolosHfTokenBackup: ModelRunner = async (imageBuffer) => {
       .slice(0, 5)
       .map((item: any) => ({
         label: cleanLabel(item.label || ''),
-        score: normalizeScore(item.score, 90),
+        score: normalizeScore(item.score, 0),
         box: parseBoxObject(item.box),
       }))
       .filter((c) => c.label.length > 0);
@@ -1267,7 +1267,7 @@ const runLeafEigenCam: ModelRunner = async (imageBuffer, mimeType) => {
   if (!rawDisease) return null;
 
   const label = rawCrop ? `${rawCrop} - ${rawDisease}` : rawDisease;
-  const confidence = confMatch ? normalizeScore(confMatch[1], 80) : 80;
+  const confidence = confMatch ? normalizeScore(confMatch[1], 0) : 0;
   const annotatedUrl = resolveSpaceFileUrl(spaceId, out[0]);
   const annotatedImage = await fetchImageAsDataUrl(annotatedUrl);
 
@@ -1298,7 +1298,7 @@ const runAuto38ClassFallback: ModelRunner = async (imageBuffer, mimeType) => {
   for (const m of itemMatches.slice(0, 3)) {
     candidates.push({
       label: cleanLabel(m[1]),
-      score: normalizeScore(m[2], 70),
+      score: normalizeScore(m[2], 0),
     });
   }
 

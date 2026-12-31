@@ -17,6 +17,7 @@ import { Language } from '../types';
 import { BANGLADESH_DISTRICTS, getDistrictNameBn } from '../data/bangladeshAgriData';
 import { requestBrowserPushPermission } from '../utils/agronomicEngine';
 import { isLocalNightTime } from '../utils/weatherTheme';
+import { PWAInstallButton } from './OfflineAndInstallBar';
 
 export type AppTheme = 'auto' | 'light' | 'dark';
 
@@ -386,6 +387,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </label>
             </div>
           </div>
+
+          <PWAInstallButton language={language} />
 
           {/* Quick Notice */}
           <div className="p-3 bg-amber-50/80 dark:bg-amber-500/12 backdrop-blur-md border border-amber-200/80 dark:border-amber-400/30 rounded-2xl flex items-start space-x-2 text-[11px] text-amber-900 dark:text-amber-200">

@@ -200,33 +200,33 @@ export function generateSmartAgronomicReply(
 ১. **মাজরা পোকা (Stem Borer):**
    • **লক্ষণ:** ডিগ বা শিষ শুকিয়ে 'সাদা শিষ' বা 'মরা ডিগ' হয়।
    • **প্রাকৃতিক দমন:** ডিমের গাদা হাত দিয়ে তুলে ধ্বংস করুন; জমিতে প্রতি বিঘায় ৫-৬টি ডাল বা বাঁশের কঞ্চি পুঁতে 'পার্চিং' করুন যাতে পাখি বসে পোকা খেতে পারে।
-   • **রাসায়নিক ওষুধ:** আক্রমণ বেশি হলে কার্বোফিউরান ৫জি (ফুরাডান / সানফুরান) বিঘায় ১.৫-২ কেজি অথবা ভিরতাকো অনুমোদিত মাত্রায় মাটিতে প্রয়োগ করুন। স্প্রে হিসেবে কার্বোসালফান (মার্শাল ২০ ইসি ২ মিলি/লিটার)।
+   • **রাসায়নিক ব্যবস্থাপনা (সতর্কতা):** কার্বোফুরান/ফুরাডান বাংলাদেশে নিষিদ্ধ—কখনই ব্যবহার করবেন না। আক্রমণ তীব্র হলে স্থানীয় উপ-সহকারী কৃষি কর্মকর্তা (DAE)-এর পরামর্শে অনুমোদিত কীটনাশক সঠিক মাত্রায় ব্যবহার করুন।
 
 ২. **কারেন্ট পোকা / বাদামি গাছফড়িং (BPH):**
    • **লক্ষণ:** গাছের গোড়ায় বসে রস চুষে নেয়, ফলে পুরো ক্ষেত বৃত্তাকারে পুড়ে শুকিয়ে যায় ('হপার বার্ন')।
    • **দমন:** অবিলম্বে জমির পানি সরিয়ে ৩-৪ দিন মাটি শুকিয়ে নিন; ১০-১২ সারি পর পর ১ সারি ফাঁকা রাখুন।
-   • **ওষুধ:** পাইমেট্রোজিন (চেস ৫০ ডব্লিউজি ০.৬ গ্রাম/লিটার) অথবা ডিনোটেফিউরান গাছের গোড়ায় স্প্রে করুন।
+   • **ওষুধ:** আক্রমণ বেশি হলে DAE পরামর্শে অনুমোদিত বালাইনাশক (যেমন পাইমেট্রোজিন বা ডিনোটেফিউরান গ্রুপ) গাছের গোড়ায় স্প্রে করুন।
 
 ৩. **পাতা মোড়ানো পোকা (Leaf Folder):**
    • **লক্ষণ:** পাতা নলের মতো মুড়িয়ে সবুজ অংশ খেয়ে ফেলে।
-   • **ওষুধ:** কারটাপ হাইড্রোক্লোরাইড (সানটাপ ৫০ এসপি ১.২ গ্রাম/লিটার) বা ক্লোরানট্রানিলিপ্রোল স্প্রে করুন।
+   • **ব্যবস্থাপনা:** আক্রান্ত পাতা অপসারণ ও পার্চিং করুন; প্রয়োজনে স্থানীয় DAE কর্মকর্তার পরামর্শে অনুমোদিত বালাইনাশক ব্যবহার করুন।
 
 ৪. **জাব পোকা, সাদা মাছি ও থ্রিপস (সবজি ও মরিচে):**
-   • **জৈব দমন:** হলুদ আঠালো ফাঁদ (Yellow sticky trap) স্থাপন করুন; নিম তেলের সাথে ডিটারজেন্ট মিশিয়ে স্প্রে করুন।
-   • **ওষুধ:** ইমিডাক্লোপ্রিড (টিডো / ইমিটাফ ০.৫ মিলি/লিটার) অথবা অ্যাসিটামিপ্রিড স্প্রে করুন।`;
+   • **জৈব দমন:** হলুদ আঠালো ফাঁদ (Yellow sticky trap) স্থাপন করুন; নিম তেলের সাথে সামান্য সাবানপানি মিশিয়ে স্প্রে করুন।
+   • **সতর্কতা:** যেকোনো রাসায়নিক স্প্রে করার আগে স্থানীয় উপ-সহকারী কৃষি কর্মকর্তা (DAE)-এর কাছ থেকে অনুমোদিত মাত্রা ও অপেক্ষমাণ সময় নিশ্চিত করুন।`;
     } else {
       return `🐛 **Integrated Pest Management (IPM) Protocols:**
 
 1. **Stem Borer (মাজরা পোকা):**
    • **Eco-friendly:** Practice perching (bamboo twigs @ 10-12/acre) for insectivorous birds; collect and destroy egg clusters.
-   • **Chemical:** Apply Carbofuran 5G @ 1.5 kg/bigha or Virtako. Alternatively, spray Carbosulfan (Marshal 20 EC @ 2ml/L).
+   • **Chemical Safety:** Carbofuran (Furadan) is banned in Bangladesh—do NOT use it. If infestation exceeds economic threshold, consult your local DAE officer for currently approved insecticides and safe dosages.
 2. **Brown Planthopper / BPH (কারেন্ট পোকা):**
    • **Cultural Control:** Drain standing water immediately for 3-4 days to expose root bases. Maintain ventilation alleys.
-   • **Chemical:** Spray Pymetrozine (Chess 50 WG @ 0.6g/L) or Dinotefuran targeting lower stem zone.
+   • **Chemical:** Consult your local DAE officer before applying approved options (e.g., Pymetrozine or Dinotefuran group) targeting lower stem zone.
 3. **Leaf Folder:**
-   • Spray Cartap Hydrochloride (Santap 50 SP @ 1.2g/L) or Chlorantraniliprole.
+   • Remove rolled leaves and use bird perches; consult your local DAE officer before any chemical spray.
 4. **Aphids, Whiteflies & Thrips (Vegetables):**
-   • Use Yellow Sticky Traps; spray 5% Neem seed kernel extract or Imidacloprid @ 0.5ml/L.`;
+   • Use Yellow Sticky Traps or 5% Neem seed kernel extract; confirm any chemical option and pre-harvest interval with your local DAE officer.`;
     }
   }
 

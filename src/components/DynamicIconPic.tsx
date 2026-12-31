@@ -51,6 +51,12 @@ const KNOWN_SOURCES: Record<string, string[]> = {
     '/icons/weather/partly-cloudy.svg',
     '/icons/rain.svg',
   ],
+  rain: [
+    '/icons/rain.svg',
+  ],
+  temperature: [
+    '/icons/temperature.svg',
+  ],
 };
 
 export const DynamicIconPic: React.FC<DynamicIconPicProps> = ({
@@ -60,11 +66,7 @@ export const DynamicIconPic: React.FC<DynamicIconPicProps> = ({
 }) => {
   const normalizedName = name.toLowerCase().trim();
   const sources = KNOWN_SOURCES[normalizedName] || [
-    `/icons/${normalizedName}.png`,
-    `/icons/${normalizedName}.jpg`,
     `/icons/${normalizedName}.svg`,
-    `/public/src/${normalizedName}.png`,
-    `/public/src/${normalizedName}.jpg`,
   ];
 
   const [currentIndex, setCurrentIndex] = useState(0);

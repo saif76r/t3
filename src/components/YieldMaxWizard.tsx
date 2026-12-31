@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Language } from '../types';
 import { getDistrictNameBn } from '../data/bangladeshAgriData';
+import { resolveDistrictAndCoord } from '../services/modisService';
 import { toBnDigits } from '../utils/agronomicEngine';
 import {
   AquaCropCompatibility,
@@ -385,12 +386,15 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
     }
 
     const parsedGw = groundwaterDepth.trim() ? parseFloat(groundwaterDepth) : null;
+    const resolvedLocation = resolveDistrictAndCoord(district);
     const simResponse = await runScenarioSimulation(
       {
         crop_id: currentCrop.id,
         cultivar_id: currentCultivar.id,
         season: seasonId,
-        district,
+        district: resolvedLocation.district,
+        latitude: resolvedLocation.coord.lat,
+        longitude: resolvedLocation.coord.lon,
         soil_profile_id: soilProfileId,
         soil_ph: hasPhReport ? parseFloat(soilPh) || null : null,
         initial_moisture: initialMoisture,
@@ -1327,15 +1331,22 @@ export const YieldMaxWizard: React.FC<YieldMaxWizardProps> = ({
                       </tr>
                     </thead>
                     <tbody>
-                      {baselineSim.growth_timeline.map((m) => (
-                        <tr key={m.dap} className="border-b border-slate-100 dark:border-white/5 text-slate-800 dark:text-slate-200">
-                          <td className="py-1 pr-2 font-bold">{fmtNum(m.dap)}</td>
-                          <td className="py-1 pr-2">{m.date}</td>
-                          <td className="py-1 pr-2">{m.canopy_cover_pct ?? '—'}</td>
-                          <td className="py-1 pr-2">{m.biomass_ton_ha ?? '—'}</td>
-                          <td className="py-1">{m.root_depth_m ?? '—'}</td>
-                        </tr>
-                      ))}
+                      {(() => {
+                        const activeRows = baselineSim.growth_timeline.filter((m) => m.dap > 0);
+                        const rowsToRender = activeRows.length > 0 ? activeRows : baselineSim.growth_timeline;
+                        return rowsToRender.map((m, idx) => (
+                          <tr
+                            key={`${m.dap}-${m.date}-${idx}`}
+                            className="border-b border-slate-100 dark:border-white/5 text-slate-800 dark:text-slate-200"
+                          >
+                            <td className="py-1 pr-2 font-bold">{fmtNum(m.dap)}</td>
+                            <td className="py-1 pr-2">{m.date}</td>
+                            <td className="py-1 pr-2">{m.canopy_cover_pct ?? '—'}</td>
+                            <td className="py-1 pr-2">{m.biomass_ton_ha ?? '—'}</td>
+                            <td className="py-1">{m.root_depth_m ?? '—'}</td>
+                          </tr>
+                        ));
+                      })()}
                     </tbody>
                   </table>
                 </div>

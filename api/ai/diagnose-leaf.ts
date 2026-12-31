@@ -6,7 +6,9 @@
  */
 
 
-export const maxDuration = 30;
+export const config = {
+  maxDuration: 30,
+};
 
 // ============================================================================
 // EMBEDDED HUGGING FACE / YOLOv8 CROP DISEASE MODEL ROUTER (ZERO RELATIVE IMPORTS)

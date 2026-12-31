@@ -1,4 +1,6 @@
-export const maxDuration = 30;
+export const config = {
+  maxDuration: 30,
+};
 
 import { GoogleGenAI } from '@google/genai';
 

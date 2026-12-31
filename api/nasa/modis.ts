@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 
-export const maxDuration = 30;
+export const config = {
+  maxDuration: 30,
+};
 
 interface DistrictCoord {
   lat: number;

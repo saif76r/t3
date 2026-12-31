@@ -154,13 +154,21 @@ def _extract_growth_timeline(
     date_col = _pick_column(growth_df, ["date", "Date", "time_step"])
     dap_col = _pick_column(growth_df, ["dap", "DAP", "time_step_counter"])
 
-    total_rows = len(growth_df)
+    # Exclude trailing post-harvest rows where AquaCrop resets DAP to 0
+    timeline_df = growth_df
+    if dap_col:
+        dap_numeric = pd.to_numeric(growth_df[dap_col], errors="coerce")
+        active_df = growth_df[dap_numeric > 0]
+        if not active_df.empty:
+            timeline_df = active_df
+
+    total_rows = len(timeline_df)
     step = max(1, total_rows // 10)
     indices = sorted(set(list(range(0, total_rows, step)) + [total_rows - 1]))
 
     milestones: List[GrowthMilestone] = []
     for idx in indices:
-        row = growth_df.iloc[idx]
+        row = timeline_df.iloc[idx]
         dap_val = int(row[dap_col]) if dap_col and pd.notna(row[dap_col]) else idx + 1
         d_raw = row[date_col] if date_col else None
         date_str = str(d_raw)[:10] if d_raw is not None and pd.notna(d_raw) else f"DAP+{dap_val}"
@@ -181,12 +189,12 @@ def _extract_growth_timeline(
 
     max_cc = None
     if cc_col:
-        raw_max = _safe_float(growth_df[cc_col].max(), 3)
+        raw_max = _safe_float(timeline_df[cc_col].max(), 3)
         max_cc = round(raw_max * 100.0, 1) if raw_max is not None and raw_max <= 1.05 else raw_max
 
     summary: Dict[str, Optional[float]] = {
         "max_canopy_cover_pct": max_cc,
-        "max_root_depth_m": _safe_float(growth_df[zr_col].max(), 3) if zr_col else None,
+        "max_root_depth_m": _safe_float(timeline_df[zr_col].max(), 3) if zr_col else None,
         "simulated_days": float(total_rows),
     }
     return milestones, summary

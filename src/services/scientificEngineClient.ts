@@ -101,6 +101,8 @@ export interface SimulationRequestPayload {
   cultivar_id: string;
   season: string;
   district: string;
+  latitude?: number;
+  longitude?: number;
   soil_profile_id: string;
   soil_ph?: number | null;
   initial_moisture: 'FC' | 'WP' | 'SAT';

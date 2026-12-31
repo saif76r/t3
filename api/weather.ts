@@ -3,7 +3,9 @@
  * Zero relative imports so Node ESM on Vercel never throws ERR_MODULE_NOT_FOUND.
  */
 
-export const maxDuration = 20;
+export const config = {
+  maxDuration: 20,
+};
 
 interface DistrictCoord {
   lat: number;

@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "functions": {
+    "api/**/*.ts": {
+      "maxDuration": 30
+    }
+  },
   "rewrites": [
     {
       "source": "/api/gemini/diagnose-leaf",
@@ -9,10 +14,6 @@
     {
       "source": "/api/science/(.*)",
       "destination": "/api/science?__path=$1"
-    },
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
     },
     {
       "source": "/((?!api/).*)",

@@ -24,7 +24,7 @@ import { getLiveWeatherForDistrict } from "./src/services/weatherService";
 import { queryCropDiseaseModelRouter, DiseaseRouterResult } from "./src/services/diseaseModelRouter";
 import yieldAdviceHandler from "./api/gemini/yield-advice";
 import chatHandler from "./api/gemini/chat";
-import { isSafeIdSegment, proxyScienceRequest } from "./api/science/_proxy";
+import { isSafeIdSegment, proxyScienceRequest } from "./src/services/scienceProxy";
 
 const app = express();
 const PORT = 3000;

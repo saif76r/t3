@@ -1,4 +1,6 @@
-export const maxDuration = 30;
+export const config = {
+  maxDuration: 30,
+};
 
 import { GoogleGenAI } from '@google/genai';
 
@@ -264,11 +266,14 @@ CRITICAL SAFETY AND SCIENTIFIC INTEGRITY RULES:
     .join('\n');
 
   // Prioritize fast verified model so Vercel serverless calls stay well under 10s
-  // (gemini-4-hydrogen remains in the fallback chain; per-model timeout fits inside maxDuration = 30s)
-  const candidateModels = ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-4-hydrogen'];
+  const candidateConfigs: Array<{ model: string; timeoutMs: number }> = [
+    { model: 'gemini-3.5-flash-lite', timeoutMs: 8000 },
+    { model: 'gemini-helium', timeoutMs: 5000 },
+  ];
   let lastReason = 'model_error';
 
-  for (const modelCandidate of candidateModels) {
+  for (const cfg of candidateConfigs) {
+    const modelCandidate = cfg.model;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const apiPromise = ai.interactions.create({
@@ -276,7 +281,7 @@ CRITICAL SAFETY AND SCIENTIFIC INTEGRITY RULES:
         input: userPrompt,
         system_instruction: systemInstruction,
         generation_config: {
-          thinking_level: 'low',
+          thinking_level: 'minimal',
         },
         store: false,
         response_format: {
@@ -287,7 +292,7 @@ CRITICAL SAFETY AND SCIENTIFIC INTEGRITY RULES:
       });
 
       const timeoutPromise = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('Yield advice model timed out')), 8500);
+        timer = setTimeout(() => reject(new Error('Yield advice model timed out')), cfg.timeoutMs);
       });
 
       const interaction: any = await Promise.race([apiPromise, timeoutPromise]);

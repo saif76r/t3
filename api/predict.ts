@@ -1,4 +1,6 @@
-export const maxDuration = 30;
+export const config = {
+  maxDuration: 30,
+};
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
